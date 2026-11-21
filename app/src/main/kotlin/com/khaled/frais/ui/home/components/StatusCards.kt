@@ -12,8 +12,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.khaled.frais.app.AppManager
 import com.khaled.frais.app.FraisData
@@ -29,7 +32,8 @@ fun StatusCards(
     context: Context,
     showUsageWarning: Boolean
 ) {
-    Column {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column {
         AnimatedVisibility(visible = !uiState.isServiceRunning) {
             NothingCard(
                 modifier = Modifier.fillMaxWidth().padding(16.dp, 8.dp, 16.dp, 8.dp),
@@ -72,6 +76,7 @@ fun StatusCards(
                     Text("GRANT USAGE ACCESS FOR DATA ANALYSIS.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 }
             }
+        }
         }
     }
 }

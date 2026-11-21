@@ -1,22 +1,22 @@
 # Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Ignore missing hidden framework APIs referenced by Dhizuku, Shizuku, and HiddenApiBypass
+-dontwarn android.app.**
+-dontwarn com.rosan.dhizuku.**
+-dontwarn moe.shizuku.**
+-dontwarn org.lsposed.hiddenapibypass.**
+-dontwarn rikka.**
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Keep Frais JSON serialization models
+-keepclassmembers class com.khaled.frais.app.FraisData$** { *; }
+-keepclassmembers class com.khaled.frais.app.AppInfo$** { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep Shizuku & Dhizuku API interfaces
+-keep class moe.shizuku.** { *; }
+-keep class com.rosan.dhizuku.** { *; }
+-keep class rikka.** { *; }
 
+# Keep Native JNI methods
+-keepclasseswithmembernames class * {
+    native <methods>;
+}

@@ -8,6 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 class ActiveAppViewModel : ViewModel() {
 
@@ -27,7 +28,7 @@ class ActiveAppViewModel : ViewModel() {
         viewModelScope.launch {
             while (isMonitoring) {
                 refreshInternal()
-                delay(2000) // Improved refresh rate
+                delay(2000.milliseconds) // Improved refresh rate
             }
         }
     }
@@ -46,6 +47,10 @@ class ActiveAppViewModel : ViewModel() {
 
     fun stopMonitoring() {
         isMonitoring = false
+    }
+
+    fun removeAppLocally(packageName: String) {
+        _activeApps.value = _activeApps.value.filter { it.appInfo.packageName != packageName }
     }
 
     override fun onCleared() {

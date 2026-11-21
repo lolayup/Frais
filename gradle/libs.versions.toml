@@ -1,5 +1,5 @@
 [versions]
-androidGradlePlugin = "9.3.2"
+androidGradlePlugin = "9.5.1"
 kotlin = "2.4.10"
 appcompat = "1.7.1"
 appiconloader = "1.5.0"
@@ -14,6 +14,7 @@ kotlinxCoroutinesAndroid = "1.10.2"
 material = "1.13.0"
 navigationKtx = "2.9.6"
 preferenceKtx = "1.2.1"
+paletteKtx = "1.0.0"
 shizuku = "13.1.5"
 backdrop = "1.0.6"
 work = "2.11.2"
@@ -31,6 +32,7 @@ androidx-material-icons-extended = { module = "androidx.compose.material:materia
 androidx-material3 = { module = "androidx.compose.material3:material3" }
 androidx-preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "preferenceKtx" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationKtx" }
+androidx-palette-ktx = { module = "androidx.palette:palette-ktx", version.ref = "paletteKtx" }
 androidx-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 appiconloader = { module = "me.zhanghai.android.appiconloader:appiconloader", version.ref = "appiconloader" }

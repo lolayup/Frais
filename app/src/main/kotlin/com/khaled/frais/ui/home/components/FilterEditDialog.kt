@@ -27,20 +27,20 @@ fun FilterEditDialog(
     filter: FraisData.Tag,
     apps: List<AppInfo>,
     viewModel: HomeViewModel,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf(filter.name) }
     var icon by remember { mutableStateOf(filter.icon) }
     var searchQuery by remember { mutableStateOf("") }
     
-    var refreshKey by remember { mutableStateOf(0) }
+    var refreshKey by remember { mutableIntStateOf(0) }
     val appsInFilter = remember(apps, filter.id, refreshKey) {
         apps.filter { filter.id in it.tagIds }
     }
     
     val searchableApps = remember(apps, filter.id, searchQuery, refreshKey) {
         if (searchQuery.length < 2) emptyList()
-        else apps.filter { it.name.contains(searchQuery, ignoreCase = true) && filter.id !in it.tagIds }
+        else apps.filter { (it.name.contains(searchQuery, ignoreCase = true)) && (filter.id !in it.tagIds) }
     }
 
     NothingDialog(
@@ -54,10 +54,12 @@ fun FilterEditDialog(
                 }
                 Text("EDIT FILTER", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 if (!filter.isBuiltIn) {
-                    IconButton(onClick = { 
-                        FraisData.deleteTag(filter.id)
-                        onDismiss()
-                    }) {
+                    IconButton(
+                        onClick = { 
+                            FraisData.deleteTag(filter.id)
+                            onDismiss()
+                        }
+                    ) {
                         Icon(Icons.Default.Delete, null, tint = NothingRed)
                     }
                 }

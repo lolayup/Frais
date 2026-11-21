@@ -14,23 +14,16 @@ import java.util.Date
 import java.util.Locale
 
 object HSystemInfo {
-    /**
-     * Retrieves the next scheduled alarm in a human-readable format.
-     * Combines AlarmManager.nextAlarmClock with a Settings fallback for robustness.
-     */
     fun getNextAlarm(): String? {
         val alarmManager = app.getSystemService<AlarmManager>() ?: return null
         
-        // 1. Check for official NextAlarmClock (standard Android way)
         val nextAlarm = alarmManager.nextAlarmClock
         
-        // 2. Check Settings Provider as a fallback (some OEMs use this)
         @Suppress("DEPRECATION")
         val settingsAlarm = Settings.System.getString(app.contentResolver, Settings.System.NEXT_ALARM_FORMATTED)
         
         if (nextAlarm == null) {
             return if (!settingsAlarm.isNullOrBlank()) {
-                // Settings might return "Mon 8:00 AM", we clean it up
                 settingsAlarm.uppercase().split(" ").take(2).joinToString(" ")
             } else null
         }
@@ -39,7 +32,6 @@ object HSystemInfo {
         val now = System.currentTimeMillis()
         val diff = triggerTime - now
         
-        // If the alarm is in the past, it's stale
         if (diff < -5000) return null
         
         val date = Date(triggerTime)
@@ -49,17 +41,17 @@ object HSystemInfo {
         return when {
             diff < 60000 -> "RINGING"
             diff < 3600000 -> "${diff / 60000} MIN"
-            diff < 43200000 -> timeFormat // Within 12 hours, just show time
-            else -> "$dayFormat $timeFormat" // Further away, show day
+            diff < 43200000 -> timeFormat
+            else -> "$dayFormat $timeFormat"
         }
     }
 
     @android.annotation.SuppressLint("MissingPermission")
     fun getBluetoothDevices(): List<Pair<String, Int>> {
-        val bluetoothManager = app.getSystemService<BluetoothManager>() ?: return emptyList()
-        val adapter = bluetoothManager.adapter ?: return emptyList()
+        val bluetoothManager = runCatching { app.getSystemService<BluetoothManager>() }.getOrNull() ?: return emptyList()
+        val adapter = runCatching { bluetoothManager.adapter }.getOrNull() ?: return emptyList()
         
-        if (!adapter.isEnabled) return emptyList()
+        if (!runCatching { adapter.isEnabled }.getOrDefault(false)) return emptyList()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (app.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -68,20 +60,20 @@ object HSystemInfo {
         }
 
         val connectedDevices = mutableListOf<BluetoothDevice>()
-        runCatching { connectedDevices.addAll(bluetoothManager.getConnectedDevices(BluetoothProfile.GATT)) }
         runCatching { connectedDevices.addAll(bluetoothManager.getConnectedDevices(BluetoothProfile.A2DP)) }
         runCatching { connectedDevices.addAll(bluetoothManager.getConnectedDevices(BluetoothProfile.HEADSET)) }
 
-        return connectedDevices.distinctBy { it.address }.map { device ->
+        return connectedDevices.distinctBy { runCatching { it.address }.getOrDefault("") }.map { device ->
             val batteryLevel = getBatteryLevel(device)
-            (device.name ?: "DEVICE") to batteryLevel
+            val name = runCatching { device.name ?: "DEVICE" }.getOrDefault("DEVICE")
+            name to batteryLevel
         }
     }
 
     private fun getBatteryLevel(device: BluetoothDevice): Int {
         return try {
             val method = device.javaClass.getMethod("getBatteryLevel")
-            method.invoke(device) as Int
+            (method.invoke(device) as? Int) ?: -1
         } catch (e: Exception) {
             -1
         }
@@ -89,7 +81,6 @@ object HSystemInfo {
 
     fun isMobileDataEnabled(): Boolean {
         return try {
-            // Using Settings.Global is more robust and doesn't require READ_PHONE_STATE
             Settings.Global.getInt(app.contentResolver, "mobile_data", 0) == 1
         } catch (e: Exception) {
             false

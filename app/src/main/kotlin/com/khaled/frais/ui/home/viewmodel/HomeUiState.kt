@@ -12,7 +12,7 @@ data class FilterWithCount(
 
 sealed class GridItem {
     data class App(val app: AppInfo) : GridItem()
-    data class Group(val id: String, val apps: List<AppInfo>, val title: String? = null) : GridItem()
+    data class Group(val id: String, val apps: List<AppInfo>, val title: String? = null, val isPinned: Boolean = false) : GridItem()
 }
 
 data class HomeUiState(
@@ -20,15 +20,8 @@ data class HomeUiState(
     val privateApps: List<AppInfo> = emptyList(),
     val games: List<AppInfo> = emptyList(),
     val filters: List<FilterWithCount> = emptyList(),
-    val selectedFilters: Set<Int> =
-        if (FraisData.lastSelectedTag != 0) {
-            setOf(FraisData.lastSelectedTag)
-        } else {
-            emptySet()
-        },
+    val selectedFilters: Set<Int> = emptySet(),
     val searchQuery: String = "",
-    val searchSystemFilter: String = if (FraisData.showSystemApps) "all" else "user",
-    val searchFrozenFilter: String = "all",
     val isLoading: Boolean = false,
     val isServiceRunning: Boolean = true,
     val isShizukuAvailable: Boolean = false,
@@ -44,6 +37,8 @@ data class HomeUiState(
     val actionablePrivateAppsCount: Int = 0,
     val totalUserAppsCount: Int = 0,
     val totalAppsCount: Int = 0,
+    val systemAppsCount: Int = 0,
+    val frozenAppsCount: Int = 0,
     val runningServices: List<String> = emptyList(),
     val transientGlyphState: GlyphState? = null,
     val allApps: List<AppInfo> = emptyList(),
@@ -51,5 +46,7 @@ data class HomeUiState(
     val hiddenApps: List<AppInfo> = emptyList(),
     val pinnedGridItems: List<GridItem> = emptyList(),
     val mainGridItems: List<GridItem> = emptyList(),
-    val isInitialLoad: Boolean = true
+    val isInitialLoad: Boolean = true,
+    val groupByCategory: Boolean = false,
+    val launchingPackageName: String? = null
 )

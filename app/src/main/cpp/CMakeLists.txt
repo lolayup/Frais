@@ -8,6 +8,7 @@ add_library(
         jni/frais-engine.cpp
         core/FuzzySearch.cpp
         core/AppClassifier.cpp
+        core/AppGrouper.cpp
 )
 
 find_library(

@@ -1,5 +1,6 @@
 package com.khaled.frais.utils
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.AppOpsManager
 import android.content.ComponentName
@@ -18,11 +19,14 @@ object HPackages {
     fun packageUri(packageName: String) = "package:$packageName"
 
     @RequiresApi(Build.VERSION_CODES.N)
-    fun packageUid(packageName: String) = if (HTarget.T) app.packageManager.getPackageUid(
-        packageName, PackageManager.PackageInfoFlags.of(PackageManager.MATCH_UNINSTALLED_PACKAGES.toLong())
-    ) else app.packageManager.getPackageUid(packageName, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+    fun packageUid(packageName: String): Int = runCatching {
+        if (HTarget.T) app.packageManager.getPackageUid(
+            packageName, PackageManager.PackageInfoFlags.of(PackageManager.MATCH_UNINSTALLED_PACKAGES.toLong())
+        ) else app.packageManager.getPackageUid(packageName, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+    }.getOrDefault(-1)
 
-    fun getInstalledApplications(flags: Int = if (HTarget.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192): List<ApplicationInfo> = runCatching {
+    @SuppressLint("WrongConstant")
+    fun getInstalledApplications(flags: Int = if (HTarget.N) PackageManager.MATCH_UNINSTALLED_PACKAGES or PackageManager.MATCH_DISABLED_COMPONENTS else 8192 or 512): List<ApplicationInfo> = runCatching {
         if (HTarget.T) app.packageManager.getInstalledApplications(
             PackageManager.ApplicationInfoFlags.of(flags.toLong())
         )
@@ -35,7 +39,12 @@ object HPackages {
                 app.packageManager.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL.toLong()))
             } else {
                 @Suppress("DEPRECATION")
-                app.packageManager.queryIntentActivities(intent, PackageManager.GET_META_DATA)
+                val fallbackFlags = if (HTarget.N) {
+                    PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES
+                } else {
+                    PackageManager.GET_DISABLED_COMPONENTS or PackageManager.GET_UNINSTALLED_PACKAGES
+                }
+                app.packageManager.queryIntentActivities(intent, fallbackFlags)
             }
             list.map { it.activityInfo.applicationInfo }.distinctBy { it.packageName }
         } else {
@@ -45,6 +54,7 @@ object HPackages {
 
     fun getInstalledApps(pm: PackageManager): List<ApplicationInfo> = getInstalledApplications()
 
+    @SuppressLint("WrongConstant")
     fun getUnhiddenPackageInfoOrNull(
         packageName: String, flags: Int = if (HTarget.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192
     ) = runCatching {
@@ -54,8 +64,9 @@ object HPackages {
         else app.packageManager.getPackageInfo(packageName, flags)
     }.getOrNull()
 
+    @SuppressLint("WrongConstant")
     fun getApplicationInfoOrNull(
-        packageName: String, flags: Int = if (HTarget.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192
+        packageName: String, flags: Int = if (HTarget.N) PackageManager.MATCH_UNINSTALLED_PACKAGES or PackageManager.MATCH_DISABLED_COMPONENTS else 8192 or 512
     ) = runCatching {
         if (HTarget.T) app.packageManager.getApplicationInfo(
             packageName, PackageManager.ApplicationInfoFlags.of(flags.toLong())
@@ -74,6 +85,17 @@ object HPackages {
             app.packageManager.getInstallerPackageName(packageName)
         }
     }.getOrNull() ?: "UNKNOWN"
+
+    fun getLauncherPackageNames(): Set<String> = runCatching {
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val list = if (HTarget.T) {
+            app.packageManager.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DISABLED_COMPONENTS.toLong()))
+        } else {
+            @Suppress("DEPRECATION")
+            app.packageManager.queryIntentActivities(intent, PackageManager.GET_DISABLED_COMPONENTS)
+        }
+        list.map { it.activityInfo.packageName }.toSet()
+    }.getOrDefault(emptySet())
 
     fun getLauncherActivities(packageName: String): List<ComponentName> {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(packageName)

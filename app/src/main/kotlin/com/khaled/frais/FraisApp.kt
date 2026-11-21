@@ -8,6 +8,7 @@ import com.khaled.frais.app.FraisData
 import com.khaled.frais.utils.HDhizuku
 import com.khaled.frais.utils.HTarget
 import com.khaled.frais.utils.HIcon
+import com.khaled.frais.utils.HMedia
 
 class FraisApp : Application() {
     override fun onCreate() {
@@ -16,9 +17,9 @@ class FraisApp : Application() {
         FraisData.init()
         if (!HTarget.S) setAppTheme(FraisData.appTheme)
         if (FraisData.workingMode.startsWith(FraisData.DHIZUKU)) HDhizuku.init()
-        
-        if (FraisData.autoFreezeNotification) {
-            com.khaled.frais.workers.FreezeNotificationWorker.schedule(this)
+        HMedia.init()
+        runCatching {
+            androidx.work.WorkManager.getInstance(this).cancelUniqueWork("FreezeNotificationWork")
         }
 
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
@@ -42,17 +43,15 @@ class FraisApp : Application() {
     }
 
     fun setAppTheme(theme: String) {
-        if (HTarget.S) getSystemService<UiModeManager>()!!.setApplicationNightMode(
+        if (HTarget.S) getSystemService<UiModeManager>()?.setApplicationNightMode(
             when (theme) {
-                FraisData.THEME_LIGHT -> UiModeManager.MODE_NIGHT_NO
-                FraisData.THEME_DARK -> UiModeManager.MODE_NIGHT_YES
+                FraisData.THEME_DARK, FraisData.THEME_BLACK -> UiModeManager.MODE_NIGHT_YES
                 else -> UiModeManager.MODE_NIGHT_AUTO
             }
         )
         else AppCompatDelegate.setDefaultNightMode(
             when (theme) {
-                FraisData.THEME_LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-                FraisData.THEME_DARK -> AppCompatDelegate.MODE_NIGHT_YES
+                FraisData.THEME_DARK, FraisData.THEME_BLACK -> AppCompatDelegate.MODE_NIGHT_YES
                 else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
             }
         )

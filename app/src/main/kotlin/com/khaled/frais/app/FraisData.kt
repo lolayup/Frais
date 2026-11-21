@@ -9,10 +9,13 @@ import com.khaled.frais.utils.HFiles
 import com.khaled.frais.utils.HPackages
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 object FraisData {
     const val URL_GITHUB = "https://github.com/khaled0528/Frais"
-    const val VERSION = "2.0.0-beta"
+    val VERSION get() = BuildConfig.VERSION_NAME
     private const val KEY_ID = "id"
     private const val KEY_PINNED = "pinned"
     private const val KEY_WHITELISTED = "whitelisted"
@@ -21,8 +24,11 @@ object FraisData {
     private const val KEY_EXCLUDE_MOST_USED = "exclude_most_used"
     private const val KEY_HIDDEN_FROM_HOME = "hidden_from_home"
     private const val KEY_HIDE_FROM_LAUNCHER = "hide_from_launcher"
-    private const val KEY_MUTE_ON_LAUNCH = "mute_on_launch"
-    private const val KEY_PREVENT_NETWORK = "prevent_network"
+    private const val KEY_UNFROZEN_AT = "unfrozen_at"
+    const val BUILTIN_WIDGET_MEDIA = "builtin_media_control"
+    const val BUILTIN_WIDGET_STATUS_INFO = "builtin_status_info"
+    const val BUILTIN_WIDGET_NOTIFICATION = "builtin_notification_hub"
+    const val BUILTIN_WIDGET_ACTIVE_CALL = "builtin_active_call"
     const val KEY_PACKAGE = "package"
     const val KEY_FROZEN = "frozen"
     private const val SORT_BY = "sort_by"
@@ -56,12 +62,10 @@ object FraisData {
     
     const val APP_THEME = "app_theme"
     const val FOLLOW_SYSTEM = "follow_system"
-    const val THEME_LIGHT = "theme_light"
     const val THEME_DARK = "theme_dark"
-    const val THEME_AMOLED = "theme_amoled"
-    val APP_THEME_VALUES = listOf(FOLLOW_SYSTEM, THEME_LIGHT, THEME_DARK, THEME_AMOLED)
+    const val THEME_BLACK = "theme_black"
+    val APP_THEME_VALUES = listOf(FOLLOW_SYSTEM, THEME_DARK, THEME_BLACK)
     const val FUZZY_SEARCH = "fuzzy_search"
-    const val SMART_CLASSIFICATION = "smart_classification"
     const val FLEXIBLE_FILTERS = "flexible_filters"
 
     const val GRID_COLUMNS = "grid_columns_f"
@@ -77,11 +81,26 @@ object FraisData {
     const val HIDE_FILTERS = "hide_filters"
     const val GROUP_BY_CATEGORY = "group_by_category"
     const val SHOW_PULSE_DOT = "show_pulse_dot"
+    const val LEFT_HANDED = "left_handed"
+
+    const val NEW_APP_BADGE_ENABLED = "new_app_badge_enabled"
+    const val NEW_APP_BADGE_DURATION_DAYS = "new_app_badge_duration_days"
+    const val NEW_APP_BADGE_STYLE = "new_app_badge_style"
     const val GRAIN_INTENSITY = "grain_intensity"
     const val AUTO_FREEZE_NOTIFICATION = "auto_freeze_notification"
     const val SMART_MAPPING_LOCATION = "smart_mapping_location"
-    const val SMART_MAPPING_DATA = "smart_mapping_data"
+    const val CLOCK_12_HOUR = "clock_12_hour"
     const val WALLPAPER_URI = "wallpaper_uri"
+    const val USE_MATERIAL_YOU = "use_material_you"
+    const val CUSTOM_ACCENT_COLOR = "custom_accent_color"
+    const val HIDE_STATUS_BAR = "hide_status_bar"
+    const val STATUS_WIDGET_MODE = "status_widget_mode"
+    const val SHIZUKU_PACKAGE_NAME = "shizuku_package_name"
+    const val MEDIA_BG_BLUR_ENABLED = "media_bg_blur_enabled"
+    const val MEDIA_BG_BLUR_INTENSITY = "media_bg_blur_intensity"
+    const val MEDIA_BG_SATURATION = "media_bg_saturation"
+    const val PENDING_SYSTEM_DYNAMIC_COLOR = "pending_system_dynamic_color"
+    const val PREFERRED_SIM_SLOT = "preferred_sim_slot"
 
     const val ACTION_NONE = "none"
 
@@ -102,21 +121,28 @@ object FraisData {
     const val COLLAPSED_CATEGORIES = "collapsed_categories"
     const val CLOSE_ALL_PROTECTED = "close_all_protected"
     const val ACTIVE_SCREEN = "active_screen"
+    const val MANUAL_STACKS = "manual_stacks"
 
     private val sp by lazy { 
         PreferenceManager.getDefaultSharedPreferences(app).apply {
-            registerOnSharedPreferenceChangeListener { _, _ -> produceBackup() }
+            registerOnSharedPreferenceChangeListener { _, _ ->
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                    produceBackup()
+                }
+            }
         }
     }
     var sortBy: String
         get() = sp.getString(SORT_BY, SORT_NAME) ?: SORT_NAME
         set(value) = sp.edit { putString(SORT_BY, value) }
     val workingMode get() = sp.getString(WORKING_MODE, MODE_DEFAULT)!!
-    val appTheme get() = sp.getString(APP_THEME, THEME_AMOLED)!!
+    val appTheme get() = sp.getString(APP_THEME, THEME_BLACK)!!
+    
+    const val MAIN_APPS_COLLAPSED = "main_apps_collapsed"
+    var mainAppsCollapsed
+        get() = sp.getBoolean(MAIN_APPS_COLLAPSED, false)
+        set(value) = sp.edit { putBoolean(MAIN_APPS_COLLAPSED, value) }
     val fuzzySearch get() = sp.getBoolean(FUZZY_SEARCH, true)
-    var smartClassification
-        get() = sp.getBoolean(SMART_CLASSIFICATION, true)
-        set(value) = sp.edit { putBoolean(SMART_CLASSIFICATION, value) }
     var flexibleFilters
         get() = sp.getBoolean(FLEXIBLE_FILTERS, true)
         set(value) = sp.edit { putBoolean(FLEXIBLE_FILTERS, value) }
@@ -128,27 +154,65 @@ object FraisData {
         set(value) = sp.edit { putBoolean(SHOW_PULSE_DOT, value) }
 
     var grainIntensity
-        get() = sp.getFloat(GRAIN_INTENSITY, 0.1f)
+        get() = sp.getFloat(GRAIN_INTENSITY, 0.0f)
         set(value) = sp.edit { putFloat(GRAIN_INTENSITY, value) }
 
-    var autoFreezeNotification
-        get() = sp.getBoolean(AUTO_FREEZE_NOTIFICATION, false)
-        set(value) = sp.edit { putBoolean(AUTO_FREEZE_NOTIFICATION, value) }
+    var useMaterialYou
+        get() = sp.getBoolean(USE_MATERIAL_YOU, false)
+        set(value) = sp.edit { putBoolean(USE_MATERIAL_YOU, value) }
+
+    var customAccentColor
+        get() = sp.getString(CUSTOM_ACCENT_COLOR, "") ?: ""
+        set(value) = sp.edit { putString(CUSTOM_ACCENT_COLOR, value) }
+
+    var hideStatusBar
+        get() = sp.getBoolean(HIDE_STATUS_BAR, false)
+        set(value) = sp.edit { putBoolean(HIDE_STATUS_BAR, value) }
+
+    var statusWidgetMode
+        get() = sp.getString(STATUS_WIDGET_MODE, "NEUTRAL") ?: "NEUTRAL"
+        set(value) = sp.edit { putString(STATUS_WIDGET_MODE, value) }
+
+    var shizukuPackageName: String
+        get() = sp.getString(SHIZUKU_PACKAGE_NAME, "rikka.app.shizuku") ?: "rikka.app.shizuku"
+        set(value) = sp.edit { putString(SHIZUKU_PACKAGE_NAME, value) }
+
+
 
     var smartMappingLocation
         get() = sp.getBoolean(SMART_MAPPING_LOCATION, true)
         set(value) = sp.edit { putBoolean(SMART_MAPPING_LOCATION, value) }
 
-    var smartMappingData
-        get() = sp.getBoolean(SMART_MAPPING_DATA, true)
-        set(value) = sp.edit { putBoolean(SMART_MAPPING_DATA, value) }
+    var clock12Hour
+        get() = sp.getBoolean(CLOCK_12_HOUR, false)
+        set(value) = sp.edit { putBoolean(CLOCK_12_HOUR, value) }
 
     var wallpaperUri: String?
         get() = sp.getString(WALLPAPER_URI, null)
         set(value) = sp.edit { putString(WALLPAPER_URI, value) }
 
+    var mediaBgBlurEnabled: Boolean
+        get() = sp.getBoolean(MEDIA_BG_BLUR_ENABLED, true)
+        set(value) = sp.edit { putBoolean(MEDIA_BG_BLUR_ENABLED, value) }
+
+    var mediaBgBlurIntensity: Float
+        get() = sp.getFloat(MEDIA_BG_BLUR_INTENSITY, 0.8f)
+        set(value) = sp.edit { putFloat(MEDIA_BG_BLUR_INTENSITY, value) }
+
+    var mediaBgSaturation: Float
+        get() = sp.getFloat(MEDIA_BG_SATURATION, 1.0f)
+        set(value) = sp.edit { putFloat(MEDIA_BG_SATURATION, value) }
+
+    var pendingSystemDynamicColor: String?
+        get() = sp.getString(PENDING_SYSTEM_DYNAMIC_COLOR, null)
+        set(value) = sp.edit { putString(PENDING_SYSTEM_DYNAMIC_COLOR, value) }
+
+    var preferredSimSlot: Int
+        get() = sp.getInt(PREFERRED_SIM_SLOT, -1)
+        set(value) = sp.edit { putInt(PREFERRED_SIM_SLOT, value) }
+
     var lastSelectedTag: Int
-        get() = sp.getInt(LAST_SELECTED_TAG, TAG_ID_MOST_USED)
+        get() = sp.getInt(LAST_SELECTED_TAG, 0)
         set(value) = sp.edit { putInt(LAST_SELECTED_TAG, value) }
 
     val gridColumns get() = sp.getFloat(GRID_COLUMNS, 4f).toInt()
@@ -187,6 +251,18 @@ object FraisData {
         get() = sp.getBoolean(GROUP_BY_CATEGORY, false)
         set(value) = sp.edit { putBoolean(GROUP_BY_CATEGORY, value) }
 
+    var newAppBadgeEnabled
+        get() = sp.getBoolean(NEW_APP_BADGE_ENABLED, true)
+        set(value) = sp.edit { putBoolean(NEW_APP_BADGE_ENABLED, value) }
+
+    var newAppBadgeDurationDays
+        get() = sp.getInt(NEW_APP_BADGE_DURATION_DAYS, 2)
+        set(value) = sp.edit { putInt(NEW_APP_BADGE_DURATION_DAYS, value) }
+
+    var newAppBadgeStyle
+        get() = sp.getString(NEW_APP_BADGE_STYLE, "PILL") ?: "PILL"
+        set(value) = sp.edit { putString(NEW_APP_BADGE_STYLE, value) }
+
     var closeAllProtectedApps: Set<String>
         get() = sp.getStringSet(CLOSE_ALL_PROTECTED, emptySet()) ?: emptySet()
         set(value) = sp.edit { putStringSet(CLOSE_ALL_PROTECTED, value) }
@@ -199,12 +275,45 @@ object FraisData {
         get() = sp.getInt(ACTIVE_SCREEN, 0)
         set(value) = sp.edit { putInt(ACTIVE_SCREEN, value) }
 
+    var manualStacks: List<StackMetadata>
+        get() {
+            val jsonText = sp.getString(MANUAL_STACKS, null) ?: return emptyList()
+            return runCatching {
+                val array = JSONArray(jsonText)
+                List(array.length()) { i ->
+                    val obj = array.getJSONObject(i)
+                    val pkgs = obj.getJSONArray("packageNames")
+                    StackMetadata(
+                        id = obj.getString("id"),
+                        packageNames = List(pkgs.length()) { j -> pkgs.getString(j) },
+                        title = obj.optString("title").takeIf { it.isNotEmpty() },
+                        isPinned = obj.optBoolean("isPinned", false)
+                    )
+                }
+            }.getOrDefault(emptyList())
+        }
+        set(value) {
+            sp.edit(commit = true) {
+                val array = JSONArray()
+                value.forEach { stack ->
+                    array.put(JSONObject().apply {
+                        put("id", stack.id)
+                        put("packageNames", JSONArray(stack.packageNames))
+                        stack.title?.let { put("title", it) }
+                        put("isPinned", stack.isPinned)
+                    })
+                }
+                putString(MANUAL_STACKS, array.toString())
+            }
+            runCatching { produceBackup() }
+        }
+
     private val dir = "${app.filesDir.path}/v1"
     private val appsPath = "$dir/apps.json"
     private val tagsPath = "$dir/tags.json"
     private val widgetsPath = "$dir/widgets.json"
 
-    private val backupDir = "${android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS).path}/Frais"
+    private val backupDir = "${app.getExternalFilesDir(android.os.Environment.DIRECTORY_DOCUMENTS)?.path ?: "${app.filesDir.path}/backup"}/Frais"
     private val backupPath = "$backupDir/config_backup.json"
 
     fun init() {
@@ -229,7 +338,7 @@ object FraisData {
             // Restore Preferences
             if (root.has("prefs")) {
                 val prefs = root.getJSONObject("prefs")
-                sp.edit {
+                sp.edit(commit = true) {
                     prefs.keys().forEach { key ->
                         val value = prefs.get(key)
                         when (value) {
@@ -288,6 +397,13 @@ object FraisData {
         var order: Int = 0
     )
 
+    data class StackMetadata(
+        val id: String,
+        val packageNames: List<String>,
+        var title: String? = null,
+        var isPinned: Boolean = false
+    )
+
     data class WidgetMetadata(
         val appWidgetId: Int,
         val provider: String,
@@ -304,11 +420,9 @@ object FraisData {
         var excludeMostUsed: Boolean = false,
         var hiddenFromHome: Boolean = false,
         var hideFromLauncher: Boolean = false,
-        var muteOnLaunch: Boolean = false,
-        var locationOnLaunch: Boolean = false,
-        var dataOnLaunch: Boolean = false,
-        var batterySaverOnLaunch: Boolean = false,
-        var preventNetwork: Boolean = false,
+        var unfrozenAt: Long = 0L,
+        var timerExpiresAt: Long = 0L,
+        var searchCount: Int = 0,
         var manualTagId: Int? = null,
         val excludedTagIds: MutableList<Int> = java.util.Collections.synchronizedList(mutableListOf())
     )
@@ -332,11 +446,9 @@ object FraisData {
                         excludeMostUsed = obj.optBoolean(KEY_EXCLUDE_MOST_USED),
                         hiddenFromHome = obj.optBoolean(KEY_HIDDEN_FROM_HOME),
                         hideFromLauncher = obj.optBoolean(KEY_HIDE_FROM_LAUNCHER),
-                        muteOnLaunch = obj.optBoolean(KEY_MUTE_ON_LAUNCH),
-                        locationOnLaunch = obj.optBoolean("location_on_launch"),
-                        dataOnLaunch = obj.optBoolean("data_on_launch"),
-                        batterySaverOnLaunch = obj.optBoolean("battery_saver_on_launch"),
-                        preventNetwork = obj.optBoolean(KEY_PREVENT_NETWORK),
+                        unfrozenAt = obj.optLong(KEY_UNFROZEN_AT, 0L),
+                        timerExpiresAt = obj.optLong("timerExpiresAt", 0L),
+                        searchCount = obj.optInt("searchCount", 0),
                         manualTagId = if (obj.has("manualTagId")) {
                             val id = obj.getInt("manualTagId")
                             if (id == -1) null else id
@@ -364,7 +476,7 @@ object FraisData {
         val list = metadataMap.values.toList()
         HFiles.write(appsPath, JSONArray().run {
             list.forEach {
-                if (it.pinned || it.whitelisted || it.isPrivate || it.isSafeToFreeze || it.excludeMostUsed || it.hideFromLauncher || it.muteOnLaunch || it.locationOnLaunch || it.dataOnLaunch || it.manualTagId != null || it.excludedTagIds.isNotEmpty()) {
+                if (it.pinned || it.whitelisted || it.isPrivate || it.isSafeToFreeze || it.excludeMostUsed || it.hiddenFromHome || it.hideFromLauncher || it.unfrozenAt > 0L || it.timerExpiresAt > 0L || it.searchCount > 0 || it.manualTagId != null || it.excludedTagIds.isNotEmpty()) {
                     put(
                         JSONObject()
                             .put(KEY_PACKAGE, it.packageName)
@@ -375,11 +487,9 @@ object FraisData {
                             .put(KEY_EXCLUDE_MOST_USED, it.excludeMostUsed)
                             .put(KEY_HIDDEN_FROM_HOME, it.hiddenFromHome)
                             .put(KEY_HIDE_FROM_LAUNCHER, it.hideFromLauncher)
-                            .put(KEY_MUTE_ON_LAUNCH, it.muteOnLaunch)
-                            .put("location_on_launch", it.locationOnLaunch)
-                            .put("data_on_launch", it.dataOnLaunch)
-                            .put("battery_saver_on_launch", it.batterySaverOnLaunch)
-                            .put(KEY_PREVENT_NETWORK, it.preventNetwork)
+                            .put(KEY_UNFROZEN_AT, it.unfrozenAt)
+                            .put("timerExpiresAt", it.timerExpiresAt)
+                            .put("searchCount", it.searchCount)
                             .put("manualTagId", it.manualTagId ?: -1)
                             .put("excludedTagIds", JSONArray(synchronized(it.excludedTagIds) { it.excludedTagIds.toList() }))
                     )
@@ -388,6 +498,19 @@ object FraisData {
             toString()
         })
         produceBackup()
+    }
+
+    @Synchronized
+    fun resetAllData() {
+        runCatching {
+            metadataMap.clear()
+            HFiles.write(appsPath, "[]")
+            HFiles.write(tagsPath, "[]")
+            HFiles.write(widgetsPath, "[]")
+            sp.edit(commit = true) { clear() }
+            manualStacks = emptyList()
+            saveApps()
+        }
     }
 
     const val TAG_ID_MOST_USED = -15
@@ -560,5 +683,14 @@ object FraisData {
 
     fun getTagColor(tag: Tag): Int {
         return tag.color ?: tagColors[Math.abs(tag.name.hashCode()) % tagColors.size]
+    }
+
+    fun getQuickSettingClicks(typeName: String): Int {
+        return sp.getInt("qs_clicks_$typeName", 0)
+    }
+
+    fun incrementQuickSettingClicks(typeName: String) {
+        val current = getQuickSettingClicks(typeName)
+        sp.edit { putInt("qs_clicks_$typeName", current + 1) }
     }
 }

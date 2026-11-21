@@ -3,33 +3,35 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
+val vName = "2.11.4 beta"
+
 android {
     val signingProps = file("../signing.properties")
     fun getGitInfo(args: String): String = try {
         providers.exec {
             workingDir = rootDir
-            commandLine = ("git " + args).split(" ")
+            commandLine = "git $args".split(" ")
         }.standardOutput.asText.get().trim().ifEmpty { "unknown" }
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         "unknown"
     }
 
     val commitHash = getGitInfo("rev-parse --short HEAD")
 
     namespace = "com.khaled.frais"
-    compileSdk = 36
+    compileSdk = 37
 
-    val vName = "2.0.0"
     defaultConfig {
         applicationId = "com.khaled.frais"
         minSdk = 23
-        targetSdk = 36
-        versionCode = 9
+        targetSdk = 37
+        versionCode = 16
         versionName = vName
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
+        @Suppress("UnstableApiUsage")
         externalNativeBuild {
             cmake {
                 cppFlags("-std=c++17")
@@ -48,13 +50,6 @@ android {
         debug {
             versionNameSuffix = "-g$commitHash"
         }
-        create("beta") {
-            initWith(getByName("release"))
-            applicationIdSuffix = ".beta"
-            versionNameSuffix = "-BETA"
-            matchingFallbacks += listOf("release")
-            signingConfig = signingConfigs.getByName("debug")
-        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -68,27 +63,28 @@ android {
                 }
             } else signingConfigs.getByName("debug")
             proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
             )
         }
     }
-    androidComponents {
-        onVariants { variant ->
-            variant.outputs.forEach { output ->
-                output.outputFileName.set("Frais-v$vName.apk")
-            }
+    packaging {
+        resources {
+            excludes += setOf(
+                "META-INF/*.version",
+                "META-INF/proguard/*",
+                "META-INF/*.kotlin_module",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "META-INF/AL2.0",
+                "META-INF/LGPL2.1",
+            )
         }
-    }
-    java {
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(25)
-        }
-    }
-    kotlin {
-        jvmToolchain(25)
     }
     androidResources {
+        @Suppress("UnstableApiUsage")
         generateLocaleConfig = true
+        @Suppress("UnstableApiUsage")
         localeFilters += "en"
     }
     buildFeatures {
@@ -99,6 +95,25 @@ android {
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+kotlin {
+    jvmToolchain(25)
+}
+
+@Suppress("UnstableApiUsage")
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            output.outputFileName.set("Frais-v$vName.apk")
+        }
     }
 }
 
@@ -125,12 +140,11 @@ dependencies {
     implementation(libs.hiddenapibypass)
     implementation(libs.backdrop)
     implementation(libs.work.runtime)
-    implementation("androidx.palette:palette-ktx:1.0.0")
+    implementation(libs.androidx.palette.ktx)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

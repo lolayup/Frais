@@ -74,7 +74,7 @@ object AppIconCache : CoroutineScope {
 
     fun clear() = lruCache.evictAll()
 
-    private val dominantColorCache = mutableMapOf<String, Int>()
+    private val dominantColorCache = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     fun getDominantColor(bitmap: Bitmap, packageName: String): Int {
         return dominantColorCache.getOrPut(packageName) {

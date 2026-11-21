@@ -14,12 +14,11 @@ class ActiveAppRepository(private val context: Context) {
         val protected = FraisData.closeAllProtectedApps
         
         allApps.filter { appInfo ->
-            // القواعد المطلوبة: غير محمي + غير مجمد
             appInfo.packageName !in protected &&
             !appInfo.isWhitelisted &&
+            !appInfo.isPrivate &&
             appInfo.state != AppInfo.State.FROZEN &&
-            (appInfo.isLaunchable || FraisData.showNonLaunchableApps) &&
-            (!appInfo.isSystemApp || appInfo.isSafeToFreeze)
+            (appInfo.isLaunchable || FraisData.showNonLaunchableApps)
         }.sortedByDescending { it.lastUsed }.mapNotNull { appInfo ->
             val pkg = appInfo.packageName
             val icon = appInfo.applicationInfo?.let { 

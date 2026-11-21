@@ -10,6 +10,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -22,6 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import com.khaled.frais.utils.HPackages
+import com.khaled.frais.utils.HStorage
+import java.io.File
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -30,7 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.khaled.frais.app.BackupManager
+// BackupManager removed
 import com.khaled.frais.app.FraisData
 import com.khaled.frais.ui.components.*
 import com.khaled.frais.ui.home.components.FilterEditDialog
@@ -52,33 +58,104 @@ fun SettingsScreen(
     var isCoreExpanded by rememberPreferenceState(FraisData.SETTINGS_CORE_EXPANDED, false)
     var isAppearanceExpanded by rememberPreferenceState(FraisData.SETTINGS_APPEARANCE_EXPANDED, false)
     var isDataExpanded by rememberPreferenceState(FraisData.SETTINGS_DATA_EXPANDED, false)
+    var isDroidBubbleEnabled by rememberPreferenceState("settings_droidbubble_enabled", false)
+    var batteryRingOffsetX by rememberPreferenceState("settings_battery_ring_offset_x", 0)
+    var batteryRingOffsetY by rememberPreferenceState("settings_battery_ring_offset_y", 0)
+    var batteryRingSize by rememberPreferenceState("settings_battery_ring_size", 24)
     var expandedFilterId by rememberPreferenceState(FraisData.SETTINGS_EXPANDED_FILTER, -1)
     var filterToDelete by remember { mutableStateOf<FraisData.Tag?>(null) }
+    var showResetConfirm by remember { mutableStateOf(false) }
+    var shizukuPackageName by rememberPreferenceState(FraisData.SHIZUKU_PACKAGE_NAME, "rikka.app.shizuku")
+    var showShizukuManualDialog by remember { mutableStateOf(false) }
+    val roleLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            val roleManager = context.getSystemService(android.content.Context.ROLE_SERVICE) as? android.app.role.RoleManager
+            val isHeld = roleManager?.isRoleHeld(android.app.role.RoleManager.ROLE_DIALER) == true
+            if (isHeld) {
+                HUI.showToast("FRAIS IS NOW THE DEFAULT DIALER")
+            } else {
+                HUI.showToast("DEFAULT DIALER ROLE NOT GRANTED")
+            }
+        }
+    }
+
+    val callPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val allGranted = permissions.values.all { it }
+        if (allGranted) {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                val roleManager = context.getSystemService(android.content.Context.ROLE_SERVICE) as? android.app.role.RoleManager
+                if (roleManager?.isRoleAvailable(android.app.role.RoleManager.ROLE_DIALER) == true) {
+                    if (roleManager.isRoleHeld(android.app.role.RoleManager.ROLE_DIALER)) {
+                        HUI.showToast("FRAIS IS ALREADY THE DEFAULT DIALER")
+                    } else {
+                        val intent = roleManager.createRequestRoleIntent(android.app.role.RoleManager.ROLE_DIALER)
+                        runCatching { roleLauncher.launch(intent) }.onFailure {
+                            HUI.showToast("FAILED TO LAUNCH ROLE REQUEST")
+                        }
+                    }
+                } else {
+                    HUI.showToast("ROLE_DIALER NOT AVAILABLE ON THIS DEVICE/MANIFEST")
+                }
+            } else {
+                val intent = android.content.Intent(android.telecom.TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).apply {
+                    putExtra(android.telecom.TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, context.packageName)
+                }
+                runCatching { context.startActivity(intent) }
+            }
+        } else {
+            HUI.showToast("PERMISSIONS REQUIRED TO BE DEFAULT DIALER")
+        }
+    }
 
     var gridColumns by rememberPreferenceState(FraisData.GRID_COLUMNS, "4")
     var iconSize by rememberPreferenceState(FraisData.ICON_SIZE, "64")
     var showLabels by rememberPreferenceState(FraisData.SHOW_LABELS, true)
+    var leftHanded by rememberPreferenceState(FraisData.LEFT_HANDED, false)
+    var newAppBadgeEnabled by rememberPreferenceState(FraisData.NEW_APP_BADGE_ENABLED, true)
+    var newAppBadgeDurationDays by rememberPreferenceState(FraisData.NEW_APP_BADGE_DURATION_DAYS, 2)
+    var newAppBadgeStyle by rememberPreferenceState(FraisData.NEW_APP_BADGE_STYLE, "PILL")
     var spacingType by rememberPreferenceState(FraisData.SPACING_TYPE, "comfortable")
-    var appTheme by rememberPreferenceState(FraisData.APP_THEME, FraisData.THEME_AMOLED)
-    var grainIntensity by rememberPreferenceState(FraisData.GRAIN_INTENSITY, 0.1f)
+    var appTheme by rememberPreferenceState(FraisData.APP_THEME, FraisData.THEME_BLACK)
+    var useMaterialYou by rememberPreferenceState(FraisData.USE_MATERIAL_YOU, false)
+    var customAccentColor by rememberPreferenceState(FraisData.CUSTOM_ACCENT_COLOR, "")
+    var hideStatusBar by rememberPreferenceState(FraisData.HIDE_STATUS_BAR, false)
+    var mediaBgBlurEnabled by rememberPreferenceState(FraisData.MEDIA_BG_BLUR_ENABLED, true)
+    var mediaBgBlurIntensity by rememberPreferenceState(FraisData.MEDIA_BG_BLUR_INTENSITY, 0.8f)
+    var mediaBgSaturation by rememberPreferenceState(FraisData.MEDIA_BG_SATURATION, 1.0f)
     var isHiddenAppsExpanded by remember { mutableStateOf(false) }
-    var smartClassification by rememberPreferenceState(FraisData.SMART_CLASSIFICATION, true)
-    var flexibleFilters by rememberPreferenceState(FraisData.FLEXIBLE_FILTERS, true)
     var showNonLaunchable by rememberPreferenceState(FraisData.SHOW_NON_LAUNCHABLE_APPS, false)
-    var autoFreezeNotification by rememberPreferenceState(FraisData.AUTO_FREEZE_NOTIFICATION, false)
     var smartMappingLocation by rememberPreferenceState(FraisData.SMART_MAPPING_LOCATION, true)
-    var smartMappingData by rememberPreferenceState(FraisData.SMART_MAPPING_DATA, true)
+    var clock12Hour by rememberPreferenceState(FraisData.CLOCK_12_HOUR, false)
     var wallpaperUri by rememberPreferenceState(FraisData.WALLPAPER_URI, "")
 
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) {
-            autoFreezeNotification = true
-            com.khaled.frais.workers.FreezeNotificationWorker.schedule(context)
-        } else {
-            HUI.showToast("NOTIFICATION PERMISSION DENIED")
+    DisposableEffect(Unit) {
+        onDispose {
+            isSmartExpanded = false
+            isFiltersExpanded = false
+            isCoreExpanded = false
+            isAppearanceExpanded = false
+            isDataExpanded = false
         }
+    }
+
+    val appMetrics = remember(context) {
+        runCatching {
+            val pInfo = HPackages.getUnhiddenPackageInfoOrNull(context.packageName)
+            val aInfo = HPackages.getApplicationInfoOrNull(context.packageName)
+            val sizeBytes = aInfo?.sourceDir?.let { java.io.File(it).length() } ?: 0L
+            val cacheBytes = context.cacheDir.walk().filter { it.isFile }.sumOf { it.length() }
+            val formattedSize = HStorage.formatSize(sizeBytes)
+            val formattedCache = HStorage.formatSize(cacheBytes)
+            val lastUpdateMs = pInfo?.lastUpdateTime ?: System.currentTimeMillis()
+            val dateFormat = java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.US)
+            val formattedDate = dateFormat.format(java.util.Date(lastUpdateMs))
+            
+            Triple(formattedSize, formattedCache, formattedDate)
+        }.getOrDefault(Triple("UNKNOWN", "0 B", "UNKNOWN"))
     }
 
     val wallpaperLauncher = rememberLauncherForActivityResult(
@@ -101,32 +178,7 @@ fun SettingsScreen(
         }
     }
 
-    val exportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        uri?.let {
-            coroutineScope.launch {
-                val success = BackupManager.exportData(context, it)
-                if (success) HUI.showToast("DATA EXPORTED") else HUI.showToast("EXPORT FAILED")
-            }
-        }
-    }
-
-    val importLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        uri?.let {
-            coroutineScope.launch {
-                val success = BackupManager.importData(context, it)
-                if (success) {
-                    HUI.showToast("DATA IMPORTED")
-                    viewModel.refresh(force = true)
-                } else {
-                    HUI.showToast("IMPORT FAILED")
-                }
-            }
-        }
-    }
+    // Export and import launchers removed
 
     val isAnySectionExpanded = isCoreExpanded || isSmartExpanded || isFiltersExpanded || isAppearanceExpanded || isDataExpanded
 
@@ -176,27 +228,71 @@ fun SettingsScreen(
                         }
                     }
                     NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    val isDefaultDialerHeld = remember(uiState) {
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                            val roleManager = context.getSystemService(android.content.Context.ROLE_SERVICE) as? android.app.role.RoleManager
+                            roleManager?.isRoleHeld(android.app.role.RoleManager.ROLE_DIALER) == true
+                        } else false
+                    }
+
                     SettingsItem(
-                        title = "SHIZUKU PERMISSION",
-                        description = if (uiState.isShizukuPermissionGranted) "AUTHORIZED" else "PERMISSION REQUIRED"
+                        title = "DEFAULT DIALER APP",
+                        description = if (isDefaultDialerHeld) "DEFAULT DIALER ACTIVE" else "SET FRAIS AS THE SYSTEM PHONE APP"
                     ) {
                         Button(
-                            onClick = { 
-                                val launchIntent = context.packageManager.getLaunchIntentForPackage("rikka.app.shizuku")
-                                if (launchIntent != null) {
-                                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    context.startActivity(launchIntent)
-                                } else {
-                                    com.khaled.frais.app.AppManager.requestShizukuPermission(1001)
-                                }
+                            onClick = {
+                                callPermissionLauncher.launch(
+                                    arrayOf(
+                                        android.Manifest.permission.CALL_PHONE,
+                                        android.Manifest.permission.ANSWER_PHONE_CALLS,
+                                        android.Manifest.permission.READ_PHONE_STATE,
+                                        android.Manifest.permission.READ_CONTACTS,
+                                        android.Manifest.permission.READ_CALL_LOG,
+                                        android.Manifest.permission.WRITE_CALL_LOG
+                                    )
+                                )
                             },
                             shape = MaterialTheme.shapes.extraSmall,
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         ) {
-                            if (!uiState.isShizukuPermissionGranted) {
-                                Text("REQUEST", style = MaterialTheme.typography.labelSmall)
-                            } else {
-                                Icon(Icons.AutoMirrored.Filled.OpenInNew, null, modifier = Modifier.size(16.dp))
+                            Text("CONFIGURE", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    SettingsItem(
+                        title = "SHIZUKU PERMISSION",
+                        description = if (uiState.isShizukuPermissionGranted) "AUTHORIZED (${shizukuPackageName})" else "PERMISSION REQUIRED"
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(
+                                onClick = { showShizukuManualDialog = true },
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Icon(Icons.Default.Edit, contentDescription = "Define Shizuku Manually", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Button(
+                                onClick = { 
+                                    if (uiState.isShizukuPermissionGranted) {
+                                        val pkg = shizukuPackageName.ifEmpty { "rikka.app.shizuku" }
+                                        val launchIntent = context.packageManager.getLaunchIntentForPackage(pkg)
+                                        if (launchIntent != null) {
+                                            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            context.startActivity(launchIntent)
+                                        } else {
+                                            showShizukuManualDialog = true
+                                        }
+                                    } else {
+                                        com.khaled.frais.app.AppManager.requestShizukuPermission(1001)
+                                    }
+                                },
+                                shape = MaterialTheme.shapes.extraSmall,
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                            ) {
+                                if (!uiState.isShizukuPermissionGranted) {
+                                    Text("REQUEST", style = MaterialTheme.typography.labelSmall)
+                                } else {
+                                    Icon(Icons.AutoMirrored.Filled.OpenInNew, null, modifier = Modifier.size(16.dp))
+                                }
                             }
                         }
                     }
@@ -230,7 +326,10 @@ fun SettingsScreen(
                             Button(
                                 onClick = { 
                                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                                        notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                                        val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                            putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                        }
+                                        context.startActivity(intent)
                                     }
                                 },
                                 shape = MaterialTheme.shapes.extraSmall,
@@ -255,28 +354,16 @@ fun SettingsScreen(
                     }
                     NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
                     SettingsItem(
-                        title = "INACTIVITY NOTIFICATION",
-                        description = "NOTIFY TO FREEZE APPS UNUSED FOR 15M"
+                        title = "CLEAN RESTART",
+                        description = "CLEAR CACHE AND FORCE RESTART LAUNCHER"
                     ) {
-                        Switch(checked = autoFreezeNotification, onCheckedChange = { 
-                            if (it) {
-                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                                    val isGranted = context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                                    if (isGranted) {
-                                        autoFreezeNotification = true
-                                        com.khaled.frais.workers.FreezeNotificationWorker.schedule(context)
-                                    } else {
-                                        notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                                    }
-                                } else {
-                                    autoFreezeNotification = true
-                                    com.khaled.frais.workers.FreezeNotificationWorker.schedule(context)
-                                }
-                            } else {
-                                autoFreezeNotification = false
-                                com.khaled.frais.workers.FreezeNotificationWorker.cancel(context)
-                            }
-                        })
+                        Button(
+                            onClick = { HUI.forceRestart() },
+                            shape = MaterialTheme.shapes.extraSmall,
+                            colors = ButtonDefaults.buttonColors(containerColor = NothingRed)
+                        ) {
+                            Text("FORCE RESTART", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                        }
                     }
                 }
             }
@@ -291,237 +378,37 @@ fun SettingsScreen(
                     isAnyExpanded = isAnySectionExpanded
                 ) {
                     SettingsItem(
-                        title = "SMART CLASSIFICATION",
-                        description = "AUTOMATICALLY CATEGORIZE NEW APPS"
-                    ) {
-                        Switch(checked = smartClassification, onCheckedChange = { 
-                            smartClassification = it
-                            viewModel.toggleSmartClassification(it)
-                        })
-                    }
-                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                    SettingsItem(
                         title = "AUTO-LOCATION",
-                        description = "ENABLE GPS FOR MAPPING APPS"
+                        description = "ENABLE GPS EXCLUSIVELY FOR MAPPING APPS"
                     ) {
                         Switch(checked = smartMappingLocation, onCheckedChange = { 
                             smartMappingLocation = it
                             FraisData.smartMappingLocation = it
                         })
                     }
-                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                    SettingsItem(
-                        title = "AUTO-MOBILE DATA",
-                        description = "ENABLE DATA FOR MAPPING APPS"
-                    ) {
-                        Switch(checked = smartMappingData, onCheckedChange = { 
-                            smartMappingData = it
-                            FraisData.smartMappingData = it
-                        })
-                    }
-                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                    SettingsItem(
-                        title = "FLEXIBLE FILTERS",
-                        description = "SORT FILTERS BY USAGE PATTERNS"
-                    ) {
-                        Switch(checked = flexibleFilters, onCheckedChange = { 
-                            flexibleFilters = it
-                            viewModel.updateFilteredApps()
-                        })
-                    }
-                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                    SettingsItem(
-                        title = "INACTIVITY NOTIFICATION",
-                        description = "NOTIFY TO FREEZE APPS UNUSED FOR 15M"
-                    ) {
-                        Switch(checked = autoFreezeNotification, onCheckedChange = { 
-                            if (it) {
-                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                                    val isGranted = context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                                    if (isGranted) {
-                                        autoFreezeNotification = true
-                                        com.khaled.frais.workers.FreezeNotificationWorker.schedule(context)
-                                    } else {
-                                        notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                                    }
-                                } else {
-                                    autoFreezeNotification = true
-                                    com.khaled.frais.workers.FreezeNotificationWorker.schedule(context)
-                                }
-                            } else {
-                                autoFreezeNotification = false
-                                com.khaled.frais.workers.FreezeNotificationWorker.cancel(context)
-                            }
-                        })
-                    }
-                }
-            }
 
-            item {
-                SettingsSection(
-                    title = "FILTER MANAGEMENT",
-                    description = "CUSTOMIZE APP CATEGORIES",
-                    icon = Icons.Default.FilterList,
-                    isExpanded = isFiltersExpanded,
-                    onToggle = { isFiltersExpanded = !isFiltersExpanded },
-                    isAnyExpanded = isAnySectionExpanded
-                ) {
-                    uiState.filters.forEach { filterWithCount ->
-                        val tag = filterWithCount.filter
-                        val isExpanded = expandedFilterId == tag.id
-                        
-                        Column(
-                            modifier = Modifier.clickable {
-                                expandedFilterId = if (isExpanded) -1 else tag.id
-                            }
+                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    SettingsItem(
+                        title = "12-HOUR CLOCK FORMAT",
+                        description = "USE 12-HOUR TIME FORMAT (AM/PM) IN DAY BAR"
+                    ) {
+                        Switch(checked = clock12Hour, onCheckedChange = { 
+                            clock12Hour = it
+                            FraisData.clock12Hour = it
+                        })
+                    }
+
+                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    SettingsItem(
+                        title = "CLEAN RESTART",
+                        description = "CLEAR CACHE AND FORCE RESTART LAUNCHER"
+                    ) {
+                        Button(
+                            onClick = { HUI.forceRestart() },
+                            shape = MaterialTheme.shapes.extraSmall,
+                            colors = ButtonDefaults.buttonColors(containerColor = NothingRed)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (isExpanded) {
-                                    Box(
-                                        modifier = Modifier
-                                            .width(2.dp)
-                                            .height(24.dp)
-                                            .background(MaterialTheme.colorScheme.primary)
-                                    )
-                                    Spacer(Modifier.width(10.dp))
-                                }
-
-                                Text(tag.icon, fontSize = 20.sp)
-                                Spacer(Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(tag.name.uppercase(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                                    if (tag.isBuiltIn) {
-                                        Text("SYSTEM FILTER", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                                    }
-                                }
-                                
-                                Switch(
-                                    checked = tag.isEnabled,
-                                    onCheckedChange = { isEnabled ->
-                                        val updatedTag = tag.copy(isEnabled = isEnabled)
-                                        FraisData.updateTag(updatedTag)
-                                        viewModel.updateFilteredApps()
-                                    },
-                                    scale = 0.8f
-                                )
-
-                                IconButton(onClick = { filterToDelete = tag }) {
-                                    Icon(Icons.Default.Delete, null, tint = NothingRed, modifier = Modifier.size(20.dp))
-                                }
-                            }
-
-                            AnimatedVisibility(visible = isExpanded) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    var localName by remember(tag.id) { mutableStateOf(tag.name) }
-                                    var localIcon by remember(tag.id) { mutableStateOf(tag.icon) }
-
-                                    OutlinedTextField(
-                                        value = localName,
-                                        onValueChange = { 
-                                            localName = it
-                                            val updated = tag.copy(name = it)
-                                            FraisData.updateTag(updated)
-                                            viewModel.updateFilteredApps()
-                                        },
-                                        label = { Text("NAME", style = MaterialTheme.typography.labelSmall) },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = MaterialTheme.shapes.extraSmall,
-                                        textStyle = MaterialTheme.typography.bodyMedium
-                                    )
-                                    Spacer(Modifier.height(8.dp))
-                                    OutlinedTextField(
-                                        value = localIcon,
-                                        onValueChange = { 
-                                            localIcon = it
-                                            val updated = tag.copy(icon = it)
-                                            FraisData.updateTag(updated)
-                                            viewModel.updateFilteredApps()
-                                        },
-                                        label = { Text("ICON", style = MaterialTheme.typography.labelSmall) },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = MaterialTheme.shapes.extraSmall,
-                                        textStyle = MaterialTheme.typography.bodyMedium
-                                    )
-                                    Spacer(Modifier.height(16.dp))
-
-                                    Text("APP MANAGEMENT", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.Gray)
-                                    Spacer(Modifier.height(8.dp))
-                                    
-                                    var searchQuery by remember(tag.id) { mutableStateOf("") }
-                                    var refreshKey by remember(tag.id) { mutableStateOf(0) }
-                                    
-                                    val appsInFilter = remember(uiState.apps, tag.id, refreshKey) {
-                                        uiState.apps.filter { tag.id in it.tagIds }
-                                    }
-                                    
-                                    val searchableApps = remember(uiState.apps, tag.id, searchQuery, refreshKey) {
-                                        if (searchQuery.length < 2) emptyList()
-                                        else uiState.apps.filter { it.name.contains(searchQuery, ignoreCase = true) && tag.id !in it.tagIds }
-                                    }
-
-                                    OutlinedTextField(
-                                        value = searchQuery,
-                                        onValueChange = { searchQuery = it },
-                                        placeholder = { Text("ADD APPS...", style = MaterialTheme.typography.labelSmall) },
-                                        leadingIcon = { Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp)) },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = MaterialTheme.shapes.extraSmall,
-                                        singleLine = true
-                                    )
-
-                                    if (searchableApps.isNotEmpty()) {
-                                        Spacer(Modifier.height(8.dp))
-                                        searchableApps.take(5).forEach { app ->
-                                            ListItem(
-                                                headlineContent = { Text(app.name.uppercase(), style = MaterialTheme.typography.labelSmall) },
-                                                leadingContent = { AppIcon(info = app.applicationInfo, size = 24.dp) },
-                                                trailingContent = { Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) },
-                                                modifier = Modifier.clickable {
-                                                    app.manualTagId = tag.id
-                                                    app.excludedTagIds.remove(tag.id)
-                                                    FraisData.saveApps()
-                                                    refreshKey++
-                                                    searchQuery = ""
-                                                    viewModel.triggerTransientGlyph(GlyphState.ADDING)
-                                                }
-                                            )
-                                        }
-                                    }
-
-                                    if (appsInFilter.isNotEmpty()) {
-                                        Spacer(Modifier.height(8.dp))
-                                        Text("CURRENT APPS (${appsInFilter.size})", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                                        Column {
-                                            appsInFilter.take(10).forEach { app ->
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    AppIcon(info = app.applicationInfo, size = 24.dp)
-                                                    Spacer(Modifier.width(12.dp))
-                                                    Text(app.name.uppercase(), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                                    IconButton(onClick = {
-                                                        app.manualTagId = null
-                                                        if (tag.id !in app.excludedTagIds) app.excludedTagIds.add(tag.id)
-                                                        FraisData.saveApps()
-                                                        refreshKey++
-                                                        viewModel.triggerTransientGlyph(GlyphState.REMOVING)
-                                                    }, modifier = Modifier.size(24.dp)) {
-                                                        Icon(Icons.Default.Close, null, modifier = Modifier.size(16.dp), tint = NothingRed)
-                                                    }
-                                                }
-                                            }
-                                            if (appsInFilter.size > 10) {
-                                                Text("AND ${appsInFilter.size - 10} MORE...", style = MaterialTheme.typography.labelSmall, color = Color.Gray, modifier = Modifier.padding(top = 4.dp))
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                            Text("FORCE RESTART", style = MaterialTheme.typography.labelSmall, color = Color.White)
                         }
                     }
                 }
@@ -537,11 +424,17 @@ fun SettingsScreen(
                     isAnyExpanded = isAnySectionExpanded
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("THEME", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                        Text("THEME", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             FraisData.APP_THEME_VALUES.forEach { theme ->
                                 val isSelected = appTheme == theme
+                                val label = when (theme) {
+                                    FraisData.FOLLOW_SYSTEM -> "SYSTEM"
+                                    FraisData.THEME_DARK -> "DARK"
+                                    FraisData.THEME_BLACK -> "BLACK"
+                                    else -> theme.replace("theme_", "").uppercase()
+                                }
                                 Surface(
                                     onClick = { appTheme = theme },
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
@@ -551,12 +444,60 @@ fun SettingsScreen(
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Text(
-                                        text = theme.replace("theme_", "").uppercase(),
-                                        modifier = Modifier.padding(vertical = 8.dp),
+                                        text = label,
+                                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 2.dp),
                                         textAlign = TextAlign.Center,
                                         style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 8.5.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
                                         fontWeight = FontWeight.Bold
                                     )
+                                }
+                            }
+                        }
+                    }
+
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                        NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        SettingsItem(
+                            title = "MATERIAL YOU DYNAMIC COLORS",
+                            description = "INHERIT SYSTEM PALETTE COLORS FROM WALLPAPER"
+                        ) {
+                            Switch(checked = useMaterialYou, onCheckedChange = { useMaterialYou = it })
+                        }
+                    }
+
+
+
+                    if (!useMaterialYou) {
+                        NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text("CUSTOM ACCENT COLOR", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(2.dp))
+                            Text("CHOOSE ACCENT HIGHLIGHT FOR APPS & TEXT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.height(10.dp))
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                val presets = listOf(
+                                    "" to NothingRed,
+                                    "#FF1744" to Color(0xFFFF1744),
+                                    "#FF6B00" to Color(0xFFFF6B00),
+                                    "#00E676" to Color(0xFF00E676),
+                                    "#2979FF" to Color(0xFF2979FF),
+                                    "#D500F9" to Color(0xFFD500F9)
+                                )
+                                presets.forEach { (colorHex, colorValue) ->
+                                    val isSelected = customAccentColor == colorHex
+                                    Surface(
+                                        onClick = { customAccentColor = colorHex },
+                                        shape = CircleShape,
+                                        color = colorValue,
+                                        border = if (isSelected) BorderStroke(2.dp, Color.White) else null,
+                                        modifier = Modifier.size(32.dp)
+                                    ) {}
                                 }
                             }
                         }
@@ -566,7 +507,7 @@ fun SettingsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("GRID COLUMNS", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                Text("NUMBER OF APPS PER ROW", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                                Text("NUMBER OF APPS PER ROW", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text(gridColumns, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         }
@@ -582,7 +523,7 @@ fun SettingsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("ICON SIZE", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                Text("SCALE OF APPLICATION ICONS", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                                Text("SCALE OF APPLICATION ICONS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text("${iconSize}DP", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         }
@@ -600,8 +541,126 @@ fun SettingsScreen(
                         Switch(checked = showLabels, onCheckedChange = { showLabels = it })
                     }
                     NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    SettingsItem(
+                        title = "DROIDBUBBLE CUTOUT ISLAND",
+                        description = "ENABLE DYNAMIC CUTOUT ISLAND OVERLAY FOR CALLS, MEDIA & STATUS"
+                    ) {
+                        Switch(
+                            checked = isDroidBubbleEnabled,
+                            onCheckedChange = { checked ->
+                                if (checked) {
+                                    if (com.khaled.frais.services.CallManager.hasSystemAlertPermission(context)) {
+                                        isDroidBubbleEnabled = true
+                                        com.khaled.frais.island.service.IslandOverlayService.start(context)
+                                    } else {
+                                        com.khaled.frais.services.CallManager.requestSystemAlertPermission(context)
+                                        HUI.showToast("PLEASE GRANT DISPLAY OVER OTHER APPS PERMISSION")
+                                    }
+                                } else {
+                                    isDroidBubbleEnabled = false
+                                    com.khaled.frais.island.service.IslandOverlayService.stop(context)
+                                }
+                            }
+                        )
+                    }
+                    if (isDroidBubbleEnabled) {
+                        NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("BATTERY RING OFFSET X", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text("PRECISE HORIZONTAL ALIGNMENT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("${batteryRingOffsetX} DP", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            }
+                            Slider(
+                                value = batteryRingOffsetX.toFloat(),
+                                onValueChange = { batteryRingOffsetX = it.toInt() },
+                                valueRange = -50f..50f
+                            )
+                        }
+                        NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("BATTERY RING OFFSET Y", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text("PRECISE VERTICAL ALIGNMENT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("${batteryRingOffsetY} DP", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            }
+                            Slider(
+                                value = batteryRingOffsetY.toFloat(),
+                                onValueChange = { batteryRingOffsetY = it.toInt() },
+                                valueRange = -30f..30f
+                            )
+                        }
+                        NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("BATTERY RING SIZE", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text("DIAMETER OF THE BATTERY RING", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("${batteryRingSize} DP", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            }
+                            Slider(
+                                value = batteryRingSize.toFloat(),
+                                onValueChange = { batteryRingSize = it.toInt() },
+                                valueRange = 16f..40f
+                            )
+                        }
+                    }
+                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    SettingsItem(
+                        title = "NEW APP BADGES",
+                        description = "HIGHLIGHT RECENTLY INSTALLED APPS"
+                    ) {
+                        Switch(checked = newAppBadgeEnabled, onCheckedChange = { newAppBadgeEnabled = it })
+                    }
+                    if (newAppBadgeEnabled) {
+                        NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("BADGE DURATION", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text("DAYS TO DISPLAY NEW INDICATOR", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("${newAppBadgeDurationDays} DAYS", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            }
+                            Slider(
+                                value = newAppBadgeDurationDays.toFloat(),
+                                onValueChange = { newAppBadgeDurationDays = it.toInt() },
+                                valueRange = 1f..7f,
+                                steps = 5
+                            )
+                        }
+                        NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text("BADGE STYLE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf("PILL", "DOT").forEach { style ->
+                                    val isSelected = newAppBadgeStyle.equals(style, ignoreCase = true)
+                                    Surface(
+                                        onClick = { newAppBadgeStyle = style },
+                                        shape = MaterialTheme.shapes.extraSmall,
+                                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                        contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    ) {
+                                        Text(
+                                            text = style,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("SPACING TYPE", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                        Text("SPACING TYPE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("compact", "comfortable", "spacious").forEach { type ->
@@ -626,24 +685,9 @@ fun SettingsScreen(
                         }
                     }
                     NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("GRAIN INTENSITY", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                Text("STRENGTH OF THE NOISE EFFECT", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                            }
-                            Text("${(grainIntensity * 100).toInt()}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                        }
-                        Slider(
-                            value = grainIntensity,
-                            onValueChange = { grainIntensity = it },
-                            valueRange = 0f..0.5f
-                        )
-                    }
-                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
                     
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("WALLPAPER", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                        Text("WALLPAPER", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Surface(
@@ -685,6 +729,58 @@ fun SettingsScreen(
                     NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
 
                     SettingsItem(
+                        title = "MEDIA ARTWORK BACKGROUND",
+                        description = "INHERIT ATMOSPHERIC BLUR FROM PLAYING MEDIA"
+                    ) {
+                        Switch(
+                            checked = mediaBgBlurEnabled,
+                            onCheckedChange = { mediaBgBlurEnabled = it }
+                        )
+                    }
+
+                    if (mediaBgBlurEnabled) {
+                        NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("BLUR INTENSITY", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text("ATMOSPHERIC BACKGROUND BLUR AMOUNT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("${(mediaBgBlurIntensity * 100).roundToInt()}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            }
+                            Slider(
+                                value = mediaBgBlurIntensity,
+                                onValueChange = { mediaBgBlurIntensity = it },
+                                valueRange = 0f..1f
+                            )
+                        }
+
+                        NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("COLOR SATURATION", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text("BOOST OR DESATURATE BACKGROUND COLORS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("${(mediaBgSaturation * 100).roundToInt()}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            }
+                            Slider(
+                                value = mediaBgSaturation,
+                                onValueChange = { mediaBgSaturation = it },
+                                valueRange = 0f..2f
+                            )
+                        }
+                    }
+                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    SettingsItem(
+                        title = "HIDE STATUS BAR",
+                        description = "TOGGLE SYSTEM STATUS BAR VISIBILITY"
+                    ) {
+                        Switch(checked = hideStatusBar, onCheckedChange = { hideStatusBar = it })
+                    }
+                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
+
+                    SettingsItem(
                         title = "HIDDEN APPS",
                         description = "APPS REMOVED FROM HOME SCREEN"
                     ) {
@@ -702,7 +798,7 @@ fun SettingsScreen(
                                 Text(
                                     "NO HIDDEN APPS",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color.Gray,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(8.dp)
                                 )
                             } else {
@@ -751,21 +847,13 @@ fun SettingsScreen(
                     onToggle = { isDataExpanded = !isDataExpanded },
                     isAnyExpanded = isAnySectionExpanded
                 ) {
+                    // Export and import items removed
                     SettingsItem(
-                        title = "EXPORT DATA",
-                        description = "SAVE SETTINGS AND FILTERS TO A FILE"
+                        title = "RESET APPS CONFIG & DATA",
+                        description = "CLEAR ALL APP METADATA, STACKS & CONFIGURATION"
                     ) {
-                        IconButton(onClick = { exportLauncher.launch("Frais_Backup_${System.currentTimeMillis()}.json") }) {
-                            Icon(Icons.Default.Upload, null)
-                        }
-                    }
-                    NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                    SettingsItem(
-                        title = "IMPORT DATA",
-                        description = "RESTORE SETTINGS AND FILTERS FROM A FILE"
-                    ) {
-                        IconButton(onClick = { importLauncher.launch(arrayOf("application/json", "application/octet-stream")) }) {
-                            Icon(Icons.Default.Download, null)
+                        IconButton(onClick = { showResetConfirm = true }) {
+                            Icon(Icons.Default.RestartAlt, null, tint = NothingRed)
                         }
                     }
                 }
@@ -773,11 +861,15 @@ fun SettingsScreen(
 
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text("FRAIS VERSION ${FraisData.VERSION}", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                    Text("DESIGNED BY KHALED", style = MaterialTheme.typography.labelSmall, color = Color.Gray, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text("FRAIS VERSION ${FraisData.VERSION}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text("SIZE: ${appMetrics.first}  •  CACHE: ${appMetrics.second}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.5.sp)
+                    Text("LAST UPDATE: ${appMetrics.third.uppercase()}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.5.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Text("DESIGNED BY KHALED", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 }
             }
         }
@@ -804,6 +896,69 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { filterToDelete = null }) { Text("CANCEL") }
             }
+        )
+    }
+
+    if (showShizukuManualDialog) {
+        var tempPkg by remember { mutableStateOf(shizukuPackageName) }
+        NothingDialog(
+            onDismissRequest = { showShizukuManualDialog = false },
+            title = { Text("DEFINE SHIZUKU APP", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Enter the package name of the Shizuku app manually (e.g. rikka.app.shizuku):", style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(
+                        value = tempPkg,
+                        onValueChange = { tempPkg = it },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Shizuku Package Name") }
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        shizukuPackageName = tempPkg.trim().ifEmpty { "rikka.app.shizuku" }
+                        showShizukuManualDialog = false
+                        val pkg = shizukuPackageName
+                        val launchIntent = context.packageManager.getLaunchIntentForPackage(pkg)
+                        if (launchIntent != null) {
+                            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(launchIntent)
+                        } else {
+                            HUI.showToast("PACKAGE NOT FOUND: $pkg")
+                        }
+                    }
+                ) { Text("SAVE & OPEN") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showShizukuManualDialog = false }) { Text("CANCEL") }
+            },
+            shape = RoundedCornerShape(24.dp)
+        )
+    }
+
+    if (showResetConfirm) {
+        NothingDialog(
+            onDismissRequest = { showResetConfirm = false },
+            title = { Text("RESET APPS CONFIG & DATA", fontWeight = FontWeight.Bold) },
+            text = { Text("ARE YOU SURE YOU WANT TO RESET ALL APP METADATA, PINNED STACKS, AND CONFIGURATION?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResetConfirm = false
+                        FraisData.resetAllData()
+                        viewModel.refresh()
+                        HUI.showToast("ALL APP DATA & CONFIG RESET SUCCESSFULLY")
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = NothingRed)
+                ) { Text("RESET") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirm = false }) { Text("CANCEL") }
+            },
+            shape = RoundedCornerShape(24.dp)
         )
     }
 }
@@ -859,7 +1014,7 @@ fun SettingsSection(
                         Text(
                             text = description.uppercase(),
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -869,7 +1024,7 @@ fun SettingsSection(
                     modifier = Modifier
                         .size(20.dp)
                         .rotate(rotation),
-                    tint = if (isExpanded) MaterialTheme.colorScheme.primary else Color.Gray
+                    tint = if (isExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             
@@ -909,7 +1064,7 @@ fun SettingsItem(
                 Text(
                     text = description.uppercase(),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

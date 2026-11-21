@@ -1,8 +1,10 @@
 package com.khaled.frais.features.activity
 
+import android.provider.Settings
 import androidx.compose.animation.*
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,23 +31,33 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.khaled.frais.app.AppInfo
 import com.khaled.frais.app.FraisData
+import com.khaled.frais.features.timer.UnfreezeTimerManager
 import com.khaled.frais.ui.components.AppIcon
+import com.khaled.frais.ui.components.adaptiveColor
+import com.khaled.frais.ui.components.readability
+import com.khaled.frais.ui.components.readabilityShadow
+import com.khaled.frais.ui.home.components.AppOptionsDialog
 import com.khaled.frais.ui.home.viewmodel.HomeViewModel
 import com.khaled.frais.ui.theme.NothingRed
+import com.khaled.frais.utils.HPackages
+import com.khaled.frais.utils.HUI
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-enum class DragValue { Center, Dismissed }
+enum class DragDirection { Up, Center, Down }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ActiveAppsWidget(
     homeViewModel: HomeViewModel,
@@ -56,6 +68,7 @@ fun ActiveAppsWidget(
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     var showProtectedDialog by remember { mutableStateOf(false) }
+    var selectedAppForDialog by remember { mutableStateOf<AppInfo?>(null) }
 
     LaunchedEffect(uiState.allApps) {
         if (uiState.allApps.isNotEmpty()) {
@@ -63,79 +76,56 @@ fun ActiveAppsWidget(
         }
     }
 
+    var collapsingBySwipe by remember { mutableStateOf(false) }
+    val widgetVisible = activeApps.isNotEmpty() && !collapsingBySwipe
+
+    LaunchedEffect(activeApps.size) {
+        if (activeApps.isNotEmpty()) {
+            collapsingBySwipe = false
+        }
+    }
+
     AnimatedVisibility(
-        visible = activeApps.isNotEmpty(),
+        visible = widgetVisible,
         enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut()
+        exit = shrinkVertically(animationSpec = tween(500, easing = FastOutSlowInEasing)) + fadeOut()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp)
-        ) {
-            Row(
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(vertical = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = "ACTIVITIES",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp
-                )
-
-                Surface(
-                    modifier = Modifier.combinedClickable(
-                        onClick = {
-                            val protected = FraisData.closeAllProtectedApps
-                            val toClose = activeApps
-                                .map { it.appInfo }
-                                .filter { it.packageName !in protected }
-                            
-                            if (toClose.isNotEmpty()) {
-                                homeViewModel.setAppsFrozen(toClose, true)
-                            }
-                        },
-                        onLongClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            showProtectedDialog = true
-                        }
-                    ),
-                    color = NothingRed.copy(alpha = 0.1f),
-                    shape = MaterialTheme.shapes.extraSmall,
-                    border = BorderStroke(1.dp, NothingRed.copy(alpha = 0.3f))
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Close, null, modifier = Modifier.size(14.dp), tint = NothingRed)
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            "CLOSE ALL",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = NothingRed
+                    items(activeApps, key = { it.appInfo.packageName }) { activeApp ->
+                        ActiveAppWindow(
+                            activeApp = activeApp,
+                            onClick = { homeViewModel.launchApp(activeApp.appInfo.packageName, context) },
+                            onLongClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                selectedAppForDialog = activeApp.appInfo
+                            },
+                            onSwipeUp = { 
+                                activeAppViewModel.removeAppLocally(activeApp.appInfo.packageName)
+                                homeViewModel.setAppFrozen(activeApp.appInfo, true)
+                                HUI.showToast("FROZEN ${activeApp.appInfo.name.uppercase()}")
+                            },
+                            onSwipeDown = {
+                                activeAppViewModel.removeAppLocally(activeApp.appInfo.packageName)
+                                val app = activeApp.appInfo
+                                app.whitelisted = !app.whitelisted
+                                homeViewModel.updateFilteredApps()
+                                HUI.showToast(if (app.whitelisted) "TRUSTED ${app.name.uppercase()}" else "UNTRUSTED ${app.name.uppercase()}")
+                            },
+                            isLastApp = activeApps.size == 1,
+                            onLastAppDismissing = { collapsingBySwipe = true }
                         )
                     }
-                }
-            }
-            
-            com.khaled.frais.ui.components.NothingDivider(modifier = Modifier.padding(horizontal = 16.dp))
-
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(activeApps, key = { it.appInfo.packageName }) { activeApp ->
-                    ActiveAppWindow(
-                        activeApp = activeApp,
-                        onClick = { homeViewModel.launchApp(activeApp.appInfo.packageName, context) },
-                        onSwipeUp = { homeViewModel.setAppFrozen(activeApp.appInfo, true) }
-                    )
                 }
             }
         }
@@ -147,13 +137,40 @@ fun ActiveAppsWidget(
             onDismiss = { showProtectedDialog = false }
         )
     }
+
+    if (selectedAppForDialog != null) {
+        AppOptionsDialog(
+            app = selectedAppForDialog!!,
+            viewModel = homeViewModel,
+            onDismiss = { selectedAppForDialog = null },
+            onUpdate = { homeViewModel.updateFilteredApps() },
+            onFreezeToggle = { appInfo, frozen ->
+                selectedAppForDialog = null
+                homeViewModel.setAppFrozen(appInfo, frozen) { success ->
+                    HUI.showToast(
+                        if (success) (if (frozen) "FROZEN ${appInfo.name}" else "UNFROZEN ${appInfo.name}") 
+                        else "FAILED TO ${if (frozen) "FREEZE" else "UNFREEZE"} ${appInfo.name}"
+                    )
+                }
+            },
+            onDetails = { appInfo ->
+                HUI.startActivity(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, HPackages.packageUri(appInfo.packageName))
+                selectedAppForDialog = null
+            }
+        )
+    }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ActiveAppWindow(
     activeApp: ActiveApp,
     onClick: () -> Unit,
-    onSwipeUp: () -> Unit
+    onLongClick: () -> Unit = {},
+    onSwipeUp: () -> Unit,
+    onSwipeDown: () -> Unit,
+    isLastApp: Boolean = false,
+    onLastAppDismissing: () -> Unit = {}
 ) {
     val backgroundColor = activeApp.dominantColor
     val isLight = backgroundColor.luminance() > 0.5f
@@ -163,10 +180,10 @@ fun ActiveAppWindow(
 
     val anchoredDraggableState = remember {
         AnchoredDraggableState(
-            initialValue = DragValue.Center,
-            positionalThreshold = { distance: Float -> distance * 0.5f },
+            initialValue = DragDirection.Center,
+            positionalThreshold = { distance: Float -> distance * 0.4f },
             velocityThreshold = { with(density) { 100.dp.toPx() } },
-            snapAnimationSpec = spring(),
+            snapAnimationSpec = spring(stiffness = Spring.StiffnessMediumLow),
             decayAnimationSpec = decaySpec
         )
     }
@@ -174,22 +191,31 @@ fun ActiveAppWindow(
     SideEffect {
         anchoredDraggableState.updateAnchors(
             DraggableAnchors {
-                DragValue.Center at 0f
-                DragValue.Dismissed at with(density) { -200.dp.toPx() }
+                DragDirection.Up at with(density) { -150.dp.toPx() }
+                DragDirection.Center at 0f
+                DragDirection.Down at with(density) { 150.dp.toPx() }
             }
         )
     }
 
+    LaunchedEffect(anchoredDraggableState.targetValue) {
+        if (anchoredDraggableState.targetValue != DragDirection.Center && isLastApp) {
+            onLastAppDismissing()
+        }
+    }
+
     LaunchedEffect(anchoredDraggableState.currentValue) {
-        if (anchoredDraggableState.currentValue == DragValue.Dismissed) {
-            onSwipeUp()
+        when (anchoredDraggableState.currentValue) {
+            DragDirection.Up -> onSwipeUp()
+            DragDirection.Down -> onSwipeDown()
+            DragDirection.Center -> {}
         }
     }
 
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.Start,
         modifier = Modifier
-            .width(110.dp)
+            .width(88.dp)
             .offset {
                 IntOffset(
                     x = 0,
@@ -202,14 +228,17 @@ fun ActiveAppWindow(
             )
             .alpha(
                 if (anchoredDraggableState.offset.isNaN()) 1f 
-                else (1f - (abs(anchoredDraggableState.offset) / with(density) { 200.dp.toPx() })).coerceIn(0f, 1f)
+                else (1f - (abs(anchoredDraggableState.offset) / with(density) { 150.dp.toPx() })).coerceIn(0f, 1f)
             )
     ) {
         Surface(
-            onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(0.85f),
+                .aspectRatio(0.9f)
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = onLongClick
+                ),
             shape = MaterialTheme.shapes.medium,
             color = backgroundColor.copy(alpha = 0.15f),
             border = BorderStroke(1.dp, borderColor)
@@ -231,7 +260,7 @@ fun ActiveAppWindow(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(12.dp)
+                        .height(8.dp)
                         .background(backgroundColor.copy(alpha = 0.2f))
                         .align(Alignment.TopCenter)
                 )
@@ -239,12 +268,12 @@ fun ActiveAppWindow(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(top = 12.dp),
+                        .padding(top = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     AppIcon(
                         info = activeApp.appInfo.applicationInfo,
-                        size = 48.dp
+                        size = 36.dp
                     )
                 }
 
@@ -260,20 +289,33 @@ fun ActiveAppWindow(
             }
         }
         
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(2.dp))
         
         Text(
             text = activeApp.appInfo.name.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelSmall.readability(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 4.dp),
-            letterSpacing = 1.sp
+            textAlign = TextAlign.Start,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp)
         )
+
+        val unfrozenDurationMs = UnfreezeTimerManager.getUnfrozenDurationMs(activeApp.appInfo)
+        if (unfrozenDurationMs > 0L) {
+            Text(
+                text = UnfreezeTimerManager.formatDuration(unfrozenDurationMs),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 8.sp,
+                maxLines = 1,
+                textAlign = TextAlign.Start,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp)
+            )
+        }
     }
 }
 

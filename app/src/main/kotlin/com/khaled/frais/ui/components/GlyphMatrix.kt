@@ -9,7 +9,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,13 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Alarm
-import androidx.compose.material.icons.filled.Bluetooth
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.SignalCellular0Bar
-import androidx.compose.material.icons.filled.SignalCellular4Bar
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -697,55 +689,14 @@ fun GlyphLiveWidget(
     totalAppCount: Int = 0,
     totalFilterCount: Int = 0,
     filterAppCount: Int = appCount,
+    systemAppsCount: Int = 0,
+    frozenAppsCount: Int = 0,
     modifier: Modifier = Modifier
 ) {
-    var state by remember {
-        mutableStateOf(GlyphState.IDLE)
-    }
+    var state by remember { mutableStateOf(GlyphState.IDLE) }
+    var currentPattern by remember { mutableStateOf(GlyphEngine.Patterns.EYES_OPEN) }
+    val lightningProgress = remember { Animatable(0f) }
 
-    var currentPattern by remember {
-        mutableStateOf(
-            GlyphEngine.Patterns.EYES_OPEN
-        )
-    }
-
-    val lightningProgress =
-        remember {
-            Animatable(0f)
-        }
-
-    val subLabels = listOf("USER APPS", "TOTAL APPS")
-    var subLabelIndex by remember { mutableStateOf(0) }
-    var subLabelText by remember { mutableStateOf(subLabels[0]) }
-
-    LaunchedEffect(currentFilter) {
-        if (currentFilter == null) {
-            while (true) {
-                delay(Random.nextLong(5000, 10000))
-                val nextIndex = (subLabelIndex + 1) % subLabels.size
-                val nextLabel = subLabels[nextIndex]
-
-                // Typewriter out
-                for (i in subLabelText.length downTo 0) {
-                    subLabelText = subLabelText.substring(0, i)
-                    delay(30)
-                }
-                delay(200)
-                subLabelIndex = nextIndex
-                // Typewriter in
-                for (i in 0..nextLabel.length) {
-                    subLabelText = nextLabel.substring(0, i)
-                    delay(50)
-                }
-            }
-        } else {
-            subLabelText = "IN FILTER"
-        }
-    }
-
-    /*
-     * Resolve state.
-     */
     LaunchedEffect(
         isLoading,
         isFreezing,
@@ -758,39 +709,23 @@ fun GlyphLiveWidget(
                              currentFilter?.contains("PRIVATE", ignoreCase = true) == true
 
         state = when {
-            transientState != null ->
-                transientState
-
-            isFreezing ->
-                GlyphState.FREEZING
-
-            isLoading ->
-                GlyphState.SCANNING
-
-            actionablePrivateAppsCount > 0 && isOnSecuredPage ->
-                GlyphState.SECURED_ACTIVE
-
-            else ->
-                GlyphState.IDLE
+            transientState != null -> transientState
+            isFreezing -> GlyphState.FREEZING
+            isLoading -> GlyphState.SCANNING
+            actionablePrivateAppsCount > 0 && isOnSecuredPage -> GlyphState.SECURED_ACTIVE
+            else -> GlyphState.IDLE
         }
     }
 
-    /*
-     * Glyph animation.
-     */
     LaunchedEffect(
         state,
         actionableAppsCount,
         currentFilter,
         isPrivateAuthenticated
     ) {
-
         while (true) {
-
             when (state) {
-
                 GlyphState.IDLE -> {
-
                     if (currentFilter != null) {
                         currentPattern = when {
                             currentFilter.contains("GAME", ignoreCase = true) || 
@@ -810,549 +745,110 @@ fun GlyphLiveWidget(
                         }
                         delay(1500)
                     } else if (actionableAppsCount > 0) {
-
-                        currentPattern =
-                            GlyphEngine.Patterns.EYES_OPEN
-
-                        delay(
-                            Random.nextLong(
-                                2500,
-                                5000
-                            )
-                        )
-
-                        currentPattern =
-                            GlyphEngine.Patterns.EYES_CLOSED
-
+                        currentPattern = GlyphEngine.Patterns.EYES_OPEN
+                        delay(Random.nextLong(2500, 5000))
+                        currentPattern = GlyphEngine.Patterns.EYES_CLOSED
                         delay(140)
-
-                        currentPattern =
-                            GlyphEngine.Patterns.EYES_OPEN
-
+                        currentPattern = GlyphEngine.Patterns.EYES_OPEN
                     } else {
-
-                        currentPattern =
-                            GlyphEngine.Patterns.EYES_CLOSED
-
+                        currentPattern = GlyphEngine.Patterns.EYES_CLOSED
                         delay(1800)
-
-                        currentPattern =
-                            GlyphEngine.Patterns.ZZZ_1
-
+                        currentPattern = GlyphEngine.Patterns.ZZZ_1
                         delay(700)
-
-                        currentPattern =
-                            GlyphEngine.Patterns.ZZZ_2
-
+                        currentPattern = GlyphEngine.Patterns.ZZZ_2
                         delay(900)
                     }
                 }
-
                 GlyphState.SCANNING -> {
-
-                    currentPattern =
-                        GlyphEngine.Patterns.SCAN_1
-
+                    currentPattern = GlyphEngine.Patterns.SCAN_1
                     delay(350)
-
-                    currentPattern =
-                        GlyphEngine.Patterns.SCAN_2
-
+                    currentPattern = GlyphEngine.Patterns.SCAN_2
                     delay(350)
                 }
-
                 GlyphState.FREEZING -> {
-
-                    currentPattern =
-                        GlyphEngine.Patterns.SNOWFLAKE
-
+                    currentPattern = GlyphEngine.Patterns.SNOWFLAKE
                     delay(900)
                 }
-
                 GlyphState.ADDING -> {
-
-                    currentPattern =
-                        GlyphEngine.Patterns.ADDING
-
+                    currentPattern = GlyphEngine.Patterns.ADDING
                     delay(900)
                 }
-
                 GlyphState.REMOVING -> {
-
-                    currentPattern =
-                        GlyphEngine.Patterns.REMOVING
-
+                    currentPattern = GlyphEngine.Patterns.REMOVING
                     delay(900)
                 }
-
                 GlyphState.UNINSTALLING -> {
-
-                    currentPattern =
-                        GlyphEngine.Patterns.TRASH
-
+                    currentPattern = GlyphEngine.Patterns.TRASH
                     delay(900)
                 }
-
                 GlyphState.BACKUP -> {
-
-                    currentPattern =
-                        GlyphEngine.Patterns.UPLOAD
-
+                    currentPattern = GlyphEngine.Patterns.UPLOAD
                     delay(900)
                 }
-
                 GlyphState.RESTORE -> {
-
-                    currentPattern =
-                        GlyphEngine.Patterns.DOWNLOAD
-
+                    currentPattern = GlyphEngine.Patterns.DOWNLOAD
                     delay(900)
                 }
-
                 GlyphState.SECURED_ACTIVE -> {
-
-                    currentPattern =
-                        if (isPrivateAuthenticated) GlyphEngine.Patterns.UNLOCKED_LOCK
-                        else GlyphEngine.Patterns.LOCKED_LOCK
-
+                    currentPattern = if (isPrivateAuthenticated) GlyphEngine.Patterns.UNLOCKED_LOCK
+                    else GlyphEngine.Patterns.LOCKED_LOCK
                     delay(1200)
                 }
-
                 GlyphState.SUCCESS -> {
-
-                    currentPattern =
-                        GlyphEngine.Patterns.HAPPY_FACE
-
+                    currentPattern = GlyphEngine.Patterns.HAPPY_FACE
                     delay(900)
                 }
-
                 else -> {
-
-                    currentPattern =
-                        GlyphEngine.Patterns.EYES_OPEN
-
+                    currentPattern = GlyphEngine.Patterns.EYES_OPEN
                     delay(900)
                 }
             }
         }
     }
 
-    /*
-     * Lightning animation.
-     */
     LaunchedEffect(state) {
-
-        if (
-            state == GlyphState.FREEZING ||
-            state == GlyphState.SCANNING
-        ) {
-
+        if (state == GlyphState.FREEZING || state == GlyphState.SCANNING) {
             lightningProgress.animateTo(
                 targetValue = 1f,
                 animationSpec = infiniteRepeatable(
-                    animation = tween(
-                        durationMillis = 1100,
-                        easing = LinearOutSlowInEasing
-                    ),
+                    animation = tween(durationMillis = 1100, easing = LinearOutSlowInEasing),
                     repeatMode = RepeatMode.Restart
                 )
             )
-
         } else {
-
             lightningProgress.snapTo(0f)
         }
     }
 
-    /*
-     * State color.
-     */
     val isLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val defaultActiveColor = if (isLight) MaterialTheme.colorScheme.onSurface else Color.White
 
     val accentColor = when (state) {
-
-        GlyphState.FREEZING ->
-            Color(0xFF81D4FA)
-
-        GlyphState.UNINSTALLING,
-        GlyphState.ERROR,
-        GlyphState.SECURED_ACTIVE ->
-            NothingRed
-
-        GlyphState.BACKUP,
-        GlyphState.SUCCESS ->
-            Color(0xFF69F0AE)
-
-        GlyphState.RESTORE ->
-            Color(0xFFFFD54F)
-
-        else ->
-            defaultActiveColor
+        GlyphState.FREEZING -> Color(0xFF81D4FA)
+        GlyphState.UNINSTALLING, GlyphState.ERROR, GlyphState.SECURED_ACTIVE -> NothingRed
+        GlyphState.BACKUP, GlyphState.SUCCESS -> Color(0xFF69F0AE)
+        GlyphState.RESTORE -> Color(0xFFFFD54F)
+        else -> defaultActiveColor
     }
 
-    /*
-     * Count shown by the widget.
-     */
-    val displayedCountValue = when {
-        state == GlyphState.SECURED_ACTIVE -> actionablePrivateAppsCount
-        currentFilter != null -> filterAppCount
-        subLabelText == "TOTAL APPS" -> totalAppCount
-        else -> appCount
-    }.coerceAtLeast(0)
-
-    /*
-     * Selected filter label.
-     */
-    val displayLabel = currentFilter?.uppercase() ?: "ALL APPS"
-
-    val pagerState = androidx.compose.foundation.pager.rememberPagerState(pageCount = { 2 })
-
-    androidx.compose.foundation.pager.HorizontalPager(
-        state = pagerState,
-        modifier = modifier.fillMaxWidth()
-    ) { page ->
-        if (page == 0) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = 14.dp,
-                        vertical = 8.dp
-                    ),
-                verticalAlignment =
-                    Alignment.CenterVertically
-            ) {
-
-                /*
-                 * LARGE GLYPH
-                 */
-                GlyphMatrix(
-                    modifier = Modifier.size(76.dp),
-                    pattern = currentPattern,
-                    secondaryPattern =
-                        if (
-                            (actionableAppsCount > 0 || actionablePrivateAppsCount > 0) &&
-                            state == GlyphState.IDLE
-                        ) {
-                            GlyphEngine.Patterns.ALERT_DOT
-                        } else {
-                            null
-                        },
-                    accentColor = accentColor,
-                    secondaryColor = NothingRed,
-                    isPulsing =
-                        isLoading ||
-                                isFreezing,
-                    lightningProgress =
-                        lightningProgress.value
-                )
-
-                Spacer(
-                    modifier = Modifier.width(14.dp)
-                )
-
-                /*
-                 * INFORMATION AREA
-                 */
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement =
-                        Arrangement.Center
-                ) {
-
-                    /*
-                     * FILTER / STATE LABEL
-                     */
-                    Text(
-                        text = when {
-
-                            state == GlyphState.SCANNING ->
-                                "SCANNING"
-
-                            state == GlyphState.FREEZING ->
-                                "OPTIMIZING"
-
-                            state == GlyphState.ADDING ->
-                                "PACKAGE LINKED"
-
-                            state == GlyphState.REMOVING ->
-                                "PACKAGE REMOVED"
-
-                            state == GlyphState.UNINSTALLING ->
-                                "UNINSTALLING"
-
-                            state == GlyphState.BACKUP ->
-                                "EXPORTING"
-
-                            state == GlyphState.RESTORE ->
-                                "IMPORTING"
-
-                            state == GlyphState.SUCCESS ->
-                                "COMPLETE"
-
-                            state == GlyphState.ERROR ->
-                                "FAILED"
-
-                            else ->
-                                displayLabel
-                        },
-                        color = if (state == GlyphState.SECURED_ACTIVE) {
-                            val infiniteTransition = rememberInfiniteTransition(label = "securedRed")
-                            val alpha by infiniteTransition.animateFloat(
-                                initialValue = 0.5f,
-                                targetValue = 1f,
-                                animationSpec = infiniteRepeatable(
-                                    animation = tween(800),
-                                    repeatMode = RepeatMode.Reverse
-                                ),
-                                label = "alpha"
-                            )
-                            NothingRed.copy(alpha = alpha)
-                        } else {
-                            accentColor.copy(alpha = 0.78f)
-                        },
-                        fontSize = 12.sp,
-                        fontWeight =
-                            FontWeight.Bold,
-                        letterSpacing = 1.3.sp,
-                        maxLines = 1,
-                        overflow =
-                            TextOverflow.Ellipsis
-                    )
-
-                    Spacer(
-                        modifier =
-                            Modifier.height(1.dp)
-                    )
-
-                    /*
-                     * LARGE APP COUNT
-                     */
-                    if (state == GlyphState.IDLE || state == GlyphState.SECURED_ACTIVE) {
-
-                        Row(
-                            verticalAlignment =
-                                Alignment.CenterVertically
-                        ) {
-
-                            Text(
-                                text =
-                                    displayedCountValue.toString(),
-                                color =
-                                    if (
-                                        actionableAppsCount > 0 || state == GlyphState.SECURED_ACTIVE
-                                    ) {
-                                        NothingRed
-                                    } else {
-                                        Color.White
-                                    },
-                                fontSize = 32.sp,
-                                fontWeight =
-                                    FontWeight.ExtraBold,
-                                letterSpacing =
-                                    (-1.4).sp,
-                                lineHeight = 34.sp
-                            )
-
-                            Spacer(
-                                modifier =
-                                    Modifier.width(7.dp)
-                            )
-
-                            Text(
-                                text = (if (state == GlyphState.SECURED_ACTIVE) {
-                                    "SECURED ACTIVE"
-                                } else {
-                                    subLabelText
-                                } + " • $totalFilterCount FILTERS").uppercase(),
-                                color = if (state == GlyphState.SECURED_ACTIVE) {
-                                    NothingRed.copy(alpha = 0.7f)
-                                } else {
-                                    Color.Gray.copy(
-                                        alpha = 0.75f
-                                    )
-                                },
-                                fontSize = 10.sp,
-                                fontWeight =
-                                    FontWeight.Bold,
-                                letterSpacing = 1.1.sp
-                            )
-                        }
-
-                    } else {
-
-                        Text(
-                            text = when {
-
-                                isFreezing ->
-                                    "OPTIMIZING CORES"
-
-                                isLoading ->
-                                    "INDEXING $appCount USER APPS"
-
-                                state == GlyphState.ADDING ->
-                                    "DATA SYNCED"
-
-                                state == GlyphState.REMOVING ->
-                                    "PACKAGE REMOVED"
-
-                                state == GlyphState.UNINSTALLING ->
-                                    "PURGING DATA"
-
-                                state == GlyphState.BACKUP ->
-                                    "EXPORTING DATA"
-
-                                state == GlyphState.RESTORE ->
-                                    "IMPORTING DATA"
-
-                                state == GlyphState.SUCCESS ->
-                                    "SYSTEM READY"
-
-                                state == GlyphState.ERROR ->
-                                    "CHECK OPERATION"
-
-                                else ->
-                                    "FRAIS"
-                            },
-                            color =
-                                Color.White.copy(
-                                    alpha = 0.86f
-                                ),
-                            fontSize = 16.sp,
-                            fontWeight =
-                                FontWeight.Bold,
-                            maxLines = 1,
-                            overflow =
-                                TextOverflow.Ellipsis
-                        )
-                    }
-
-                    /*
-                     * BOTTOM STATUS / ACTIVE BADGE
-                     */
-                    if (state == GlyphState.IDLE) {
-
-                        Spacer(
-                            modifier =
-                                Modifier.height(3.dp)
-                        )
-
-                        if (actionableAppsCount > 0) {
-
-                            Row(
-                                verticalAlignment =
-                                    Alignment.CenterVertically
-                            ) {
-
-                                Text(
-                                    text = "●",
-                                    color = NothingRed,
-                                    fontSize = 9.sp
-                                )
-
-                                Spacer(
-                                    modifier =
-                                        Modifier.width(5.dp)
-                                )
-
-                                Text(
-                                    text = "ACTIVE",
-                                    color =
-                                        Color.White.copy(
-                                            alpha = 0.78f
-                                        ),
-                                    fontSize = 9.sp,
-                                    fontWeight =
-                                        FontWeight.Bold,
-                                    letterSpacing = 1.2.sp
-                                )
-
-                                Spacer(
-                                    modifier =
-                                        Modifier.width(6.dp)
-                                )
-
-                                Text(
-                                    text =
-                                        actionableAppsCount
-                                            .toString()
-                                            .padStart(2, '0'),
-                                    color = NothingRed,
-                                    fontSize = 12.sp,
-                                    fontWeight =
-                                        FontWeight.ExtraBold,
-                                    letterSpacing = 0.5.sp
-                                )
-                            }
-
-                        } else {
-
-                            Text(
-                                text =
-                                    if (
-                                        currentFilter != null
-                                    ) {
-                                        "$displayedCountValue APPS IN FILTER"
-                                    } else {
-                                        "$displayedCountValue USER APPS PROTECTED"
-                                    },
-                                color =
-                                    Color.Gray.copy(
-                                        alpha = 0.68f
-                                    ),
-                                fontSize = 9.sp,
-                                fontWeight =
-                                    FontWeight.Medium,
-                                letterSpacing = 0.8.sp,
-                                maxLines = 1,
-                                overflow =
-                                    TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-            }
-        } else {
-            StackedGlyphWidget(
-                isVisible = pagerState.currentPage == 1,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-    }
-}
-
-@Composable
-fun StackedGlyphWidget(
-    isVisible: Boolean,
-    modifier: Modifier = Modifier
-) {
-    var nextAlarm by remember { mutableStateOf<String?>(null) }
-    var bluetoothDevices by remember { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
-    var isMobileDataEnabled by remember { mutableStateOf(false) }
-    var isLocationEnabled by remember { mutableStateOf(false) }
-
-    LaunchedEffect(isVisible) {
-        if (isVisible) {
-            while (true) {
-                nextAlarm = com.khaled.frais.utils.HSystemInfo.getNextAlarm()
-                bluetoothDevices = com.khaled.frais.utils.HSystemInfo.getBluetoothDevices()
-                isMobileDataEnabled = com.khaled.frais.utils.HSystemInfo.isMobileDataEnabled()
-                isLocationEnabled = com.khaled.frais.utils.HSystemInfo.isLocationEnabled()
-                delay(10000) // Refresh every 10 seconds while visible
-            }
-        }
-    }
+    val displayLabel = currentFilter?.uppercase() ?: "FRAIS SYSTEM"
 
     Row(
         modifier = modifier
+            .fillMaxWidth()
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         GlyphMatrix(
             modifier = Modifier.size(76.dp),
-            pattern = GlyphEngine.Patterns.EYES_OPEN,
-            accentColor = Color.White.copy(alpha = 0.6f)
+            pattern = currentPattern,
+            secondaryPattern = if ((actionableAppsCount > 0 || actionablePrivateAppsCount > 0) && state == GlyphState.IDLE) {
+                GlyphEngine.Patterns.ALERT_DOT
+            } else null,
+            accentColor = accentColor,
+            secondaryColor = NothingRed,
+            isPulsing = isLoading || isFreezing,
+            lightningProgress = lightningProgress.value
         )
 
         Spacer(modifier = Modifier.width(14.dp))
@@ -1362,95 +858,59 @@ fun StackedGlyphWidget(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "SYSTEM STATUS",
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.Gray,
+                text = displayLabel,
+                color = accentColor.copy(alpha = 0.78f),
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 1.2.sp
+                letterSpacing = 1.2.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
 
-            // Alarm & Bluetooth Row
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Default.Alarm,
-                    null,
-                    modifier = Modifier.size(12.dp),
-                    tint = if (nextAlarm != null) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.4f)
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = nextAlarm ?: "OFF",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 9.sp,
-                    color = if (nextAlarm != null) Color.White else Color.Gray.copy(alpha = 0.4f)
-                )
-                
-                Spacer(Modifier.width(12.dp))
-                
-                Icon(
-                    Icons.Default.Bluetooth,
-                    null,
-                    modifier = Modifier.size(12.dp),
-                    tint = if (bluetoothDevices.isNotEmpty()) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.4f)
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = if (bluetoothDevices.isNotEmpty()) "${bluetoothDevices.size} DEV" else "OFF",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 9.sp,
-                    color = if (bluetoothDevices.isNotEmpty()) Color.White else Color.Gray.copy(alpha = 0.4f)
-                )
+            // App Stats Row 1: Total, Installed, System
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                StatBadge(label = "TOTAL", value = totalAppCount)
+                StatBadge(label = "INSTALLED", value = appCount)
+                StatBadge(label = "SYS", value = systemAppsCount)
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(Modifier.height(3.dp))
 
-            // Mobile Data & Location Row
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    if (isMobileDataEnabled) Icons.Default.SignalCellular4Bar else Icons.Default.SignalCellular0Bar,
-                    null,
-                    modifier = Modifier.size(12.dp),
-                    tint = if (isMobileDataEnabled) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.4f)
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = if (isMobileDataEnabled) "DATA ON" else "DATA OFF",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 9.sp,
-                    color = if (isMobileDataEnabled) Color.White else Color.Gray.copy(alpha = 0.4f)
-                )
-
-                Spacer(Modifier.width(12.dp))
-
-                Icon(
-                    Icons.Default.LocationOn,
-                    null,
-                    modifier = Modifier.size(12.dp),
-                    tint = if (isLocationEnabled) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.4f)
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = if (isLocationEnabled) "GPS ON" else "GPS OFF",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 9.sp,
-                    color = if (isLocationEnabled) Color.White else Color.Gray.copy(alpha = 0.4f)
-                )
-            }
-            
-            if (bluetoothDevices.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = bluetoothDevices.joinToString(", ") { it.first }.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 8.sp,
-                    color = Color.Gray,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+            // App Stats Row 2: Active, Frozen
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                StatBadge(label = "ACTIVE", value = actionableAppsCount, highlight = true)
+                StatBadge(label = "FROZEN", value = frozenAppsCount)
             }
         }
+    }
+}
+
+@Composable
+fun StatBadge(label: String, value: Int, highlight: Boolean = false) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = "$label:",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 8.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.width(2.dp))
+        Text(
+            text = value.toString(),
+            color = if (highlight && value > 0) NothingRed else Color.White,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
     }
 }
 

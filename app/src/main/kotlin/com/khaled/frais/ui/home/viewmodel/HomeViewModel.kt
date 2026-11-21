@@ -1,16 +1,28 @@
 package com.khaled.frais.ui.home.viewmodel
 
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khaled.frais.FraisApp.Companion.app
+import com.khaled.frais.R
 import com.khaled.frais.app.AppInfo
-import com.khaled.frais.app.FilterClassifier
+import com.khaled.frais.app.AppManager
 import com.khaled.frais.app.FraisData
+import com.khaled.frais.app.AppGrouper
+import com.khaled.frais.features.timer.UnfreezeTimerManager
+import com.khaled.frais.ui.NavigationMode
 import com.khaled.frais.ui.components.GlyphState
 import com.khaled.frais.utils.HPackages
+import com.khaled.frais.utils.HShizuku
+import com.khaled.frais.utils.HStorage
+import com.khaled.frais.utils.HUI
 import com.khaled.frais.utils.HUsage
+import com.khaled.frais.utils.ShizukuHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -23,17 +35,24 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import rikka.shizuku.Shizuku
+import kotlin.time.Duration.Companion.milliseconds
+
+enum class HomeNavigationMode { Home, Dialer }
 
 class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState(
-        searchQuery = savedStateHandle.get<String>("search_query") ?: ""
+        searchQuery = savedStateHandle.get<String>("search_query") ?: "",
     ))
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    private val _isPrivateSpaceAuthenticated = MutableStateFlow(false)
-    val isPrivateSpaceAuthenticated: StateFlow<Boolean> =
-        _isPrivateSpaceAuthenticated.asStateFlow()
+    private val appsMutex = Mutex()
+
+    private val _isPrivateSpaceAuthenticated = MutableStateFlow(value = false)
+    val isPrivateSpaceAuthenticated: StateFlow<Boolean> = _isPrivateSpaceAuthenticated.asStateFlow()
 
     private val _isSearchActive = MutableStateFlow(savedStateHandle.get<Boolean>("is_search_active") ?: false)
     val isSearchActive = _isSearchActive.asStateFlow()
@@ -42,15 +61,29 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
     val activeScreenIndex = _activeScreenIndex.asStateFlow()
 
     private val _navigationMode = MutableStateFlow(
-        savedStateHandle.get<com.khaled.frais.ui.NavigationMode>("navigation_mode") ?: com.khaled.frais.ui.NavigationMode.Widgets
+        savedStateHandle.get<NavigationMode>("navigation_mode") ?: NavigationMode.Widgets,
     )
     val navigationMode = _navigationMode.asStateFlow()
+
+    private val _homeNavigationMode = MutableStateFlow(HomeNavigationMode.Home)
+    val homeNavigationMode = _homeNavigationMode.asStateFlow()
+
+    fun setHomeNavigationMode(mode: HomeNavigationMode) {
+        _homeNavigationMode.value = mode
+    }
 
     private val _selectedGroup = MutableStateFlow<GridItem.Group?>(null)
     val selectedGroup = _selectedGroup.asStateFlow()
 
     private val _selectedAppForDialog = MutableStateFlow<AppInfo?>(null)
     val selectedAppForDialog = _selectedAppForDialog.asStateFlow()
+
+    private val _goHomeEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val goHomeEvent = _goHomeEvent.asSharedFlow()
+
+    private var allAppsCached: List<AppInfo> = emptyList()
+
+    init { refresh() }
 
     fun setSearchActive(active: Boolean) {
         _isSearchActive.value = active
@@ -62,170 +95,143 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
         FraisData.activeScreen = index
     }
 
-    fun setNavigationMode(mode: com.khaled.frais.ui.NavigationMode) {
+    fun setNavigationMode(mode: NavigationMode) {
         _navigationMode.value = mode
         savedStateHandle["navigation_mode"] = mode
     }
 
-    fun setSelectedGroup(group: GridItem.Group?) {
-        _selectedGroup.value = group
-    }
+    fun setSelectedGroup(group: GridItem.Group?) { _selectedGroup.value = group }
+    fun setSelectedAppForDialog(app: AppInfo?) { _selectedAppForDialog.value = app }
 
-    fun setSelectedAppForDialog(app: AppInfo?) {
-        _selectedAppForDialog.value = app
-    }
-
-    private val _goHomeEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    val goHomeEvent = _goHomeEvent.asSharedFlow()
-
-    fun triggerGoHome() {
-        _goHomeEvent.tryEmit(Unit)
-    }
-
-    private var allAppsCached: List<AppInfo> = emptyList()
-
-    init {
-        refresh()
-    }
+    fun triggerGoHome() { _goHomeEvent.tryEmit(Unit) }
 
     fun setPrivateSpaceAuthenticated(authenticated: Boolean) {
         _isPrivateSpaceAuthenticated.value = authenticated
         if (!authenticated) {
-            val privateAppsToFreeze = allAppsCached.filter { it.isPrivate && it.state != AppInfo.State.FROZEN }
-            if (privateAppsToFreeze.isNotEmpty()) {
-                setAppsFrozen(privateAppsToFreeze, true)
-            }
+            val privateAppsToFreeze = allAppsCached.filter { it.isPrivate && (it.state != AppInfo.State.FROZEN) }
+            if (privateAppsToFreeze.isNotEmpty()) setAppsFrozen(privateAppsToFreeze, f = true)
         }
+        updateFilteredApps()
     }
 
     fun refresh(force: Boolean = false) {
         viewModelScope.launch(Dispatchers.IO) {
-            _uiState.update {
-                it.copy(isLoading = true)
-            }
-
-            if (force || allAppsCached.isEmpty()) {
-                val usageStats = HUsage.getUsageStats()
-                val packageManager = app.packageManager
-
-                val installedApps = HPackages.getInstalledApps(packageManager)
-
-                val launchIntentPackages =
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                        packageManager.queryIntentActivities(
+            appsMutex.withLock {
+                if (force || allAppsCached.isEmpty()) {
+                    _uiState.update { it.copy(isLoading = true) }
+                    val pm = app.packageManager
+                    val usageStats = HUsage.getUsageStats()
+                    val installed = HPackages.getInstalledApplications()
+                    
+                    val launcherPkgs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val flags = PackageManager.MATCH_DISABLED_COMPONENTS or 
+                                   PackageManager.MATCH_UNINSTALLED_PACKAGES or 
+                                   PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS
+                        pm.queryIntentActivities(
                             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
-                            android.content.pm.PackageManager.ResolveInfoFlags.of(
-                                android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS.toLong()
-                            )
-                        )
+                            PackageManager.ResolveInfoFlags.of(flags.toLong())
+                        ).asSequence()
                     } else {
+                        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            PackageManager.MATCH_DISABLED_COMPONENTS or 
+                            PackageManager.MATCH_UNINSTALLED_PACKAGES or
+                            PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS
+                        } else {
+                            @Suppress("DEPRECATION")
+                            PackageManager.GET_DISABLED_COMPONENTS or PackageManager.GET_UNINSTALLED_PACKAGES
+                        }
                         @Suppress("DEPRECATION")
-                        packageManager.queryIntentActivities(
+                        pm.queryIntentActivities(
                             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
-                            android.content.pm.PackageManager.GET_DISABLED_COMPONENTS
-                        )
-                    }
-                        .map { it.activityInfo.packageName }
-                        .toSet()
+                            flags
+                        ).asSequence()
+                    }.map { it.activityInfo.packageName }.toSet()
 
-                val loadedApps = installedApps
-                    .map { info ->
+                    allAppsCached = installed
+                        .filter { info -> info.packageName != app.packageName }
+                        .map { info ->
                         async {
-                            val label = info.loadLabel(packageManager).toString()
-                            val description = try {
-                                info.loadDescription(packageManager)?.toString()
-                            } catch (e: Exception) {
-                                null
-                            }
-                            AppInfo(info, label).apply {
-                                this.description = description
+                            AppInfo(info, info.loadLabel(pm).toString()).apply {
+                                description = try { info.loadDescription(pm)?.toString() } catch (_: Exception) { null }
                                 lastUsed = HUsage.getLastUsedTime(packageName, usageStats)
                                 usageTime = HUsage.getTotalForegroundTime(packageName, usageStats)
                                 installTime = HPackages.getFirstInstallTime(packageName)
-                                storageSize = com.khaled.frais.utils.HStorage.getAppSize(packageName)
-                                isLaunchable = packageName in launchIntentPackages
+                                storageSize = HStorage.getAppSize(packageName)
+                                isLaunchable = (packageName in launcherPkgs) || (pm.getLaunchIntentForPackage(packageName) != null)
                                 updateIsGame()
-                                autoTagIds = FilterClassifier.classify(this)
                                 updateSearchRaw()
                             }
                         }
-                    }
-                    .awaitAll()
+                    }.awaitAll()
 
-                var changesMade = false
-                loadedApps.forEach { appInfo ->
-                    val isLauncher = appInfo.packageName.let { pkg ->
-                        listOf("launcher", "home", "setupwizard", "frais").any { pkg.contains(it, ignoreCase = true) }
+                    allAppsCached.forEach { appInfo ->
+                        val isLauncher = listOf("launcher", "home", "setupwizard", "frais").any { appInfo.packageName.contains(it, ignoreCase = true) }
+                        if (isLauncher && !appInfo.excludeMostUsed) appInfo.setExcludeMostUsed(value = true, save = false)
                     }
-                    if (isLauncher && !appInfo.excludeMostUsed) {
-                        appInfo.setExcludeMostUsed(true, save = false)
-                        changesMade = true
-                    }
-                }
-                if (changesMade) {
                     FraisData.saveApps()
                 }
-
-                allAppsCached = loadedApps
+                updateFilteredAppsInternal()
             }
-
-            updateFilteredApps()
         }
     }
 
     fun updateFilteredApps() {
-        val allApps = allAppsCached
-        val searchQuery = _uiState.value.searchQuery
-        val selectedFilters = _uiState.value.selectedFilters
-        val searchSystemFilter = _uiState.value.searchSystemFilter
-        val searchFrozenFilter = _uiState.value.searchFrozenFilter
-
-        allApps.forEach { appInfo ->
-            appInfo.updateState()
-            // Optimization: Update search raw only if needed, but here we do it to ensure accuracy
-            // In a larger app we might skip this if nothing changed.
-            appInfo.updateSearchRaw()
-        }
-
-        val tenHoursMs = 10 * 60 * 60 * 1000L
-        val mostUsedApps =
-            allApps
-                .filter {
-                    it.usageTime >= tenHoursMs &&
-                            !it.excludeMostUsed
-                }
-                .sortedByDescending {
-                    it.usageTime
-                }
-
-        allApps.forEach { appInfo ->
-            val tags = FilterClassifier.classify(appInfo).toMutableList()
-            if (appInfo in mostUsedApps) {
-                tags.add(FraisData.TAG_ID_MOST_USED)
+        viewModelScope.launch(Dispatchers.IO) {
+            appsMutex.withLock {
+                updateFilteredAppsInternal()
             }
+        }
+    }
+
+    private fun updateFilteredAppsInternal() {
+        val allApps = allAppsCached
+        if (allApps.isEmpty() && !_uiState.value.isInitialLoad) return
+        
+        val groupByCategory = FraisData.groupByCategory
+
+        allApps.forEach { it.updateState(); it.updateSearchRaw() }
+
+        val showNonLaunchable = FraisData.showNonLaunchableApps
+        val tenHoursMs = 10 * 60 * 60 * 1000L
+        val mostUsedApps = allApps.asSequence()
+            .filter { !it.isPrivate && (it.usageTime >= tenHoursMs) && !it.excludeMostUsed && (it.isLaunchable || showNonLaunchable) }
+            .sortedWith(compareBy<AppInfo> { it.state == AppInfo.State.FROZEN }.thenByDescending { it.usageTime })
+            .toList()
+        
+        allApps.forEach { appInfo ->
+            if (appInfo.isTimerExpired && appInfo.state == AppInfo.State.FROZEN) {
+                viewModelScope.launch(Dispatchers.IO) {
+                    if (AppManager.setAppFrozen(appInfo.packageName, false)) {
+                        appInfo.applicationInfo?.enabled = true
+                        refresh()
+                    }
+                }
+            }
+            val tags = mutableListOf<Int>()
+            if (appInfo in mostUsedApps) tags.add(FraisData.TAG_ID_MOST_USED)
             appInfo.autoTagIds = tags
-            appInfo.updateState()
             appInfo.updateSearchRaw()
         }
 
-        val tags = FraisData.tags
+        val manualStacks = FraisData.manualStacks
+        val handledPackages = manualStacks.flatMap { stack -> stack.packageNames.map { it.lowercase() } }.toSet()
 
-        val apps = mutableListOf<AppInfo>()
+        val appsPool = mutableListOf<AppInfo>()
         val privateApps = mutableListOf<AppInfo>()
         val games = mutableListOf<AppInfo>()
         val hiddenApps = mutableListOf<AppInfo>()
-        
-        val showNonLaunchable = FraisData.showNonLaunchableApps
 
         allApps.forEach {
             if (it.isInstalled) {
                 if (it.hiddenFromHome) {
                     hiddenApps.add(it)
                 } else if (it.isLaunchable || showNonLaunchable) {
-                    when {
-                        it.isPrivate -> privateApps.add(it)
-                        it.isGame -> games.add(it)
-                        else -> apps.add(it)
+                    if (it.isPrivate) {
+                        privateApps.add(it)
+                    } else if (it.isGame) {
+                        games.add(it)
+                    } else {
+                        appsPool.add(it)
                     }
                 }
             }
@@ -233,365 +239,329 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
 
         val filterCounts = mutableMapOf<Int, Int>()
         val actionableCounts = mutableMapOf<Int, Int>()
-        
-        apps.forEach { appInfo ->
+        appsPool.forEach { appInfo ->
             appInfo.tagIds.forEach { tagId ->
                 filterCounts[tagId] = (filterCounts[tagId] ?: 0) + (if (appInfo.state != AppInfo.State.FROZEN) 1 else 0)
-                if (tagId != FraisData.TAG_ID_MOST_USED) {
-                    if (appInfo.state != AppInfo.State.FROZEN && !appInfo.isSystemApp && !appInfo.isWhitelisted) {
-                        actionableCounts[tagId] = (actionableCounts[tagId] ?: 0) + 1
-                    }
+                if (tagId != FraisData.TAG_ID_MOST_USED && appInfo.state != AppInfo.State.FROZEN && !appInfo.isWhitelisted) {
+                    actionableCounts[tagId] = (actionableCounts[tagId] ?: 0) + 1
                 }
             }
         }
 
-        val filtersWithCounts = tags.filter { it.id != FraisData.TAG_ID_MOST_USED }.map { tag ->
-            FilterWithCount(
-                filter = tag,
-                unfrozenCount = filterCounts[tag.id] ?: 0,
-                actionableRunningCount = actionableCounts[tag.id] ?: 0
-            )
-        }.let { list ->
-                if (FraisData.flexibleFilters) {
-                    list.sortedWith(
-                        compareByDescending<FilterWithCount> { f ->
-                            f.filter.id == FraisData.TAG_ID_MOST_USED && f.unfrozenCount > 0
-                        }.thenByDescending { f ->
-                            f.actionableRunningCount
-                        }.thenByDescending { f ->
-                            val matchingApps = apps.filter { f.filter.id in it.tagIds }
-                            matchingApps.maxOfOrNull { it.lastUsed } ?: 0L
-                        }.thenByDescending { f ->
-                            val matchingApps = apps.filter { f.filter.id in it.tagIds }
-                            matchingApps.sumOf { it.usageTime }
-                        }
-                    )
-                } else {
-                    list
-                }
-            }
+        val filtersWithCounts = FraisData.tags.filter { it.id != FraisData.TAG_ID_MOST_USED }.map { tag ->
+            FilterWithCount(tag, filterCounts[tag.id] ?: 0, actionableCounts[tag.id] ?: 0)
+        }
 
-        val totalPlayTime = games.sumOf { it.usageTime }
-        val lastPlayedGame = games.filter { it.lastUsed > 0 }.maxByOrNull { it.lastUsed }
-        val favoriteGame = games.maxByOrNull { it.usageTime }?.takeIf { it.usageTime > 0 }
+        val matchesFilter = { a: AppInfo ->
+            val systemMatch = if (FraisData.showSystemApps) true else !a.isSystemApp
+            val launchableMatch = a.isLaunchable || showNonLaunchable
+            systemMatch && launchableMatch
+        }
 
-        val thirtyDaysAgo = System.currentTimeMillis() - (1000L * 60 * 60 * 24 * 30)
-        val suggestedForRemoval =
-            games
-                .filter {
-                    (it.usageTime == 0L && it.installTime < thirtyDaysAgo) ||
-                    (it.lastUsed > 0 && it.lastUsed < thirtyDaysAgo)
-                }
-                .sortedBy { it.lastUsed }
+        val systemAppsFilter = { a: AppInfo -> if (FraisData.showSystemApps) true else !a.isSystemApp }
+        val launchableAppsFilter = { a: AppInfo -> a.isLaunchable || showNonLaunchable }
 
-        val protected = FraisData.closeAllProtectedApps
+        val (finalPinnedItems, mainStackItems) = PinningManager.partitionGridItems(
+            allApps = allApps.filter { !it.isPrivate },
+            manualStacks = manualStacks,
+            systemAppsFilter = systemAppsFilter,
+            launchableAppsFilter = launchableAppsFilter
+        )
+
+        val nonStackedAppsPool = appsPool.filter { it.packageName.lowercase() !in handledPackages }
+        val filteredApps = nonStackedAppsPool.filter(matchesFilter)
         
-        val actionableAppsCount =
-            (apps + games).count { appInfo ->
-                appInfo.packageName !in protected &&
-                !appInfo.isWhitelisted &&
-                        appInfo.state != AppInfo.State.FROZEN &&
-                        (!appInfo.isSystemApp || appInfo.isSafeToFreeze)
-            }
-
-        val actionablePrivateAppsCount =
-            privateApps.count { appInfo ->
-                appInfo.packageName !in protected &&
-                !appInfo.isWhitelisted &&
-                appInfo.state != AppInfo.State.FROZEN
-            }
-
-        val totalUserAppsCount = allApps.count { !it.isSystemApp }
-        val totalAppsCount = allApps.size
-
-        val runningServices = if (com.khaled.frais.app.AppManager.checkService()) {
-            com.khaled.frais.utils.HShizuku.getRunningServices()
+        val pinnedApps = sortApps(appsPool.filter { 
+            it.packageName.lowercase() !in handledPackages && it.pinned && systemAppsFilter(it) && launchableAppsFilter(it)
+        })
+        
+        val mostUsed = if (!groupByCategory) {
+            mostUsedApps.filter { !it.isPrivate && systemAppsFilter(it) && it.packageName.lowercase() !in handledPackages } 
         } else emptyList()
+        
+        val otherApps = sortApps(filteredApps.filter { it !in pinnedApps && it !in mostUsed })
 
-        val filteredApps = apps.filter { app ->
-            val matchesQuery = if (searchQuery.isEmpty()) true
-            else {
-                com.khaled.frais.utils.FuzzySearch.search(app.searchRaw, searchQuery)
-            }
-            
-            val matchesFilters = if (searchQuery.isNotEmpty() || selectedFilters.isEmpty()) true
-            else selectedFilters.any { it in app.tagIds }
-
-            val matchesSystem = when (searchSystemFilter) {
-                "user" -> !app.isSystemApp
-                "system" -> app.isSystemApp
-                else -> true
-            }
-
-            val matchesFrozen = when (searchFrozenFilter) {
-                "frozen" -> app.state == AppInfo.State.FROZEN
-                "unfrozen" -> app.state == AppInfo.State.UNFROZEN
-                else -> true
-            }
-
-            matchesQuery && matchesFilters && matchesSystem && matchesFrozen
+        val mainAutoGridItems = if (groupByCategory) {
+            AppGrouper.groupAndSort(otherApps)
+        } else {
+            otherApps.map { GridItem.App(it) }
         }
 
-        val pinnedApps = apps.filter { app ->
-            if (!app.pinned) return@filter false
-            if (searchQuery.isEmpty()) return@filter true
-            com.khaled.frais.utils.FuzzySearch.search(app.searchRaw, searchQuery)
+        val finalMainItems = (mainStackItems + mainAutoGridItems).toMutableList()
+
+        // Fix: Update currently selected group to reflect filtered changes
+        _selectedGroup.value?.let { current ->
+            val updated = (finalPinnedItems + finalMainItems)
+                .filterIsInstance<GridItem.Group>()
+                .find { it.id == current.id }
+            if (updated != null) {
+                _selectedGroup.value = updated
+            } else if (current.id.startsWith("m_")) {
+                // If the auto-generated group no longer exists, close it
+                _selectedGroup.value = null
+            }
         }
 
-        val mostUsed = if (selectedFilters.isEmpty() && searchQuery.isEmpty()) mostUsedApps else emptyList()
-        val otherApps = filteredApps.filter { it !in pinnedApps && !it.excludeMostUsed && it !in mostUsed }
+        val validApps = allApps.filter { 
+            (it.isLaunchable || showNonLaunchable) && 
+            (FraisData.showSystemApps || !it.isSystemApp) && 
+            !it.isPrivate 
+        }
 
-        val pinnedGridItems = calculateGridItems(pinnedApps, isPinned = true)
-        val mainGridItems = calculateGridItems(otherApps, isPinned = false)
+        val totalValidCount = validApps.size
+        val installedValidCount = allApps.count { (it.isLaunchable || showNonLaunchable) && !it.isPrivate }
+        val systemValidCount = validApps.count { it.isSystemApp }
+        val activeValidCount = validApps.count { a -> 
+            a.state != AppInfo.State.FROZEN && 
+            !a.isWhitelisted
+        }
+        val frozenValidCount = validApps.count { a -> 
+            a.state == AppInfo.State.FROZEN
+        }
 
-        _uiState.update {
-            it.copy(
-                apps = sortApps(apps, it.selectedFilters),
-                privateApps = sortApps(privateApps, it.selectedFilters),
-                games = sortApps(games, it.selectedFilters),
+        _uiState.update { state -> 
+            state.copy(
+                apps = sortApps(appsPool.filter { !it.isGame && !it.isPrivate }),
+                privateApps = sortApps(privateApps),
+                games = sortApps(games),
                 filters = filtersWithCounts,
                 isLoading = false,
-                isServiceRunning = com.khaled.frais.app.AppManager.checkService(),
-                isShizukuAvailable = if (FraisData.workingMode.startsWith(FraisData.SHIZUKU)) {
-                    rikka.shizuku.Shizuku.pingBinder() && rikka.shizuku.Shizuku.getBinder() != null
-                } else true,
-                isShizukuPermissionGranted = if (FraisData.workingMode.startsWith(FraisData.SHIZUKU)) {
-                    rikka.shizuku.Shizuku.pingBinder() && 
-                    rikka.shizuku.Shizuku.getBinder() != null && 
-                    rikka.shizuku.Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
-                } else true,
+                isShizukuAvailable = Shizuku.pingBinder() && (Shizuku.getBinder() != null),
+                isShizukuPermissionGranted = Shizuku.pingBinder() && (Shizuku.getBinder() != null) && (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED),
                 isUsagePermissionGranted = HUsage.isPermissionGranted(),
-                totalPlayTime = totalPlayTime,
-                lastPlayedGame = lastPlayedGame,
-                favoriteGame = favoriteGame,
-                suggestedForRemoval = suggestedForRemoval,
+                totalPlayTime = games.sumOf { g -> g.usageTime },
+                lastPlayedGame = games.filter { g -> g.lastUsed > 0 }.maxByOrNull { g -> g.lastUsed },
+                favoriteGame = games.maxByOrNull { g -> g.usageTime }?.takeIf { g -> g.usageTime > 0 },
+                suggestedForRemoval = games.filter { g -> (g.usageTime == 0L && g.installTime < (System.currentTimeMillis() - 2592000000L)) || (g.lastUsed > 0 && g.lastUsed < (System.currentTimeMillis() - 2592000000L)) }.sortedBy { g -> g.lastUsed },
                 isTagAreaCollapsed = FraisData.homeTagsCollapsed,
-                searchSystemFilter = if (FraisData.showSystemApps) "all" else "user",
-                actionableAppsCount = actionableAppsCount,
-                actionablePrivateAppsCount = actionablePrivateAppsCount,
-                totalUserAppsCount = totalUserAppsCount,
-                totalAppsCount = totalAppsCount,
-                runningServices = runningServices,
-                allApps = allApps,
-                mostUsedApps = sortApps(mostUsedApps, emptySet()),
+                actionableAppsCount = activeValidCount,
+                actionablePrivateAppsCount = privateApps.count { a -> a.state != AppInfo.State.FROZEN },
+                totalUserAppsCount = installedValidCount,
+                totalAppsCount = totalValidCount,
+                systemAppsCount = systemValidCount,
+                frozenAppsCount = frozenValidCount,
+                runningServices = if (AppManager.checkService()) HShizuku.getRunningServices() else emptyList(),
+                allApps = allApps.filter { (it.isLaunchable || showNonLaunchable) && !it.isPrivate },
+                mostUsedApps = sortApps(mostUsed),
                 hiddenApps = hiddenApps,
-                pinnedGridItems = pinnedGridItems,
-                mainGridItems = mainGridItems,
+                pinnedGridItems = finalPinnedItems,
+                mainGridItems = finalMainItems,
                 isInitialLoad = false,
-                searchQuery = searchQuery,
-                selectedFilters = selectedFilters,
-                searchFrozenFilter = searchFrozenFilter
+                isServiceRunning = AppManager.checkService(),
+                groupByCategory = groupByCategory
             )
         }
     }
 
-    private fun calculateGridItems(apps: List<AppInfo>, isPinned: Boolean): List<GridItem> {
-        val list = mutableListOf<GridItem>()
-        val selectedFilters = _uiState.value.selectedFilters
-
-        val groups = apps.groupBy { app ->
-            val priorityTag = app.tagIds.firstOrNull { it in selectedFilters && it != FraisData.TAG_ID_MOST_USED }
-            priorityTag ?: app.tagIds.firstOrNull { it != FraisData.TAG_ID_MOST_USED } ?: FraisData.TAG_ID_OTHER
-        }
-        
-        val processedTags = mutableSetOf<Int>()
-        apps.forEach { app ->
-            val tagId = app.tagIds.firstOrNull { it in selectedFilters && it != FraisData.TAG_ID_MOST_USED }
-                ?: app.tagIds.firstOrNull { it != FraisData.TAG_ID_MOST_USED }
-                ?: FraisData.TAG_ID_OTHER
-                
-            if (tagId !in processedTags) {
-                val group = (groups[tagId] ?: emptyList()).sortedWith(
-                    compareByDescending<AppInfo> { it.state != AppInfo.State.FROZEN }
-                        .thenByDescending { it.usageTime }
-                        .thenBy { it.name.lowercase() }
-                )
-                if (group.size >= 2) {
-                    val gid = if (isPinned) "pinned_tag_$tagId" else "main_tag_$tagId"
-                    val tag = FraisData.tags.find { it.id == tagId }
-                    list.add(GridItem.Group(gid, group, tag?.name))
-                } else {
-                    group.forEach { list.add(GridItem.App(it)) }
-                }
-                processedTags.add(tagId)
-            }
-        }
-        return list
-    }
-
-    private fun sortApps(
-        apps: List<AppInfo>,
-        selectedFilters: Set<Int> = emptySet()
-    ): List<AppInfo> {
+    private fun sortApps(apps: List<AppInfo>): List<AppInfo> {
         return apps.sortedWith(
             compareByDescending<AppInfo> { it.pinned }
+                .thenByDescending { it.isNew }
                 .thenBy { it.state == AppInfo.State.FROZEN }
-                .thenByDescending {
-                    if (selectedFilters.isEmpty() && !it.excludeMostUsed) it.usageTime else 0L
-                }
+                .thenByDescending { if (!it.excludeMostUsed) it.usageTime else 0L }
                 .thenByDescending { it.usageTime }
                 .thenBy { it.name.lowercase() }
         )
     }
 
-    fun setSearchQuery(query: String) {
-        _uiState.update {
-            it.copy(searchQuery = query)
-        }
-        savedStateHandle["search_query"] = query
-    }
-
-    fun setSearchSystemFilter(filter: String) {
-        _uiState.update {
-            it.copy(searchSystemFilter = filter)
-        }
-    }
-
-    fun setSearchFrozenFilter(filter: String) {
-        _uiState.update {
-            it.copy(searchFrozenFilter = filter)
-        }
-    }
-
-    fun moveTag(tagId: Int, up: Boolean) {
-        val tags = FraisData.tags
-        val index = tags.indexOfFirst { it.id == tagId }
-        if (index == -1) return
-        val targetIndex = if (up) index - 1 else index + 1
-        if (targetIndex in tags.indices) {
-            val temp = tags[index].order
-            tags[index].order = tags[targetIndex].order
-            tags[targetIndex].order = temp
-            FraisData.saveTags()
-            tags.sortBy { it.order }
-            refresh()
-        }
-    }
-
-    fun toggleTagSelection(tagId: Int) {
-        _uiState.update { state ->
-            val newSelectedFilters =
-                if (tagId in state.selectedFilters) {
-                    emptySet()
-                } else {
-                    setOf(tagId)
-                }
-            FraisData.lastSelectedTag = newSelectedFilters.firstOrNull() ?: 0
-            state.copy(selectedFilters = newSelectedFilters)
-        }
-    }
-
-    fun setTagAreaCollapsed(collapsed: Boolean) {
-        FraisData.homeTagsCollapsed = collapsed
-        _uiState.update {
-            it.copy(isTagAreaCollapsed = collapsed)
-        }
-    }
+    fun setSearchQuery(q: String) { _uiState.update { it.copy(searchQuery = q) }; savedStateHandle["search_query"] = q }
 
     fun triggerTransientGlyph(state: GlyphState) {
         viewModelScope.launch {
-            _uiState.update {
-                it.copy(transientGlyphState = state)
-            }
-            delay(2000)
-            _uiState.update {
-                it.copy(transientGlyphState = null)
-            }
+            _uiState.update { it.copy(transientGlyphState = state) }
+            delay(2000.milliseconds)
+            _uiState.update { it.copy(transientGlyphState = null) }
         }
     }
 
-    fun launchApp(packageName: String, context: android.content.Context) {
+    fun launchApp(packageName: String, context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
-            val appInfo = allAppsCached.find { it.packageName == packageName } ?: return@launch
-            if (!appInfo.isLaunchable) {
+            val a = allAppsCached.find { it.packageName == packageName } ?: return@launch
+            if (a.timerExpiresAt > 0L) {
+                a.timerExpiresAt = 0L
+            }
+            if (!a.isLaunchable && a.state != AppInfo.State.FROZEN) {
                 withContext(Dispatchers.Main) {
-                    com.khaled.frais.utils.HUI.startActivity(
-                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        com.khaled.frais.utils.HPackages.packageUri(packageName)
-                    )
+                    HUI.startActivity(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, HPackages.packageUri(packageName))
                 }
                 return@launch
             }
-
-            if (appInfo.state == AppInfo.State.FROZEN) {
-                val unfrozen = com.khaled.frais.app.AppManager.setAppFrozen(packageName, false)
-                if (!unfrozen) {
+            if (a.state == AppInfo.State.FROZEN) {
+                if (!ShizukuHelper.isShizukuGranted() && FraisData.workingMode.startsWith(FraisData.SHIZUKU)) {
                     withContext(Dispatchers.Main) {
-                        com.khaled.frais.utils.HUI.showToast(
-                            app.getString(com.khaled.frais.R.string.operation_failed, appInfo.name)
-                        )
+                        ShizukuHelper.promptPermissionOrShowError(context, "UNFREEZE ${a.name.uppercase()}")
                     }
                     return@launch
                 }
-                appInfo.applicationInfo?.enabled = true
+                if (!AppManager.setAppFrozen(packageName, false)) {
+                    withContext(Dispatchers.Main) {
+                        HUI.showToast(app.getString(R.string.operation_failed, a.name))
+                    }
+                    return@launch
+                }
+                a.applicationInfo?.enabled = true
                 refresh()
             }
-
-            if (appInfo.muteOnLaunch) {
-                withContext(Dispatchers.Main) {
-                    val audioManager = app.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
-                    audioManager.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, 0, 0)
-                    com.khaled.frais.utils.HUI.showToast("VOLUME MUTED")
+            if (FraisData.smartMappingLocation && isMappingApp(a)) {
+                if (ShizukuHelper.isShizukuGranted()) {
+                    HShizuku.setLocationEnabled(true)
+                } else {
+                    withContext(Dispatchers.Main) {
+                        HUI.showToast("AUTO-LOCATION REQUIRES SHIZUKU PERMISSION")
+                    }
                 }
             }
 
-            if (appInfo.locationOnLaunch || (FraisData.smartMappingLocation && appInfo.tagIds.contains(FraisData.TAG_ID_TRAVEL))) {
-                com.khaled.frais.utils.HShizuku.setLocationEnabled(true)
-            }
-            if (appInfo.dataOnLaunch || (FraisData.smartMappingData && appInfo.tagIds.contains(FraisData.TAG_ID_TRAVEL))) {
-                com.khaled.frais.utils.HShizuku.setDataEnabled(true)
-            }
-            if (appInfo.batterySaverOnLaunch) {
-                com.khaled.frais.utils.HShizuku.setBatterySaverEnabled(true)
-            }
-
-            if (appInfo.preventNetwork) {
-                com.khaled.frais.utils.HShizuku.setAppNetworkAllowed(packageName, false)
-            }
-
             withContext(Dispatchers.Main) {
+                if (a.isTimerExpired) {
+                    val randomMessages = listOf(
+                        "Haaa!",
+                        "Hey! Open me!",
+                        "Look who's back!",
+                        "Finally! Welcome back!",
+                        "Hey! You noticed me!",
+                        "Boom! Let's do this!",
+                        "Ready to go!"
+                    )
+                    HUI.showToast(randomMessages.random())
+                }
+
                 var intent: Intent? = null
-                val startTime = System.currentTimeMillis()
-                while (intent == null && System.currentTimeMillis() - startTime < 1000) {
+                val start = System.currentTimeMillis()
+                while (intent == null && System.currentTimeMillis() - start < 1000) {
                     intent = context.packageManager.getLaunchIntentForPackage(packageName)
-                    if (intent == null) delay(50)
+                    if (intent == null) delay(50.milliseconds)
                 }
                 intent?.let { 
                     it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
                     context.startActivity(it) 
-                } ?: com.khaled.frais.utils.HUI.showToast(com.khaled.frais.R.string.activity_not_found)
+                } ?: HUI.showToast(R.string.activity_not_found)
             }
         }
     }
 
-    fun setAppFrozen(app: AppInfo, frozen: Boolean, onResult: (success: Boolean) -> Unit = {}) {
+    fun setAppFrozen(a: AppInfo, f: Boolean, onResult: (Boolean) -> Unit = {}) {
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.update { it.copy(isFreezing = true) }
-            val success = com.khaled.frais.app.AppManager.setAppFrozen(app.packageName, frozen)
-            if (success) refresh()
+            val s = AppManager.setAppFrozen(a.packageName, f)
+            if (s) {
+                if (f) UnfreezeTimerManager.onAppFrozen(a) else UnfreezeTimerManager.onAppUnfrozen(a)
+                refresh()
+            }
             _uiState.update { it.copy(isFreezing = false) }
-            withContext(Dispatchers.Main) { onResult(success) }
+            withContext(Dispatchers.Main) { onResult(s) }
         }
     }
 
-    fun setAppsFrozen(apps: List<AppInfo>, frozen: Boolean, onResult: (result: String?) -> Unit = {}) {
+    fun setAppsFrozen(apps: List<AppInfo>, f: Boolean, onResult: (String?) -> Unit = {}) {
         if (apps.isEmpty()) return
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.update { it.copy(isFreezing = true) }
-            val result = com.khaled.frais.app.AppManager.setListFrozen(frozen, *apps.toTypedArray())
+            val r = AppManager.setListFrozen(f, *apps.toTypedArray())
+            apps.forEach { a ->
+                if (f) UnfreezeTimerManager.onAppFrozen(a) else UnfreezeTimerManager.onAppUnfrozen(a)
+            }
             refresh()
             _uiState.update { it.copy(isFreezing = false) }
-            withContext(Dispatchers.Main) { onResult(result) }
+            withContext(Dispatchers.Main) { onResult(r) }
         }
     }
 
-    fun toggleSmartClassification(enabled: Boolean) {
-        FraisData.smartClassification = enabled
+    fun createStack(apps: List<AppInfo>) {
+        if (apps.size < 2) return
+        val current = FraisData.manualStacks.toMutableList()
+        val id = "stack_${System.currentTimeMillis()}"
+        current.add(FraisData.StackMetadata(id, apps.map { it.packageName }, isPinned = false))
+        FraisData.manualStacks = current
         refresh()
     }
 
-    fun toggleShowSystemApps(show: Boolean) {
-        FraisData.showSystemApps = show
+    fun deleteStack(stackId: String) {
+        val current = FraisData.manualStacks.toMutableList()
+        current.removeAll { it.id == stackId }
+        FraisData.manualStacks = current
         refresh()
+    }
+
+    fun addAppToStack(stackId: String, packageName: String) {
+        val current = FraisData.manualStacks.toMutableList()
+        val index = current.indexOfFirst { it.id == stackId }
+        if (index != -1) {
+            val oldStack = current[index]
+            if (packageName !in oldStack.packageNames) {
+                current[index] = oldStack.copy(packageNames = oldStack.packageNames + packageName)
+                FraisData.manualStacks = current
+                refresh()
+            }
+        }
+    }
+
+    fun recordAppSearch(packageName: String) {
+        val appInfo = allAppsCached.find { it.packageName == packageName }
+        if (appInfo != null) {
+            appInfo.searchCount++
+            updateFilteredApps()
+        }
+    }
+
+    fun removeAppFromStack(stackId: String, packageName: String) {
+        val current = FraisData.manualStacks.toMutableList()
+        val index = current.indexOfFirst { it.id == stackId }
+        if (index != -1) {
+            val oldStack = current[index]
+            val updatedPkgs = oldStack.packageNames.filter { it != packageName }
+            if (updatedPkgs.size < 2) {
+                current.removeAt(index)
+            } else {
+                current[index] = oldStack.copy(packageNames = updatedPkgs)
+            }
+            FraisData.manualStacks = current
+            refresh()
+        }
+    }
+
+    fun toggleAppPrivate(app: AppInfo) {
+        app.isPrivate = !app.isPrivate
+        if (app.isPrivate) {
+            app.pinned = false
+            val currentStacks = FraisData.manualStacks.toMutableList()
+            val updatedStacks = currentStacks.mapNotNull { stack ->
+                val updatedPkgs = stack.packageNames.filter { it != app.packageName }
+                if (updatedPkgs.size >= 2) {
+                    stack.copy(packageNames = updatedPkgs)
+                } else null
+            }
+            FraisData.manualStacks = updatedStacks
+
+            if (!_isPrivateSpaceAuthenticated.value && app.state != AppInfo.State.FROZEN) {
+                setAppFrozen(app, true)
+            }
+        }
+        FraisData.saveApps()
+        updateFilteredApps()
+    }
+
+    fun setStackPinned(stackId: String, pinned: Boolean) {
+        PinningManager.setStackPinned(stackId, pinned)
+        refresh()
+    }
+
+    fun toggleAppPinned(app: AppInfo, pinned: Boolean) {
+        app.pinned = pinned
+        FraisData.saveApps()
+        refresh()
+    }
+
+    fun clearFilters() {
+        _uiState.update { it.copy(selectedFilters = emptySet()) }
+        FraisData.lastSelectedTag = 0
+        updateFilteredApps()
+    }
+
+    private fun isMappingApp(app: AppInfo): Boolean {
+        val pkg = app.packageName.lowercase()
+        val name = app.name.lowercase()
+        val keywords = listOf("map", "maps", "navigation", "navi", "waze", "osmand", "sygic", "komoot", "garmin", "alltrails", "gps")
+        return keywords.any { pkg.contains(it) || name.contains(it) }
     }
 }

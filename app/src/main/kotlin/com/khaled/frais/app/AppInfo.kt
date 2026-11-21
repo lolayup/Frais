@@ -108,6 +108,26 @@ class AppInfo(
             FraisData.saveApps()
         }
 
+    private var _timerExpiresAt by mutableStateOf(metadata.timerExpiresAt)
+    var timerExpiresAt: Long
+        get() = _timerExpiresAt
+        set(value) {
+            _timerExpiresAt = value
+            metadata.timerExpiresAt = value
+            FraisData.saveApps()
+        }
+
+    val isTimerExpired: Boolean
+        get() = timerExpiresAt > 0L && System.currentTimeMillis() >= timerExpiresAt
+
+    val isNew: Boolean
+        get() {
+            if (!FraisData.newAppBadgeEnabled || installTime <= 0) return false
+            val durationMs = FraisData.newAppBadgeDurationDays * 24 * 60 * 60 * 1000L
+            val ageMs = System.currentTimeMillis() - installTime
+            return ageMs in 0..durationMs
+        }
+
     private var _hideFromLauncher by mutableStateOf(metadata.hideFromLauncher)
     var hideFromLauncher: Boolean
         get() = _hideFromLauncher
@@ -123,51 +143,6 @@ class AppInfo(
 
     val isInstalled: Boolean
         get() = applicationInfo?.let { it.flags and ApplicationInfo.FLAG_INSTALLED != 0 } ?: false
-
-    private var _muteOnLaunch by mutableStateOf(metadata.muteOnLaunch)
-    var muteOnLaunch: Boolean
-        get() = _muteOnLaunch
-        set(value) {
-            _muteOnLaunch = value
-            metadata.muteOnLaunch = value
-            FraisData.saveApps()
-        }
-
-    private var _locationOnLaunch by mutableStateOf(metadata.locationOnLaunch)
-    var locationOnLaunch: Boolean
-        get() = _locationOnLaunch
-        set(value) {
-            _locationOnLaunch = value
-            metadata.locationOnLaunch = value
-            FraisData.saveApps()
-        }
-
-    private var _dataOnLaunch by mutableStateOf(metadata.dataOnLaunch)
-    var dataOnLaunch: Boolean
-        get() = _dataOnLaunch
-        set(value) {
-            _dataOnLaunch = value
-            metadata.dataOnLaunch = value
-            FraisData.saveApps()
-        }
-
-    private var _batterySaverOnLaunch by mutableStateOf(metadata.batterySaverOnLaunch)
-    var batterySaverOnLaunch: Boolean
-        get() = _batterySaverOnLaunch
-        set(value) {
-            _batterySaverOnLaunch = value
-            metadata.batterySaverOnLaunch = value
-            FraisData.saveApps()
-        }
-
-    private var _preventNetwork by mutableStateOf(metadata.preventNetwork)
-    var preventNetwork: Boolean
-        get() = _preventNetwork
-        set(value) {
-            _preventNetwork = value
-            metadata.preventNetwork = value
-            FraisData.saveApps()
-        }
 
     val tagIds: List<Int>
         get() {
@@ -222,6 +197,20 @@ class AppInfo(
     val excludedTagIds: MutableList<Int>
         get() = metadata.excludedTagIds
 
+    var unfrozenAt: Long
+        get() = metadata.unfrozenAt
+        set(value) {
+            metadata.unfrozenAt = value
+            FraisData.saveApps()
+        }
+
+    var searchCount: Int
+        get() = metadata.searchCount
+        set(value) {
+            metadata.searchCount = value
+            FraisData.saveApps()
+        }
+
     var state: State by mutableStateOf(deriveState())
         private set
 
@@ -232,7 +221,19 @@ class AppInfo(
     }
 
     fun updateState() {
-        state = deriveState()
+        val newState = deriveState()
+        if (state != newState) {
+            state = newState
+        }
+        if (state == State.UNFROZEN) {
+            if (unfrozenAt <= 0L) {
+                unfrozenAt = System.currentTimeMillis()
+            }
+        } else {
+            if (unfrozenAt != 0L) {
+                unfrozenAt = 0L
+            }
+        }
     }
 
     var searchRaw: String = ""

@@ -37,13 +37,19 @@ object HIcon {
             return
         }
 
-        // Disable all first
-        pm.setComponentEnabledSetting(sleepComponent, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
-        pm.setComponentEnabledSetting(awakeComponent, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
-        pm.setComponentEnabledSetting(securedComponent, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
-
-        // Enable target
+        // Enable target first to ensure at least one home activity is always enabled
         pm.setComponentEnabledSetting(targetComponent, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+
+        // Disable others
+        if (targetComponent != sleepComponent) {
+            pm.setComponentEnabledSetting(sleepComponent, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+        }
+        if (targetComponent != awakeComponent) {
+            pm.setComponentEnabledSetting(awakeComponent, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+        }
+        if (targetComponent != securedComponent) {
+            pm.setComponentEnabledSetting(securedComponent, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+        }
         
         // Note: DONT_KILL_APP might not always work as expected for launcher icons,
         // but since we call this when the app is closing/backgrounded, it's safer.

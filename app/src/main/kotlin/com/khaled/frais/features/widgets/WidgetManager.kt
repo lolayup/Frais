@@ -43,11 +43,13 @@ object WidgetManager {
     }
 
     fun allocateAppWidgetId(): Int {
-        return host.allocateAppWidgetId()
+        return runCatching { host.allocateAppWidgetId() }.getOrDefault(-1)
     }
 
     fun deleteAppWidgetId(appWidgetId: Int) {
-        host.deleteAppWidgetId(appWidgetId)
+        if (appWidgetId != -1) {
+            runCatching { host.deleteAppWidgetId(appWidgetId) }
+        }
         synchronized(FraisData.widgets) {
             FraisData.widgets.removeAll { it.appWidgetId == appWidgetId }
         }
@@ -80,11 +82,28 @@ object WidgetManager {
     }
 
     fun getAppWidgetInfo(appWidgetId: Int): AppWidgetProviderInfo? {
-        return appWidgetManager.getAppWidgetInfo(appWidgetId)
+        return runCatching { appWidgetManager.getAppWidgetInfo(appWidgetId) }.getOrNull()
     }
     
     fun getInstalledProviders(): List<AppWidgetProviderInfo> {
-        return appWidgetManager.installedProviders
+        val pm = FraisApp.app.packageManager
+        return runCatching {
+            appWidgetManager.installedProviders
+                .filter { provider ->
+                    provider.provider != null &&
+                    provider.provider.packageName.isNotBlank() &&
+                    !provider.loadLabel(pm).isNullOrBlank() &&
+                    (provider.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN) != 0
+                }
+                .sortedWith(
+                    compareBy<AppWidgetProviderInfo> { provider ->
+                        runCatching {
+                            val appInfo = pm.getApplicationInfo(provider.provider.packageName, 0)
+                            pm.getApplicationLabel(appInfo).toString().lowercase()
+                        }.getOrDefault("")
+                    }.thenBy { it.loadLabel(pm)?.toString()?.lowercase() ?: "" }
+                )
+        }.getOrDefault(emptyList())
     }
     
     fun findProvider(packageName: String): AppWidgetProviderInfo? {
@@ -92,7 +111,9 @@ object WidgetManager {
     }
 
     fun bindWidget(appWidgetId: Int, provider: ComponentName): Boolean {
-        return appWidgetManager.bindAppWidgetIdIfAllowed(appWidgetId, provider)
+        return runCatching {
+            appWidgetManager.bindAppWidgetIdIfAllowed(appWidgetId, provider)
+        }.getOrDefault(false)
     }
 
     fun getInitialProviders(): List<AppWidgetProviderInfo> {
@@ -100,5 +121,15 @@ object WidgetManager {
         return getInstalledProviders().filter { provider ->
             targets.any { provider.provider.packageName.contains(it, ignoreCase = true) }
         }
+    }
+
+    fun addBuiltInWidget(type: String) {
+        synchronized(FraisData.widgets) {
+            if (FraisData.widgets.none { it.provider == type }) {
+                FraisData.widgets.add(FraisData.WidgetMetadata(-1, type))
+            }
+        }
+        FraisData.saveWidgets()
+        _widgetsState.value = FraisData.widgets.toList()
     }
 }

@@ -21,23 +21,6 @@ object HFiles {
         else -> File(dir).mkdirs()
     }
 
-    /* suspend fun copy(source: String, target: String): Boolean = withContext(Dispatchers.IO) {
-        runCatching {
-            when {
-                HTarget.O -> Files.copy(
-                    Paths.get(source), Paths.get(target), StandardCopyOption.REPLACE_EXISTING
-                )
-
-                else -> FileInputStream(source).channel.use {
-                    FileOutputStream(target).channel.use { out ->
-                        out.transferFrom(it, 0, it.size())
-                    }
-                }
-            }
-            true
-        }.getOrDefault(false)
-    } */
-
     suspend fun copy(source: InputStream, target: OutputStream) = withContext(Dispatchers.IO) {
         if (HTarget.Q) {
             FileUtils.copy(source, target)

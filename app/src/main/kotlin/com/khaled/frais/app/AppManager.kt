@@ -23,17 +23,12 @@ object AppManager {
         FraisData.workingMode.startsWith(FraisData.DHIZUKU) -> 
             com.rosan.dhizuku.api.Dhizuku.init(com.khaled.frais.FraisApp.app) && com.rosan.dhizuku.api.Dhizuku.isPermissionGranted()
         FraisData.workingMode.startsWith(FraisData.SHIZUKU) -> 
-            rikka.shizuku.Shizuku.pingBinder() && 
-            rikka.shizuku.Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
+            ShizukuHelper.isShizukuGranted()
         else -> false
     }
 
-    fun requestShizukuPermission(requestCode: Int) {
-        if (rikka.shizuku.Shizuku.pingBinder()) {
-            rikka.shizuku.Shizuku.requestPermission(requestCode)
-        } else {
-            HLog.e(Exception("Shizuku binder not available for permission request"))
-        }
+    fun requestShizukuPermission(requestCode: Int = 1001) {
+        ShizukuHelper.requestPermissionSafely(requestCode)
     }
 
     fun isAppFrozen(packageName: String): Boolean = HPackages.isAppDisabled(packageName)
@@ -41,7 +36,7 @@ object AppManager {
     fun setListFrozen(frozen: Boolean, vararg appInfo: AppInfo): String? {
         val excludeMe = appInfo.filter { 
             it.packageName != BuildConfig.APPLICATION_ID && 
-            (!frozen || (!it.whitelisted && (!it.isSystemApp || it.isSafeToFreeze)))
+            (!frozen || !it.whitelisted)
         }
         var i = 0
         var denied = false
@@ -59,19 +54,6 @@ object AppManager {
 
     fun setAppFrozen(packageName: String, frozen: Boolean): Boolean {
         if (packageName == BuildConfig.APPLICATION_ID) return false
-        
-        // Safety check for single app freeze
-        val appInfo = HPackages.getApplicationInfoOrNull(packageName)
-        if (appInfo != null && frozen) {
-            val isSystem = (appInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
-            if (isSystem) {
-                val metadata = FraisData.getMetadata(packageName)
-                if (!metadata.isSafeToFreeze) {
-                    HUI.showToast("System app protected: $packageName")
-                    return false
-                }
-            }
-        }
 
         return when {
             FraisData.workingMode.startsWith(FraisData.DHIZUKU) -> HDhizuku.setAppHidden(packageName, frozen)
@@ -92,9 +74,11 @@ object AppManager {
         return false
     }
 
-    fun reinstallApp(packageName: String): Boolean = when {
-        FraisData.workingMode.startsWith(FraisData.SHIZUKU) -> HShizuku.reinstallApp(packageName)
-        else -> false
+    suspend fun reinstallApp(packageName: String): Boolean = withContext(Dispatchers.IO) {
+        when {
+            FraisData.workingMode.startsWith(FraisData.SHIZUKU) -> HShizuku.reinstallApp(packageName)
+            else -> false
+        }
     }
 
     suspend fun reinstallAppFallback(packageName: String, context: Context): Boolean = withContext(Dispatchers.IO) {

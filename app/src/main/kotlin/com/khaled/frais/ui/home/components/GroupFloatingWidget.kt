@@ -17,14 +17,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.khaled.frais.app.AppInfo
+import com.khaled.frais.app.FraisData
 import com.khaled.frais.ui.components.FraisIllustration
 import com.khaled.frais.ui.components.NothingCard
 import com.khaled.frais.ui.home.viewmodel.HomeViewModel
+import com.khaled.frais.ui.motion.interactiveDismiss
+import me.zhanghai.compose.preference.rememberPreferenceState
 
 @Composable
 fun GroupFloatingWidget(
@@ -37,6 +42,7 @@ fun GroupFloatingWidget(
     onAppLongClick: (AppInfo) -> Unit
 ) {
     val context = LocalContext.current
+    val leftHanded by rememberPreferenceState(FraisData.LEFT_HANDED, false)
 
     Box(
         modifier = Modifier
@@ -46,60 +52,66 @@ fun GroupFloatingWidget(
             .zIndex(50f),
         contentAlignment = Alignment.Center
     ) {
-        // High-contrast surface for the apps
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .padding(16.dp)
-                .clickable(enabled = false) {},
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface, // Solid background
-            tonalElevation = 4.dp,
-            shadowElevation = 8.dp
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        FraisIllustration(name = title ?: "group", size = 48.dp)
-                        Spacer(Modifier.width(16.dp))
-                        Text(
-                            text = title?.uppercase() ?: "GROUP",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+        val direction = if (leftHanded) LayoutDirection.Ltr else LayoutDirection.Rtl
+        CompositionLocalProvider(LocalLayoutDirection provides direction) {
+            // High-contrast surface for the apps
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth(0.9f)
+                    .padding(16.dp)
+                    .interactiveDismiss(onDismiss = onDismiss)
+                    .clickable(enabled = false) {},
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface, // Solid background
+                tonalElevation = 4.dp,
+                shadowElevation = 8.dp
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                FraisIllustration(name = title ?: "group", size = 48.dp)
+                                Spacer(Modifier.width(16.dp))
+                                Text(
+                                    text = title?.uppercase() ?: "GROUP",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 1.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            IconButton(onClick = onDismiss) {
+                                Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.onSurface)
+                            }
+                        }
                     }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.onSurface)
-                    }
-                }
 
-                Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(16.dp))
 
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 80.dp),
-                    modifier = Modifier.heightIn(max = 400.dp),
-                    contentPadding = PaddingValues(8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(apps, key = { it.packageName }) { app ->
-                        AppItem(
-                            app = app,
-                            iconSize = iconSize,
-                            showLabel = showLabels,
-                            onClick = { 
-                                viewModel.launchApp(app.packageName, context)
-                                onDismiss()
-                            },
-                            onLongClick = { onAppLongClick(app) },
-                            labelColor = MaterialTheme.colorScheme.onSurface
-                        )
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 80.dp),
+                        modifier = Modifier.heightIn(max = 400.dp),
+                        contentPadding = PaddingValues(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(apps, key = { it.packageName }) { app ->
+                            AppItem(
+                                app = app,
+                                iconSize = iconSize,
+                                showLabel = showLabels,
+                                onClick = { 
+                                    viewModel.launchApp(app.packageName, context)
+                                    onDismiss()
+                                },
+                                onLongClick = { onAppLongClick(app) },
+                                labelColor = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 }
             }

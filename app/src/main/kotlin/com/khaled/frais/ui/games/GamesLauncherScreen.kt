@@ -6,12 +6,14 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -20,20 +22,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.khaled.frais.R
 import com.khaled.frais.app.AppInfo
 import com.khaled.frais.app.FraisData
 import com.khaled.frais.ui.components.*
@@ -41,6 +43,7 @@ import com.khaled.frais.ui.theme.NothingRed
 import com.khaled.frais.ui.home.viewmodel.HomeViewModel
 import com.khaled.frais.ui.home.viewmodel.HomeUiState
 import com.khaled.frais.ui.home.components.AppOptionsDialog
+import com.khaled.frais.ui.home.components.FavoriteAppItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.khaled.frais.utils.HPackages
@@ -57,112 +60,122 @@ fun GamesLauncherScreen(
     val uiState by homeViewModel.uiState.collectAsState()
     var selectedGameForOptions by remember { mutableStateOf<AppInfo?>(null) }
 
-    val grainIntensity by rememberPreferenceState(FraisData.GRAIN_INTENSITY, 0.1f)
-    
+    val leftHanded by rememberPreferenceState(FraisData.LEFT_HANDED, false)
     val games = uiState.games
 
-    Scaffold { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding).nothingNoise(grainIntensity)) {
-            Canvas(modifier = Modifier.fillMaxSize().alpha(0.05f)) {
-                val step = 40.dp.toPx()
-                for (x in 0..size.width.toInt() step step.toInt()) {
-                    drawLine(Color.Gray, Offset(x.toFloat(), 0f), Offset(x.toFloat(), size.height), strokeWidth = 1f)
-                }
-                for (y in 0..size.height.toInt() step step.toInt()) {
-                    drawLine(Color.Gray, Offset(0f, y.toFloat()), Offset(size.width, y.toFloat()), strokeWidth = 1f)
-                }
-            }
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            val direction = if (leftHanded) LayoutDirection.Ltr else LayoutDirection.Rtl
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
 
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 32.dp)
-            ) {
-                item {
-                    StatsDashboard(uiState)
-                }
-
-                val isGlyphActive = uiState.actionableAppsCount > 0 || uiState.actionablePrivateAppsCount > 0
-
-                val mostPlayed = games.sortedByDescending { it.usageTime }.take(5)
-                if (mostPlayed.any { it.usageTime > 0 }) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 32.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     item {
-                        SectionTitle("MOST PLAYED")
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            items(mostPlayed, key = { "most_${it.packageName}" }) { game ->
-                                MostPlayedGameCard(
+                        GamesDashboardHeader(uiState)
+                    }
+
+                    val isGlyphActive = uiState.actionableAppsCount > 0 || uiState.actionablePrivateAppsCount > 0
+
+                    val mostPlayed = games.sortedWith(
+                        compareBy<AppInfo> { it.state == AppInfo.State.FROZEN }
+                            .thenByDescending { it.usageTime }
+                    ).take(5)
+
+                    if (mostPlayed.any { it.usageTime > 0 }) {
+                        item {
+                            SectionTitle("MOST PLAYED")
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                items(mostPlayed, key = { "most_${it.packageName}" }) { game ->
+                                    MostPlayedGameCard(
+                                        game = game,
+                                        onClick = { homeViewModel.launchApp(game.packageName, context) },
+                                        onLongClick = { selectedGameForOptions = game },
+                                        isGlyphActive = isGlyphActive
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    val favorites = games.filter { it.pinned }.sortedWith(
+                        compareBy<AppInfo> { it.state == AppInfo.State.FROZEN }
+                            .thenByDescending { it.usageTime }
+                    )
+                    if (favorites.isNotEmpty()) {
+                        item {
+                            SectionTitle("FAVORITES")
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                items(favorites, key = { "fav_${it.packageName}" }) { game ->
+                                    FavoriteAppItem(
+                                        app = game,
+                                        modifier = Modifier.width(90.dp),
+                                        iconSize = 52.dp,
+                                        showLabel = true,
+                                        onClick = { homeViewModel.launchApp(game.packageName, context) },
+                                        onLongClick = { selectedGameForOptions = game },
+                                        isGlyphActive = isGlyphActive
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    val recentlyPlayed = games.filter { it.lastUsed > 0 }.sortedWith(
+                        compareBy<AppInfo> { it.state == AppInfo.State.FROZEN }
+                            .thenByDescending { it.lastUsed }
+                    ).take(5)
+
+                    if (recentlyPlayed.isNotEmpty()) {
+                        item {
+                            SectionTitle("RECENTLY PLAYED")
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                items(recentlyPlayed, key = { "recent_${it.packageName}" }) { game ->
+                                    RecentGameCard(
+                                        game = game,
+                                        onClick = { homeViewModel.launchApp(game.packageName, context) },
+                                        onLongClick = { selectedGameForOptions = game },
+                                        isGlyphActive = isGlyphActive
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    item {
+                        SectionTitle("GAME LIBRARY")
+                    }
+
+                    if (games.isEmpty()) {
+                        item {
+                            Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                                Text("NO GAMES DETECTED", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    } else {
+                        items(games, key = { it.packageName }) { game ->
+                            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                                GameCard(
                                     game = game,
+                                    maxUsageTime = uiState.favoriteGame?.usageTime ?: 0L,
                                     onClick = { homeViewModel.launchApp(game.packageName, context) },
                                     onLongClick = { selectedGameForOptions = game },
                                     isGlyphActive = isGlyphActive
                                 )
                             }
-                        }
-                    }
-                }
-
-                val favorites = games.filter { it.pinned }
-                if (favorites.isNotEmpty()) {
-                    item {
-                        SectionTitle("FAVORITES")
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(favorites, key = { "fav_${it.packageName}" }) { game ->
-                                RecentGameCard(
-                                    game = game,
-                                    onClick = { homeViewModel.launchApp(game.packageName, context) },
-                                    onLongClick = { selectedGameForOptions = game },
-                                    isGlyphActive = isGlyphActive
-                                )
-                            }
-                        }
-                    }
-                }
-
-                val recentlyPlayed = games.filter { it.lastUsed > 0 }.sortedByDescending { it.lastUsed }.take(5)
-                if (recentlyPlayed.isNotEmpty()) {
-                    item {
-                        SectionTitle("RECENTLY PLAYED")
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(recentlyPlayed, key = { "recent_${it.packageName}" }) { game ->
-                                RecentGameCard(
-                                    game = game,
-                                    onClick = { homeViewModel.launchApp(game.packageName, context) },
-                                    onLongClick = { selectedGameForOptions = game },
-                                    isGlyphActive = isGlyphActive
-                                )
-                            }
-                        }
-                    }
-                }
-
-                item {
-                    SectionTitle("GAME LIBRARY")
-                }
-
-                if (games.isEmpty()) {
-                    item {
-                        Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                            Text("NO GAMES DETECTED", style = MaterialTheme.typography.labelMedium, color = Color.Gray)
-                        }
-                    }
-                } else {
-                    items(games, key = { it.packageName }) { game ->
-                        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-                            GameCard(
-                                game = game,
-                                maxUsageTime = uiState.favoriteGame?.usageTime ?: 0L,
-                                onClick = { homeViewModel.launchApp(game.packageName, context) },
-                                onLongClick = { selectedGameForOptions = game },
-                                isGlyphActive = isGlyphActive
-                            )
                         }
                     }
                 }
@@ -195,48 +208,87 @@ fun GamesLauncherScreen(
 
 @Composable
 fun SectionTitle(title: String) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp
-        )
-        Spacer(Modifier.height(4.dp))
-        NothingDivider()
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            )
+            Spacer(Modifier.height(4.dp))
+            NothingDivider()
+        }
     }
 }
 
 @Composable
-fun StatsDashboard(uiState: HomeUiState) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard(
-                label = "TOTAL PLAY TIME",
-                value = formatUsageTime(uiState.totalPlayTime),
-                icon = Icons.Default.Timer,
-                modifier = Modifier.weight(1f)
-            )
-            StatCard(
-                label = "INSTALLED",
-                value = uiState.games.size.toString(),
-                icon = Icons.Default.Gamepad,
-                modifier = Modifier.weight(1f)
-            )
-        }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard(
-                label = "FAVORITE",
-                value = uiState.favoriteGame?.name?.uppercase() ?: "NONE",
-                icon = Icons.Default.Favorite,
-                modifier = Modifier.weight(1f)
-            )
-            StatCard(
-                label = "LAST PLAYED",
-                value = uiState.lastPlayedGame?.name?.uppercase() ?: "NONE",
-                icon = Icons.Default.History,
-                modifier = Modifier.weight(1f)
-            )
+fun GamesDashboardHeader(uiState: HomeUiState) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 2.dp
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text(
+                                text = "GAME HUB",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "${uiState.games.size} GAMES INSTALLED",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Gamepad,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(8.dp).size(24.dp)
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        StatCard(
+                            label = "TOTAL PLAY TIME",
+                            value = formatUsageTime(uiState.totalPlayTime),
+                            icon = Icons.Default.Timer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        StatCard(
+                            label = "FAVORITE",
+                            value = uiState.favoriteGame?.name?.uppercase() ?: "NONE",
+                            icon = Icons.Default.Favorite,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -248,15 +300,29 @@ fun StatCard(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     modifier: Modifier = Modifier
 ) {
-    NothingCard(modifier = modifier) {
-        Column(modifier = Modifier.padding(12.dp)) {
+    Surface(
+        modifier = modifier.clip(RoundedCornerShape(16.dp)),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.secondary)
-                Spacer(Modifier.width(8.dp))
-                Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary, fontSize = 9.sp)
+                Icon(icon, null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
-            Spacer(Modifier.height(8.dp))
-            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                value,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -265,19 +331,21 @@ fun StatCard(
 @Composable
 fun RecentGameCard(game: AppInfo, onClick: () -> Unit, onLongClick: () -> Unit, isGlyphActive: Boolean = false) {
     val haptics = LocalHapticFeedback.current
-    NothingCard(
+    Surface(
         modifier = Modifier
             .width(110.dp)
+            .clip(RoundedCornerShape(18.dp))
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onLongClick()
                 }
-            )
+            ),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Column(
-            modifier = Modifier.padding(8.dp).fillMaxWidth(),
+            modifier = Modifier.padding(12.dp).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             AppIcon(
@@ -294,7 +362,8 @@ fun RecentGameCard(game: AppInfo, onClick: () -> Unit, onLongClick: () -> Unit, 
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                fontSize = 10.sp
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold
             )
         }
     }
@@ -310,7 +379,7 @@ fun MostPlayedGameCard(
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     
-    var dominantColor by remember { mutableStateOf(Color.White) }
+    var dominantColor by remember { mutableStateOf(Color.DarkGray) }
     
     LaunchedEffect(game.packageName) {
         val info = game.applicationInfo ?: return@LaunchedEffect
@@ -323,7 +392,7 @@ fun MostPlayedGameCard(
 
     val gradient = remember(game.packageName, dominantColor) {
         val colors = listOf(
-            dominantColor, Color(0xFF1A1A1A), Color(0xFF000000)
+            dominantColor, Color(0xFF121212), Color(0xFF000000)
         )
         Brush.verticalGradient(colors)
     }
@@ -332,9 +401,9 @@ fun MostPlayedGameCard(
         modifier = Modifier
             .width(160.dp)
             .height(200.dp)
-            .clip(MaterialTheme.shapes.small)
+            .clip(RoundedCornerShape(20.dp))
             .background(gradient)
-            .rainDrops(color = dominantColor)
+            .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)), RoundedCornerShape(20.dp))
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = {
@@ -344,7 +413,7 @@ fun MostPlayedGameCard(
             )
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(12.dp),
+            modifier = Modifier.fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.Bottom
         ) {
             AppIcon(
@@ -368,11 +437,6 @@ fun MostPlayedGameCard(
                 color = Color.White.copy(alpha = 0.7f)
             )
         }
-        
-        Canvas(modifier = Modifier.fillMaxSize().alpha(0.3f)) {
-            drawLine(Color.White, Offset(0f, 0f), Offset(20.dp.toPx(), 0f), strokeWidth = 2f)
-            drawLine(Color.White, Offset(0f, 0f), Offset(0f, 20.dp.toPx()), strokeWidth = 2f)
-        }
     }
 }
 
@@ -388,18 +452,21 @@ fun GameCard(game: AppInfo, maxUsageTime: Long, onClick: () -> Unit, onLongClick
     val isFrozen = game.state == AppInfo.State.FROZEN
     val haptics = LocalHapticFeedback.current
     
-    NothingCard(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onLongClick()
                 }
-            )
+            ),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 1.dp
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(
                     info = game.applicationInfo,
@@ -431,16 +498,16 @@ fun GameCard(game: AppInfo, maxUsageTime: Long, onClick: () -> Unit, onLongClick
                             Text(
                                 text = "LAST: $date",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.secondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 10.sp
                             )
-                            Text(" • ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                            Text(" • ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         
                         Text(
                             text = HStorage.formatSize(game.storageSize),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 10.sp
                         )
                     }
@@ -449,12 +516,12 @@ fun GameCard(game: AppInfo, maxUsageTime: Long, onClick: () -> Unit, onLongClick
 
             if (game.usageTime > 0) {
                 val time = remember(game.usageTime) { formatUsageTime(game.usageTime) }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(14.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LinearProgressIndicator(
                         progress = { if (maxUsageTime > 0) game.usageTime.toFloat() / maxUsageTime else 0f },
-                        modifier = Modifier.weight(1f).height(2.dp),
-                        strokeCap = androidx.compose.ui.graphics.StrokeCap.Butt,
+                        modifier = Modifier.weight(1f).height(4.dp),
+                        strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.outlineVariant
                     )

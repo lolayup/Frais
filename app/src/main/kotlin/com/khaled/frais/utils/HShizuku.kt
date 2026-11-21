@@ -23,17 +23,25 @@ object HShizuku {
     val isRoot get() = Shizuku.getUid() == 0
     private val callerPackage get() = if (isRoot) BuildConfig.APPLICATION_ID else "com.android.shell"
 
-    internal fun asInterface(className: String, original: IBinder): Any = Class.forName("$className\$Stub").run {
-        if (HTarget.P) HiddenApiBypass.invoke(this, null, "asInterface", ShizukuBinderWrapper(original))
-        else getMethod("asInterface", IBinder::class.java).invoke(null, ShizukuBinderWrapper(original))
+    internal fun asInterface(className: String, original: IBinder?): Any? {
+        if (original == null) return null
+        return runCatching {
+            Class.forName("$className\$Stub").run {
+                if (HTarget.P) HiddenApiBypass.invoke(this, null, "asInterface", ShizukuBinderWrapper(original))
+                else getMethod("asInterface", IBinder::class.java).invoke(null, ShizukuBinderWrapper(original))
+            }
+        }.getOrNull()
     }
 
-    internal fun asInterface(className: String, serviceName: String): Any =
-        asInterface(className, SystemServiceHelper.getSystemService(serviceName))
+    internal fun asInterface(className: String, serviceName: String): Any? {
+        if (!ShizukuHelper.isShizukuGranted()) return null
+        val serviceBinder = runCatching { SystemServiceHelper.getSystemService(serviceName) }.getOrNull() ?: return null
+        return asInterface(className, serviceBinder)
+    }
 
-    val lockScreen
+    val lockScreen: Boolean
         get() = runCatching {
-            val input = asInterface("android.hardware.input.IInputManager", Context.INPUT_SERVICE)
+            val input = asInterface("android.hardware.input.IInputManager", Context.INPUT_SERVICE) ?: return false
             val inject = input::class.java.getMethod(
                 "injectInputEvent", InputEvent::class.java, Int::class.java
             )
@@ -51,15 +59,14 @@ object HShizuku {
         }
 
     fun forceStopApp(packageName: String): Boolean = runCatching {
-        asInterface("android.app.IActivityManager", Context.ACTIVITY_SERVICE).let {
-            if (HTarget.P) HiddenApiBypass.invoke(
-                it::class.java, it, "forceStopPackage", packageName, HPackages.myUserId
-            ) else it::class.java.getMethod(
-                "forceStopPackage", String::class.java, Int::class.java
-            ).invoke(
-                it, packageName, HPackages.myUserId
-            )
-        }
+        val am = asInterface("android.app.IActivityManager", Context.ACTIVITY_SERVICE) ?: return false
+        if (HTarget.P) HiddenApiBypass.invoke(
+            am::class.java, am, "forceStopPackage", packageName, HPackages.myUserId
+        ) else am::class.java.getMethod(
+            "forceStopPackage", String::class.java, Int::class.java
+        ).invoke(
+            am, packageName, HPackages.myUserId
+        )
         true
     }.getOrElse {
         HLog.e(it)
@@ -67,11 +74,11 @@ object HShizuku {
     }
 
     fun getRunningServices(max: Int = 100): List<String> = runCatching {
-        val am = asInterface("android.app.IActivityManager", Context.ACTIVITY_SERVICE)
+        val am = asInterface("android.app.IActivityManager", Context.ACTIVITY_SERVICE) ?: return emptyList()
         val services = am::class.java.getMethod("getRunningServices", Int::class.java).invoke(am, max) as List<*>
         services.mapNotNull {
-            val info = it as android.app.ActivityManager.RunningServiceInfo
-            info.service.packageName
+            val info = it as? android.app.ActivityManager.RunningServiceInfo
+            info?.service?.packageName
         }.distinct()
     }.getOrElse { emptyList() }
 
@@ -79,7 +86,7 @@ object HShizuku {
         HPackages.getApplicationInfoOrNull(packageName) ?: return false
         if (disabled) forceStopApp(packageName)
         runCatching {
-            val pm = asInterface("android.content.pm.IPackageManager", "package")
+            val pm = asInterface("android.content.pm.IPackageManager", "package") ?: return false
             val newState = when {
                 !disabled -> PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                 isRoot -> PackageManager.COMPONENT_ENABLED_STATE_DISABLED
@@ -101,7 +108,7 @@ object HShizuku {
 
     fun setComponentEnabled(componentName: ComponentName, enabled: Boolean): Boolean {
         return runCatching {
-            val pm = asInterface("android.content.pm.IPackageManager", "package")
+            val pm = asInterface("android.content.pm.IPackageManager", "package") ?: return false
             val newState = if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
             else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
             pm::class.java.getMethod(
@@ -123,7 +130,7 @@ object HShizuku {
         HPackages.getApplicationInfoOrNull(packageName) ?: return false
         if (hidden) forceStopApp(packageName)
         return runCatching {
-            val pm = asInterface("android.content.pm.IPackageManager", "package")
+            val pm = asInterface("android.content.pm.IPackageManager", "package") ?: return false
             pm::class.java.getMethod(
                 "setApplicationHiddenSettingAsUser", String::class.java, Boolean::class.java, Int::class.java
             ).invoke(pm, packageName, hidden, HPackages.myUserId) as Boolean
@@ -138,7 +145,7 @@ object HShizuku {
         if (HTarget.P) setAppRestricted(packageName, suspended)
         if (suspended) forceStopApp(packageName)
         return runCatching {
-            val pm = asInterface("android.content.pm.IPackageManager", "package")
+            val pm = asInterface("android.content.pm.IPackageManager", "package") ?: return false
             (when {
                 HTarget.U -> runCatching {
                     HiddenApiBypass.invoke(
@@ -221,7 +228,7 @@ object HShizuku {
 
     @RequiresApi(Build.VERSION_CODES.P)
     fun setAppRestricted(packageName: String, restricted: Boolean): Boolean = runCatching {
-        val appops = asInterface("com.android.internal.app.IAppOpsService", Context.APP_OPS_SERVICE)
+        val appops = asInterface("com.android.internal.app.IAppOpsService", Context.APP_OPS_SERVICE) ?: return false
         HiddenApiBypass.invoke(
             appops::class.java,
             appops,
@@ -269,21 +276,98 @@ object HShizuku {
         return execute("svc data ${if (enabled) "enable" else "disable"}").first == 0
     }
 
+    fun setWifiEnabled(enabled: Boolean): Boolean {
+        val enableStr = if (enabled) "enable" else "disable"
+        val enabledStr = if (enabled) "enabled" else "disabled"
+        val trueStr = if (enabled) "true" else "false"
+        val valStr = if (enabled) "1" else "0"
+
+        return execute("cmd wifi set-wifi-enabled $enabledStr").first == 0 ||
+               execute("cmd wifi set-wifi-enabled $trueStr").first == 0 ||
+               execute("svc wifi $enableStr").first == 0 ||
+               execute("settings put global wifi_on $valStr").first == 0
+    }
+
+    fun setBluetoothEnabled(enabled: Boolean): Boolean {
+        val enableStr = if (enabled) "enable" else "disable"
+        val valStr = if (enabled) "1" else "0"
+
+        return execute("cmd bluetooth_manager $enableStr").first == 0 ||
+               execute("svc bluetooth $enableStr").first == 0 ||
+               execute("settings put global bluetooth_on $valStr").first == 0
+    }
+
+    fun setHotspotEnabled(enabled: Boolean): Boolean {
+        val action = if (enabled) "start" else "stop"
+        val enableStr = if (enabled) "enable" else "disable"
+
+        val res1 = execute("cmd tethering $action wifi")
+        val res2 = execute("cmd connectivity tethering $action wifi")
+        val res3 = execute("svc wifi hotspot $enableStr")
+        execute("cmd statusbar click-tile com.android.systemui/.qs.tiles.HotspotTile")
+
+        return res1.first == 0 || res2.first == 0 || res3.first == 0
+    }
+
+    fun setEyeShieldEnabled(enabled: Boolean): Boolean {
+        val stateVal = if (enabled) "1" else "0"
+        val boolVal = if (enabled) "true" else "false"
+        val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+
+        if (isSamsung) {
+            execute("settings put system blue_light_filter $stateVal")
+            execute("settings put secure blue_light_filter $stateVal")
+            execute("settings put system blue_light_filter_opacity 50")
+            execute("settings put secure mipo_eye_comfort_shield $stateVal")
+            execute("settings put system eye_comfort_shield $stateVal")
+
+            val tileComponents = listOf(
+                "com.samsung.android.settings/.display.EyeComfortShieldTile",
+                "com.samsung.android.settings/com.samsung.android.settings.display.EyeComfortShieldTile",
+                "com.samsung.android.settings/.bixby.routine.EyeComfortShieldTile",
+                "com.android.systemui/com.samsung.android.qs.tiles.EyeComfortShieldTile",
+                "com.android.systemui/com.samsung.android.settings.display.EyeComfortShieldTile",
+                "com.samsung.android.settings/.display.BlueLightFilterTile",
+                "com.samsung.android.settings/com.samsung.android.settings.display.BlueLightFilterTile",
+                "com.android.systemui/com.samsung.android.qs.tiles.BlueLightFilterTile"
+            )
+            for (tile in tileComponents) {
+                if (execute("cmd statusbar click-tile $tile").first == 0) {
+                    return true
+                }
+            }
+            execute("am broadcast -a com.samsung.android.settings.BLUE_LIGHT_FILTER --ez state $enabled")
+        }
+
+        val c1 = execute("cmd color_display set-night-display-activated $boolVal").first == 0
+
+        execute("settings put secure night_display_activated $stateVal")
+        execute("cmd statusbar click-tile com.android.systemui/.qs.tiles.NightDisplayTile")
+
+        return c1
+    }
+
     fun setBatterySaverEnabled(enabled: Boolean): Boolean {
         return execute("settings put global low_power ${if (enabled) 1 else 0}").first == 0
     }
 
-    fun setAppNetworkAllowed(packageName: String, allowed: Boolean): Boolean {
-        return execute("appops set $packageName INTERNET ${if (allowed) "allow" else "deny"}").first == 0
+    fun setSystemDynamicColor(hexColor: String): Boolean {
+        val json = "{\"android.theme.customization.system_palette\":\"$hexColor\"}"
+        val cmd = "settings put secure theme_customization_overlay_packages '$json'"
+        return execute(cmd).first == 0
     }
 
     fun execute(command: String, root: Boolean = isRoot): Pair<Int, String?> = runCatching {
+        if (!root && !ShizukuHelper.isShizukuGranted()) {
+            return 1 to "Shizuku permission not granted or service unavailable"
+        }
+        val binder = Shizuku.getBinder() ?: return 1 to "Shizuku binder is null"
         val shell = if (root) "su" else "sh"
-        IShizukuService.Stub.asInterface(Shizuku.getBinder()).newProcess(arrayOf(shell, "-c", command), null, null)
+        IShizukuService.Stub.asInterface(binder).newProcess(arrayOf(shell, "-c", command), null, null)
             .run {
                 waitFor() to inputStream.text.ifBlank { errorStream.text }.also { destroy() }
             }
-    }.getOrElse { 1 to it.stackTraceToString() }
+    }.getOrElse { 1 to (it.message ?: it.stackTraceToString()) }
 
     private val ParcelFileDescriptor.text
         get() = ParcelFileDescriptor.AutoCloseInputStream(this).use { it.bufferedReader().readText() }

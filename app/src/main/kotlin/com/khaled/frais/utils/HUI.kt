@@ -57,4 +57,18 @@ object HUI {
         }
         app.startActivity(intent)
     }
+
+    fun forceRestart() {
+        runCatching {
+            // Clear cache
+            app.cacheDir.deleteRecursively()
+            app.codeCacheDir.deleteRecursively()
+
+            // Restart app
+            val intent = app.packageManager.getLaunchIntentForPackage(app.packageName)
+            val mainIntent = Intent.makeRestartActivityTask(intent?.component)
+            app.startActivity(mainIntent)
+            Runtime.getRuntime().exit(0)
+        }
+    }
 }

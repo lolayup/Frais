@@ -29,24 +29,25 @@ fun LoadingOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background.copy(alpha = alpha))
-                .nothingNoise(0.1f),
+                .background(MaterialTheme.colorScheme.background.copy(alpha = alpha)),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 var loadingPattern by remember { mutableStateOf(GlyphEngine.Patterns.SCAN_1) }
                 
-                LaunchedEffect(Unit) {
-                    var count = 0
-                    while (true) {
-                        loadingPattern = when (count % 4) {
-                            0 -> GlyphEngine.Patterns.SCAN_1
-                            1 -> GlyphEngine.Patterns.SCAN_2
-                            2 -> GlyphEngine.Patterns.EYES_OPEN
-                            else -> GlyphEngine.Patterns.EYES_CLOSED
+                LaunchedEffect(isVisible) {
+                    if (isVisible) {
+                        var count = 0
+                        while (true) {
+                            loadingPattern = when (count % 4) {
+                                0 -> GlyphEngine.Patterns.SCAN_1
+                                1 -> GlyphEngine.Patterns.SCAN_2
+                                2 -> GlyphEngine.Patterns.EYES_OPEN
+                                else -> GlyphEngine.Patterns.EYES_CLOSED
+                            }
+                            count++
+                            delay(250)
                         }
-                        count++
-                        delay(250)
                     }
                 }
 

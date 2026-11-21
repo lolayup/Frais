@@ -1,5 +1,14 @@
 package com.khaled.frais.ui
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.compose.ui.draw.clipToBounds
+import com.khaled.frais.ui.motion.FraisPhysics
+import com.khaled.frais.ui.motion.predictivePageTransition
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.animation.*
@@ -9,26 +18,43 @@ import androidx.compose.foundation.pager.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.khaled.frais.app.AppManager
+import com.khaled.frais.features.faces.NotificationHubWidget
+import com.khaled.frais.features.faces.TopWidgetContainer
+import com.khaled.frais.features.faces.WidgetPage
+import com.khaled.frais.ui.components.SearchPopup
 import com.khaled.frais.ui.games.GamesLauncherScreen
 import com.khaled.frais.ui.home.HomeScreen
 import com.khaled.frais.ui.home.viewmodel.HomeViewModel
+import com.khaled.frais.ui.home.viewmodel.HomeNavigationMode
+import com.khaled.frais.ui.dialer.DialerScreen
+import com.khaled.frais.ui.dialer.DialerKeypad
+import com.khaled.frais.ui.dialer.InCallOverlay
+import com.khaled.frais.ui.dialer.CallInterfaceScreen
+import com.khaled.frais.services.CallManager
+import androidx.compose.material.icons.filled.Dialpad
+import androidx.compose.material.icons.filled.Add
+import com.khaled.frais.features.faces.AddWidgetDialog
 import com.khaled.frais.ui.private.PrivateSpaceScreen
-import com.khaled.frais.features.widgets.WidgetPage
 import com.khaled.frais.ui.settings.SettingsScreen
 import com.khaled.frais.ui.theme.AppTheme
-import com.khaled.frais.features.activity.ActiveAppViewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
+import kotlin.time.Duration.Companion.milliseconds
 
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import com.khaled.frais.ui.components.QuickOrbitOverlay
+import com.khaled.frais.ui.components.QuickOrbitMath
 import com.khaled.frais.utils.HUI
 
 import com.khaled.frais.ui.components.nothingNoise
@@ -37,25 +63,21 @@ import com.khaled.frais.ui.components.layerBackdrop
 import com.khaled.frais.ui.components.liquidGlass
 import com.khaled.frais.ui.components.rememberBackdrop
 import com.khaled.frais.ui.components.LoadingOverlay
+import com.khaled.frais.ui.components.MediaArtworkBackground
+import com.khaled.frais.utils.HMedia
 
 import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.compose.BackHandler
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.foundation.border
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.background
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.focus.FocusRequester
@@ -63,21 +85,27 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.luminance
 import com.khaled.frais.app.AppInfo
-import com.khaled.frais.ui.components.GlyphLiveWidget
+import com.khaled.frais.features.faces.AutoMediaGlyphWidget
 import com.khaled.frais.app.FraisData
 import com.khaled.frais.ui.theme.NothingRed
 import com.khaled.frais.ui.components.NothingDivider
 import com.khaled.frais.ui.components.AppIcon
 import com.khaled.frais.ui.home.components.AppOptionsDialog
 import com.khaled.frais.ui.home.components.GroupFloatingWidget
-import com.khaled.frais.ui.home.viewmodel.GridItem
 import com.khaled.frais.utils.HIcon
 import com.khaled.frais.utils.HPackages
 import android.provider.Settings
-import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.ContentScale
+import androidx.palette.graphics.Palette
+import com.khaled.frais.ui.theme.LocalWallpaperInfo
+import com.khaled.frais.ui.theme.WallpaperInfo
+import kotlinx.coroutines.delay
 import me.zhanghai.compose.preference.rememberPreferenceState
+import rikka.shizuku.Shizuku
 
 enum class SettingsState { Closed, Compact, Expanded }
 enum class NavigationMode { Private, Widgets }
@@ -85,51 +113,50 @@ enum class NavigationMode { Private, Widgets }
 @Composable
 fun FraisMainUI(
     homeViewModel: HomeViewModel = viewModel(),
-    activeAppViewModel: ActiveAppViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val uiState by homeViewModel.uiState.collectAsState()
     val isPrivateSpaceAuthenticated by homeViewModel.isPrivateSpaceAuthenticated.collectAsState()
 
     DisposableEffect(Unit) {
-        val permissionListener = rikka.shizuku.Shizuku.OnRequestPermissionResultListener { _, _ ->
+        val permissionListener = Shizuku.OnRequestPermissionResultListener { _, _ ->
             homeViewModel.refresh(force = false)
         }
-        val binderReceivedListener = rikka.shizuku.Shizuku.OnBinderReceivedListener {
+        val binderReceivedListener = Shizuku.OnBinderReceivedListener {
             homeViewModel.refresh(force = false)
         }
-        val binderDeadListener = rikka.shizuku.Shizuku.OnBinderDeadListener {
+        val binderDeadListener = Shizuku.OnBinderDeadListener {
             homeViewModel.refresh(force = false)
         }
 
-        rikka.shizuku.Shizuku.addRequestPermissionResultListener(permissionListener)
-        rikka.shizuku.Shizuku.addBinderReceivedListener(binderReceivedListener)
-        rikka.shizuku.Shizuku.addBinderDeadListener(binderDeadListener)
+        Shizuku.addRequestPermissionResultListener(permissionListener)
+        Shizuku.addBinderReceivedListener(binderReceivedListener)
+        Shizuku.addBinderDeadListener(binderDeadListener)
 
-        val packageReceiver = object : android.content.BroadcastReceiver() {
-            override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
+        val packageReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
                 homeViewModel.refresh(force = true)
             }
         }
-        val filter = android.content.IntentFilter().apply {
-            addAction(android.content.Intent.ACTION_PACKAGE_ADDED)
-            addAction(android.content.Intent.ACTION_PACKAGE_REMOVED)
-            addAction(android.content.Intent.ACTION_PACKAGE_REPLACED)
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_REPLACED)
             addDataScheme("package")
         }
         context.registerReceiver(packageReceiver, filter)
 
         onDispose {
-            rikka.shizuku.Shizuku.removeRequestPermissionResultListener(permissionListener)
-            rikka.shizuku.Shizuku.removeBinderReceivedListener(binderReceivedListener)
-            rikka.shizuku.Shizuku.removeBinderDeadListener(binderDeadListener)
+            Shizuku.removeRequestPermissionResultListener(permissionListener)
+            Shizuku.removeBinderReceivedListener(binderReceivedListener)
+            Shizuku.removeBinderDeadListener(binderDeadListener)
             context.unregisterReceiver(packageReceiver)
         }
     }
 
-    val appTheme by me.zhanghai.compose.preference.rememberPreferenceState(
+    val appTheme by rememberPreferenceState(
         FraisData.APP_THEME, 
-        FraisData.THEME_AMOLED
+        FraisData.THEME_BLACK,
     )
 
     val grainIntensity by rememberPreferenceState(
@@ -142,19 +169,49 @@ fun FraisMainUI(
         ""
     )
 
-    var wallpaperBitmap by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+    val mediaState by HMedia.mediaState.collectAsState()
+    val mediaPalette by com.khaled.frais.features.media.MediaAppIdentityManager.mediaPalette.collectAsState()
+    val mediaBgBlurEnabled by rememberPreferenceState(
+        FraisData.MEDIA_BG_BLUR_ENABLED,
+        true
+    )
+    val mediaBgBlurIntensity by rememberPreferenceState(
+        FraisData.MEDIA_BG_BLUR_INTENSITY,
+        0.8f
+    )
+    val mediaBgSaturation by rememberPreferenceState(
+        FraisData.MEDIA_BG_SATURATION,
+        1.0f
+    )
+
+    var wallpaperBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var isWallpaperLight by remember { mutableStateOf(false) }
+
     LaunchedEffect(wallpaperUri) {
         if (wallpaperUri.isNotEmpty()) {
-            withContext(kotlinx.coroutines.Dispatchers.IO) {
-                try {
-                    val inputStream = context.contentResolver.openInputStream(android.net.Uri.parse(wallpaperUri))
-                    wallpaperBitmap = android.graphics.BitmapFactory.decodeStream(inputStream)
-                } catch (e: Exception) {
-                    wallpaperBitmap = null
+            withContext(Dispatchers.IO) {
+                val bitmap = try {
+                    val inputStream = context.contentResolver.openInputStream(wallpaperUri.toUri())
+                    BitmapFactory.decodeStream(inputStream)
+                } catch (_: Exception) {
+                    null
+                }
+                
+                bitmap?.let { 
+                    val palette = Palette.from(it).generate()
+                    // Check luminance of dominant color
+                    val dominantColor = palette.getDominantColor(android.graphics.Color.WHITE)
+                    val luminance = Color(dominantColor).luminance()
+                    
+                    withContext(Dispatchers.Main) {
+                        wallpaperBitmap = it
+                        isWallpaperLight = luminance > 0.5f
+                    }
                 }
             }
         } else {
             wallpaperBitmap = null
+            isWallpaperLight = false
         }
     }
 
@@ -167,10 +224,29 @@ fun FraisMainUI(
     val isSearchActive by homeViewModel.isSearchActive.collectAsState()
     val activeScreenIndex by homeViewModel.activeScreenIndex.collectAsState()
     val navigationMode by homeViewModel.navigationMode.collectAsState()
+    val homeNavigationMode by homeViewModel.homeNavigationMode.collectAsState()
     val selectedGroup by homeViewModel.selectedGroup.collectAsState()
     val selectedAppForDialog by homeViewModel.selectedAppForDialog.collectAsState()
 
     var settingsState by remember { mutableStateOf(SettingsState.Closed) }
+    var showAddWidgetDialog by remember { mutableStateOf(false) }
+
+    var isQuickOrbitActive by remember { mutableStateOf(false) }
+    var quickOrbitSelectedIndex by remember { mutableStateOf<Int?>(null) }
+    var showNumpadSheet by remember { mutableStateOf(false) }
+    val quickOrbitApps by remember(uiState.allApps, isPrivateSpaceAuthenticated) {
+        derivedStateOf {
+            uiState.allApps.asSequence()
+                .filter { !it.pinned && (!it.isPrivate || isPrivateSpaceAuthenticated) && (it.isLaunchable || FraisData.showNonLaunchableApps) }
+                .sortedWith(
+                    compareByDescending<AppInfo> { it.searchCount }
+                        .thenByDescending { it.lastUsed }
+                        .thenBy { it.name.lowercase() }
+                )
+                .take(5)
+                .toList()
+        }
+    }
     
     // Dynamic Icon Logic
     LaunchedEffect(uiState.actionableAppsCount, isPrivateSpaceAuthenticated) {
@@ -191,8 +267,7 @@ fun FraisMainUI(
     
     val pagerState = rememberPagerState(
         initialPage = activeScreenIndex,
-        pageCount = { screens.size }
-    )
+    ) { screens.size }
     val coroutineScope = rememberCoroutineScope()
 
     // Sync pager state with ViewModel
@@ -200,17 +275,19 @@ fun FraisMainUI(
         homeViewModel.setActiveScreenIndex(pagerState.currentPage)
     }
 
+    val homePageIndex = screens.indexOf(Screen.Home)
+
     // Handle Go Home Event (System Home Button / Swipe Up)
     LaunchedEffect(Unit) {
         homeViewModel.goHomeEvent.collect {
             // Close all overlays when Home is triggered
             if (selectedAppForDialog != null) homeViewModel.setSelectedAppForDialog(null)
             if (selectedGroup != null) homeViewModel.setSelectedGroup(null)
-            if (isSearchActive) homeViewModel.setSearchActive(false)
+            if (isSearchActive) homeViewModel.setSearchActive(active = false)
             if (settingsState != SettingsState.Closed) settingsState = SettingsState.Closed
             
-            if (pagerState.currentPage != 0) {
-                pagerState.animateScrollToPage(0)
+            if (pagerState.currentPage != homePageIndex) {
+                pagerState.animateScrollToPage(homePageIndex)
             }
         }
     }
@@ -220,11 +297,11 @@ fun FraisMainUI(
         when {
             selectedAppForDialog != null -> homeViewModel.setSelectedAppForDialog(null)
             selectedGroup != null -> homeViewModel.setSelectedGroup(null)
-            isSearchActive -> homeViewModel.setSearchActive(false)
+            isSearchActive -> homeViewModel.setSearchActive(active = false)
             settingsState == SettingsState.Expanded -> settingsState = SettingsState.Compact
             settingsState == SettingsState.Compact -> settingsState = SettingsState.Closed
-            pagerState.currentPage != 0 -> {
-                coroutineScope.launch { pagerState.animateScrollToPage(0) }
+            pagerState.currentPage != homePageIndex -> {
+                coroutineScope.launch { pagerState.animateScrollToPage(homePageIndex) }
             }
             else -> {
                 // Do nothing on the home screen to prevent exiting or task switching
@@ -236,8 +313,29 @@ fun FraisMainUI(
     val currentScreen = screens[pagerState.currentPage]
     val backdrop = rememberBackdrop()
 
+    val isMediaBgActive = mediaBgBlurEnabled && mediaState.isPlaying && mediaState.artwork != null
+    val mediaArtLuminance = mediaPalette?.artLuminance ?: 0.2f
+
+    val scrimAlpha = when (appTheme) {
+        FraisData.THEME_BLACK -> 0.70f
+        FraisData.THEME_DARK -> 0.55f
+        else -> 0.45f
+    }
+
+    val effectiveMediaLuminance = mediaArtLuminance * (1f - scrimAlpha)
+    val isMediaBgLight = isMediaBgActive && (effectiveMediaLuminance > 0.45f)
+
+    val effectiveWallpaperLight = if (isMediaBgActive) isMediaBgLight else isWallpaperLight
+    val hasBackground = wallpaperUri.isNotEmpty() || isMediaBgActive
+
     AppTheme(appTheme = appTheme) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        CompositionLocalProvider(
+            LocalWallpaperInfo provides WallpaperInfo(
+                hasWallpaper = hasBackground,
+                isLight = effectiveWallpaperLight
+            )
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
             // 1. BACKDROP SOURCE: Record the background area (including Wallpaper and Scaffold content)
             Box(
                 modifier = Modifier
@@ -246,71 +344,83 @@ fun FraisMainUI(
             ) {
                 // 0. WALLPAPER LAYER (Inside backdrop source to allow glass blur)
                 wallpaperBitmap?.let {
-                    androidx.compose.foundation.Image(
+                    Image(
                         bitmap = it.asImageBitmap(),
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                        contentScale = ContentScale.Crop
                     )
                 }
 
+                // 0b. MEDIA ARTWORK BACKGROUND LAYER
+                MediaArtworkBackground(
+                    artwork = mediaState.artwork,
+                    isPlaying = mediaState.isPlaying,
+                    modifier = Modifier.fillMaxSize(),
+                    enabled = mediaBgBlurEnabled,
+                    blurIntensity = mediaBgBlurIntensity,
+                    saturation = mediaBgSaturation,
+                    appTheme = appTheme
+                )
+
+                val isMediaBgActive = mediaBgBlurEnabled && mediaState.isPlaying && mediaState.artwork != null
+
                 Scaffold(
-                    modifier = Modifier.nothingNoise(grainIntensity),
-                    containerColor = if (wallpaperBitmap != null) Color.Transparent else MaterialTheme.colorScheme.background,
+                    containerColor = if (isMediaBgActive) Color.Transparent else Color.Black,
                     contentWindowInsets = WindowInsets(0, 0, 0, 0),
                     topBar = {
-                        Column(modifier = Modifier.background(if (wallpaperBitmap != null) Color.Transparent else MaterialTheme.colorScheme.background).statusBarsPadding()) {
+                        Column(
+                            modifier = Modifier
+                                .background(if (isMediaBgActive) Color.Transparent else Color.Black)
+                                .statusBarsPadding()
+                        ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Box(modifier = Modifier.weight(1f)) {
-                                    // Top-level Glyph
-                                    GlyphLiveWidget(
-                                        isLoading = uiState.isLoading,
-                                        isFreezing = uiState.isFreezing,
-                                        transientState = uiState.transientGlyphState,
-                                        currentFilter = when {
-                                            currentScreen == Screen.Home && uiState.searchQuery.isNotEmpty() -> "SEARCH RESULTS"
-                                            currentScreen == Screen.Home -> uiState.filters.find { it.filter.id in uiState.selectedFilters }?.filter?.name
-                                            currentScreen == Screen.Games -> "GAMING HUB"
-                                            currentScreen == Screen.PrivateSpace && navigationMode == NavigationMode.Widgets -> "WIDGET HUB"
-                                            currentScreen == Screen.PrivateSpace -> "SECURE AREA"
-                                            else -> "SECURE AREA"
-                                        },
-                                        appCount = uiState.totalUserAppsCount,
-                                        isPrivateAuthenticated = isPrivateSpaceAuthenticated,
-                                        filterAppCount = if (currentScreen == Screen.Home) {
-                                            uiState.apps.count { app ->
-                                                val matchesQuery = if (uiState.searchQuery.isEmpty()) true
-                                                else app.name.contains(uiState.searchQuery, ignoreCase = true) || app.packageName.contains(uiState.searchQuery, ignoreCase = true)
-                                                
-                                                val matchesFilters = if (uiState.searchQuery.isNotEmpty() || uiState.selectedFilters.isEmpty()) true
-                                                else uiState.selectedFilters.any { it in app.tagIds }
-
-                                                val matchesSystem = when (uiState.searchSystemFilter) {
-                                                    "user" -> !app.isSystemApp
-                                                    "system" -> app.isSystemApp
-                                                    else -> true
+                                    if (isSearchActive) {
+                                        val isDialerActive = currentScreen == Screen.Home && homeNavigationMode == HomeNavigationMode.Dialer
+                                        SearchPopup(
+                                            viewModel = homeViewModel,
+                                            isDialerSearch = isDialerActive,
+                                            onClose = { homeViewModel.setSearchActive(active = false) }
+                                        )
+                                    } else if (currentScreen != Screen.PrivateSpace || (currentScreen == Screen.PrivateSpace && navigationMode == NavigationMode.Widgets)) {
+                                        TopWidgetContainer(
+                                            isLoading = uiState.isLoading,
+                                            isFreezing = uiState.isFreezing,
+                                            transientState = uiState.transientGlyphState,
+                                            currentFilter = when {
+                                                currentScreen == Screen.Home && homeNavigationMode == HomeNavigationMode.Dialer -> "DIALER"
+                                                currentScreen == Screen.Home -> null
+                                                currentScreen == Screen.Games -> "GAMING HUB"
+                                                currentScreen == Screen.PrivateSpace -> if (navigationMode == NavigationMode.Widgets) "FACES HUB" else "SECURE AREA"
+                                                else -> "SECURE AREA"
+                                            },
+                                            appCount = uiState.totalUserAppsCount,
+                                            isPrivateAuthenticated = isPrivateSpaceAuthenticated,
+                                            filterAppCount = when {
+                                                currentScreen == Screen.Home && homeNavigationMode == HomeNavigationMode.Dialer -> 0
+                                                currentScreen == Screen.Home -> {
+                                                    uiState.apps.count { app ->
+                                                        if (FraisData.showSystemApps) true else !app.isSystemApp
+                                                    }
                                                 }
-
-                                                val matchesFrozen = when (uiState.searchFrozenFilter) {
-                                                    "frozen" -> app.state == AppInfo.State.FROZEN
-                                                    "unfrozen" -> app.state == AppInfo.State.UNFROZEN
-                                                    else -> true
-                                                }
-
-                                                matchesQuery && matchesFilters && matchesSystem && matchesFrozen
-                                            }
-                                        } else if (currentScreen == Screen.Games) uiState.games.size else uiState.privateApps.size,
-                                        actionableAppsCount = uiState.actionableAppsCount,
-                                        actionablePrivateAppsCount = uiState.actionablePrivateAppsCount,
-                                        totalAppCount = uiState.totalAppsCount,
-                                        totalFilterCount = uiState.filters.size
-                                    )
+                                                currentScreen == Screen.Games -> uiState.games.size
+                                                else -> uiState.privateApps.size
+                                            },
+                                            actionableAppsCount = uiState.actionableAppsCount,
+                                            actionablePrivateAppsCount = uiState.actionablePrivateAppsCount,
+                                            totalAppCount = uiState.totalAppsCount,
+                                            totalFilterCount = uiState.filters.size,
+                                            systemAppsCount = uiState.systemAppsCount,
+                                            frozenAppsCount = uiState.frozenAppsCount
+                                        )
+                                    }
                                 }
                                 
-                                if (currentScreen == Screen.PrivateSpace && isPrivateSpaceAuthenticated) {
+                                if ((currentScreen == Screen.PrivateSpace) && isPrivateSpaceAuthenticated) {
                                     IconButton(
                                         onClick = { 
                                             homeViewModel.setPrivateSpaceAuthenticated(false)
@@ -335,38 +445,65 @@ fun FraisMainUI(
                         // Main Content with Pager for swiping
                         HorizontalPager(
                             state = pagerState,
-                            modifier = Modifier.fillMaxSize(),
-                            beyondViewportPageCount = 1,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clipToBounds(),
+                            beyondViewportPageCount = 0,
                             userScrollEnabled = true
                         ) { page ->
-                            when (screens[page]) {
-                                Screen.Home -> HomeScreen(
-                                    viewModel = homeViewModel,
-                                    activeAppViewModel = activeAppViewModel
-                                )
-                                Screen.Games -> GamesLauncherScreen(homeViewModel)
-                                Screen.PrivateSpace -> {
-                                    AnimatedContent(
-                                        targetState = navigationMode,
-                                        transitionSpec = {
-                                            if (targetState == NavigationMode.Widgets) {
-                                                slideInVertically { height -> height } + fadeIn() togetherWith
-                                                        slideOutVertically { height -> -height } + fadeOut()
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .predictivePageTransition(pagerState, page)
+                            ) {
+                                when (screens[page]) {
+                                    Screen.Home -> {
+                                        AnimatedContent(
+                                            targetState = homeNavigationMode,
+                                            transitionSpec = {
+                                                if (targetState == HomeNavigationMode.Dialer) {
+                                                    slideInVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> height } + fadeIn(animationSpec = FraisPhysics.FluidSpring) togetherWith
+                                                            slideOutVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> -height } + fadeOut(animationSpec = FraisPhysics.FluidSpring)
+                                                } else {
+                                                    slideInVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> -height } + fadeIn(animationSpec = FraisPhysics.FluidSpring) togetherWith
+                                                            slideOutVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> height } + fadeOut(animationSpec = FraisPhysics.FluidSpring)
+                                                }.using(SizeTransform(clip = false))
+                                            },
+                                            label = "home_dialer_switch"
+                                        ) { mode ->
+                                            if (mode == HomeNavigationMode.Home) {
+                                                HomeScreen(
+                                                    viewModel = homeViewModel
+                                                )
                                             } else {
-                                                slideInVertically { height -> -height } + fadeIn() togetherWith
-                                                        slideOutVertically { height -> height } + fadeOut()
-                                            }.using(SizeTransform(clip = false))
-                                        },
-                                        label = "mode_switch"
-                                    ) { mode ->
-                                        if (mode == NavigationMode.Private) {
-                                            PrivateSpaceScreen(homeViewModel)
-                                        } else {
-                                            WidgetPage()
+                                                DialerScreen()
+                                            }
                                         }
                                     }
+                                    Screen.Games -> GamesLauncherScreen(homeViewModel)
+                                    Screen.PrivateSpace -> {
+                                        AnimatedContent(
+                                            targetState = navigationMode,
+                                            transitionSpec = {
+                                                if (targetState == NavigationMode.Widgets) {
+                                                    slideInVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> height } + fadeIn(animationSpec = FraisPhysics.FluidSpring) togetherWith
+                                                            slideOutVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> -height } + fadeOut(animationSpec = FraisPhysics.FluidSpring)
+                                                } else {
+                                                    slideInVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> -height } + fadeIn(animationSpec = FraisPhysics.FluidSpring) togetherWith
+                                                            slideOutVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> height } + fadeOut(animationSpec = FraisPhysics.FluidSpring)
+                                                }.using(SizeTransform(clip = false))
+                                            },
+                                            label = "mode_switch"
+                                        ) { mode ->
+                                            if (mode == NavigationMode.Private) {
+                                                PrivateSpaceScreen(homeViewModel)
+                                            } else {
+                                                WidgetPage()
+                                            }
+                                        }
+                                    }
+                                    else -> {}
                                 }
-                                else -> {}
                             }
                         }
                     }
@@ -387,31 +524,11 @@ fun FraisMainUI(
                         }
                 )
             }
-            
-            // Compact Search Popup (Emerging from bottom)
-            AnimatedVisibility(
-                visible = isSearchActive,
-                enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
-                exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 100.dp)
-                    .imePadding()
-                    .zIndex(1f)
-            ) {
-                SearchPopup(
-                    viewModel = homeViewModel,
-                    onClose = { homeViewModel.setSearchActive(false) }
-                )
-            }
 
             // Automatically unlock Secured Area if a secured app is active
             LaunchedEffect(uiState.actionablePrivateAppsCount) {
                 if (uiState.actionablePrivateAppsCount > 0) {
                     homeViewModel.setPrivateSpaceAuthenticated(true)
-                } else if (isPrivateSpaceAuthenticated) {
-                    // Only auto-lock if it was authenticated and now nothing is active
-                    homeViewModel.setPrivateSpaceAuthenticated(false)
                 }
             }
 
@@ -423,17 +540,38 @@ fun FraisMainUI(
                 onStateChange = { settingsState = it }
             )
 
+            if (showAddWidgetDialog) {
+                AddWidgetDialog(onDismiss = { showAddWidgetDialog = false })
+            }
+
+            // Quick Orbit Radial Menu
+            QuickOrbitOverlay(
+                isActive = isQuickOrbitActive,
+                apps = quickOrbitApps,
+                selectedIndex = quickOrbitSelectedIndex,
+                modifier = Modifier.zIndex(2.5f)
+            )
+
             // Redesigned Compact Dock (Bottom-aligned)
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 32.dp)
                     .navigationBarsPadding()
+                    .pointerInput(Unit) {
+                        detectVerticalDragGestures { _, dragAmount ->
+                            if (dragAmount < -30f && pagerState.currentPage == 1) {
+                                coroutineScope.launch { pagerState.animateScrollToPage(0) }
+                            }
+                        }
+                    }
             ) {
                 CompactDock(
                     currentScreen = currentScreen,
                     navigationMode = navigationMode,
                     onNavigationModeChange = { homeViewModel.setNavigationMode(it) },
+                    homeNavigationMode = homeNavigationMode,
+                    onHomeNavigationModeChange = { homeViewModel.setHomeNavigationMode(it) },
                     onScreenSelect = { screen ->
                         coroutineScope.launch {
                             val targetScreen = if (screen == Screen.Widgets) Screen.PrivateSpace else screen
@@ -443,6 +581,36 @@ fun FraisMainUI(
                     onSettingsClick = { settingsState = SettingsState.Compact },
                     onSearchClick = { 
                         homeViewModel.setSearchActive(!isSearchActive)
+                    },
+                    onAddWidgetClick = {
+                        showAddWidgetDialog = true
+                    },
+                    onNumpadClick = {
+                        showNumpadSheet = true
+                    },
+                    orbitApps = quickOrbitApps,
+                    onQuickOrbitStart = {
+                        isQuickOrbitActive = true
+                        quickOrbitSelectedIndex = null
+                    },
+                    onQuickOrbitSlotChange = { slot ->
+                        val prev = quickOrbitSelectedIndex
+                        quickOrbitSelectedIndex = slot
+                        prev
+                    },
+                    onQuickOrbitEnd = {
+                        val selected = quickOrbitSelectedIndex
+                        isQuickOrbitActive = false
+                        quickOrbitSelectedIndex = null
+                        if (selected != null) {
+                            quickOrbitApps.getOrNull(selected)?.let { appToLaunch ->
+                                homeViewModel.launchApp(appToLaunch.packageName, context)
+                            }
+                        }
+                    },
+                    onQuickOrbitCancel = {
+                        isQuickOrbitActive = false
+                        quickOrbitSelectedIndex = null
                     },
                     viewModel = homeViewModel,
                     isPrivateAuthenticated = isPrivateSpaceAuthenticated,
@@ -493,8 +661,60 @@ fun FraisMainUI(
                     }
                 )
             }
+
+            @OptIn(ExperimentalMaterial3Api::class)
+            if (showNumpadSheet) {
+                var enteredNumber by remember { mutableStateOf("") }
+                ModalBottomSheet(
+                    onDismissRequest = { showNumpadSheet = false },
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                    containerColor = MaterialTheme.colorScheme.surface
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        DialerKeypad(
+                            enteredNumber = enteredNumber,
+                            onDigitClick = { enteredNumber += it },
+                            onDeleteClick = { if (enteredNumber.isNotEmpty()) enteredNumber = enteredNumber.dropLast(1) },
+                            onCallClick = {
+                                if (enteredNumber.isNotBlank()) {
+                                    CallManager.startCallByNumber(enteredNumber, context)
+                                    enteredNumber = ""
+                                    showNumpadSheet = false
+                                }
+                            },
+                            onPasteNumber = { pasted ->
+                                enteredNumber = pasted
+                            }
+                        )
+                    }
+                }
+            }
+
+            val activeCall by CallManager.activeCall.collectAsState()
+            val isInCall = CallManager.isCallingActive || activeCall != null
+            val isRinging = activeCall?.state == android.telecom.Call.STATE_RINGING
+            val isExpanded = CallManager.isCallScreenExpanded
+
+            if (isInCall && isExpanded) {
+                Box(modifier = Modifier.fillMaxSize().zIndex(100f)) {
+                    if (isRinging) {
+                        InCallOverlay()
+                    } else {
+                        CallInterfaceScreen(
+                            contact = CallManager.outgoingContact,
+                            onEndCall = { CallManager.endCall() }
+                        )
+                    }
+                }
+            }
         }
     }
+}
 }
 
 @Composable
@@ -502,38 +722,48 @@ fun CompactDock(
     currentScreen: Screen,
     navigationMode: NavigationMode,
     onNavigationModeChange: (NavigationMode) -> Unit,
+    homeNavigationMode: HomeNavigationMode,
+    onHomeNavigationModeChange: (HomeNavigationMode) -> Unit,
     onScreenSelect: (Screen) -> Unit,
     onSettingsClick: () -> Unit,
     onSearchClick: () -> Unit,
+    onAddWidgetClick: () -> Unit,
+    onNumpadClick: () -> Unit = {},
+    orbitApps: List<AppInfo>,
+    onQuickOrbitStart: () -> Unit,
+    onQuickOrbitSlotChange: (Int?) -> Int?,
+    onQuickOrbitEnd: () -> Unit,
+    onQuickOrbitCancel: () -> Unit,
     viewModel: HomeViewModel,
     isPrivateAuthenticated: Boolean,
     backdrop: PlatformBackdrop
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier
             .liquidGlass(backdrop)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
-        // Left Button: Settings
+        // Left Button: Settings (Distinct Action)
         Surface(
             onClick = onSettingsClick,
-            color = Color.Transparent,
+            color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f),
             shape = CircleShape,
-            modifier = Modifier.size(48.dp)
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+            modifier = Modifier.size(44.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.Default.Settings,
                     contentDescription = "Settings",
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.secondary
+                    modifier = Modifier.size(19.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
-        // Central Pill: Navigation
+        // Central Pill: Navigation Pages
         Surface(
             color = Color.Transparent,
             shape = CircleShape,
@@ -547,19 +777,24 @@ fun CompactDock(
                 val haptics = LocalHapticFeedback.current
                 
                 dockSlots.forEach { slot ->
+                    val isHomeSlot = slot == Screen.Home
                     val isSecondarySlot = slot == Screen.PrivateSpace
                     val isSelected = currentScreen == slot
-                    
+                    val isDialerActive = currentScreen == Screen.Home && homeNavigationMode == HomeNavigationMode.Dialer
+
+                    val scaleTarget = if (isSelected || (isDialerActive && (isHomeSlot || isSecondarySlot))) {
+                        if (isDialerActive) 1.28f else 1.15f
+                    } else 1f
                     val scale by animateFloatAsState(
-                        targetValue = if (isSelected) 1.15f else 1f,
+                        targetValue = scaleTarget,
                         animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            dampingRatio = Spring.DampingRatioLowBouncy,
                             stiffness = Spring.StiffnessLow
                         ),
                         label = "icon_scale"
                     )
                     val jumpOffset by animateDpAsState(
-                        targetValue = if (isSelected) (-4).dp else 0.dp,
+                        targetValue = if (isSelected) (-3).dp else 0.dp,
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
                             stiffness = Spring.StiffnessLow
@@ -571,8 +806,25 @@ fun CompactDock(
                         modifier = Modifier
                             .offset(y = jumpOffset)
                             .graphicsLayer(scaleX = scale, scaleY = scale)
-                            .pointerInput(isSecondarySlot, navigationMode) {
-                                if (isSecondarySlot) {
+                            .pointerInput(isHomeSlot, homeNavigationMode, isSecondarySlot, navigationMode) {
+                                if (isHomeSlot) {
+                                    detectVerticalDragGestures(
+                                        onVerticalDrag = { change, dragAmount ->
+                                            change.consume()
+                                            if (dragAmount < -15) { // UP -> Dialer
+                                                if (homeNavigationMode != HomeNavigationMode.Dialer) {
+                                                    onHomeNavigationModeChange(HomeNavigationMode.Dialer)
+                                                }
+                                                if (!isSelected) onScreenSelect(slot)
+                                            } else if (dragAmount > 15) { // DOWN -> Home
+                                                if (homeNavigationMode != HomeNavigationMode.Home) {
+                                                    onHomeNavigationModeChange(HomeNavigationMode.Home)
+                                                }
+                                                if (!isSelected) onScreenSelect(slot)
+                                            }
+                                        }
+                                    )
+                                } else if (isSecondarySlot) {
                                     detectVerticalDragGestures(
                                         onVerticalDrag = { change, dragAmount ->
                                             change.consume()
@@ -591,27 +843,46 @@ fun CompactDock(
                                     )
                                 }
                             }
-                            .clickable { onScreenSelect(slot) }
-                            .pointerInput(Unit) {
+                            .clickable {
+                                if (isDialerActive && isSecondarySlot) {
+                                    onNumpadClick()
+                                } else {
+                                    onScreenSelect(slot)
+                                }
+                            }
+                            .pointerInput(isDialerActive) {
                                 detectTapGestures(
-                                    onTap = { onScreenSelect(slot) },
+                                    onTap = {
+                                        if (isDialerActive && isSecondarySlot) {
+                                            onNumpadClick()
+                                        } else {
+                                            onScreenSelect(slot)
+                                        }
+                                    },
                                     onLongPress = {
-                                        if (isSecondarySlot && navigationMode == NavigationMode.Private) {
+                                        if (isSecondarySlot && !isDialerActive) {
                                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            viewModel.setPrivateSpaceAuthenticated(false)
-                                            HUI.showToast("Private Space Locked")
+                                            val locked = AppManager.lockScreen
+                                            if (!locked) {
+                                                HUI.showToast("Lock requires Shizuku/Dhizuku working mode")
+                                            }
                                         }
                                     }
                                 )
                             }
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .padding(horizontal = 14.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         AnimatedContent(
-                            targetState = if (isSecondarySlot) navigationMode else slot,
+                            targetState = when {
+                                isDialerActive && isSecondarySlot -> "dialpad"
+                                isHomeSlot -> homeNavigationMode
+                                isSecondarySlot -> navigationMode
+                                else -> slot
+                            },
                             transitionSpec = {
-                                if (targetState is NavigationMode) {
-                                    if (targetState == NavigationMode.Widgets) {
+                                if (targetState is HomeNavigationMode || targetState is NavigationMode) {
+                                    if (targetState == HomeNavigationMode.Dialer || targetState == NavigationMode.Widgets) {
                                         slideInVertically { height -> height } + fadeIn() togetherWith
                                                 slideOutVertically { height -> -height } + fadeOut()
                                     } else {
@@ -625,6 +896,8 @@ fun CompactDock(
                             label = "dock_icon_mode"
                         ) { target ->
                             val icon = when (target) {
+                                "dialpad" -> Icons.Default.Dialpad
+                                is HomeNavigationMode -> if (target == HomeNavigationMode.Dialer) Icons.Default.Phone else Icons.Default.Home
                                 is NavigationMode -> if (target == NavigationMode.Private) {
                                     if (isPrivateAuthenticated) Icons.Default.LockOpen else Icons.Default.Lock
                                 } else Icons.Default.Widgets
@@ -632,127 +905,127 @@ fun CompactDock(
                                 else -> Icons.Default.Home
                             }
                             
-                            val tint = if (isSecondarySlot && target == NavigationMode.Private && isPrivateAuthenticated) {
-                                NothingRed
-                            } else if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.secondary
+                            val tint = when {
+                                isSecondarySlot && target == NavigationMode.Private && isPrivateAuthenticated -> NothingRed
+                                isSelected -> MaterialTheme.colorScheme.primary
+                                else -> MaterialTheme.colorScheme.secondary
                             }
 
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = tint
+                            val indicatorWidth by animateDpAsState(
+                                targetValue = if (isSelected) 8.dp else 0.dp,
+                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                                label = "indicator_width"
                             )
+
+                            val iconSize = if (isDialerActive && (isHomeSlot || isSecondarySlot)) 22.dp else 19.dp
+
+                            val notifications by com.khaled.frais.features.notifications.HNotificationHub.notifications.collectAsState()
+                            val hasNotifications = notifications.isNotEmpty()
+
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Box(contentAlignment = Alignment.TopEnd) {
+                                    Icon(
+                                        imageVector = icon,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(iconSize),
+                                        tint = tint
+                                    )
+                                    if (isSecondarySlot && target == NavigationMode.Widgets && hasNotifications) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(6.dp)
+                                                .background(NothingRed, CircleShape)
+                                        )
+                                    }
+                                }
+
+                                Spacer(Modifier.height(3.dp))
+
+                                Box(
+                                    modifier = Modifier
+                                        .size(width = indicatorWidth, height = 3.dp)
+                                        .background(
+                                            color = if (isSelected) {
+                                                if (isSecondarySlot && target == NavigationMode.Private && isPrivateAuthenticated) NothingRed else MaterialTheme.colorScheme.primary
+                                            } else Color.Transparent,
+                                            shape = CircleShape
+                                        )
+                                )
+                            }
                         }
                     }
                 }
             }
         }
 
-        // Right Button: Search
+        // Right Button: Search / Add Widget (Distinct Action)
+        val haptics = LocalHapticFeedback.current
+        val density = LocalDensity.current
+        val activationRadiusPx = with(density) { 24.dp.toPx() }
+
+        val isFacesActive = currentScreen == Screen.PrivateSpace && navigationMode == NavigationMode.Widgets
+
         Surface(
-            onClick = onSearchClick,
-            color = Color.Transparent,
+            color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f),
             shape = CircleShape,
-            modifier = Modifier.size(48.dp)
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+            modifier = Modifier
+                .size(44.dp)
+                .pointerInput(orbitApps, isFacesActive) {
+                    detectTapGestures(
+                        onTap = {
+                            if (isFacesActive) {
+                                onAddWidgetClick()
+                            } else {
+                                onSearchClick()
+                            }
+                        }
+                    )
+                }
+                .let { mod ->
+                    if (!isFacesActive) {
+                        mod.pointerInput(orbitApps) {
+                            var accumulatedOffset = Offset.Zero
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = {
+                                    accumulatedOffset = Offset.Zero
+                                    onQuickOrbitStart()
+                                },
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    accumulatedOffset += dragAmount
+                                    val slot = QuickOrbitMath.calculateSelectedIndex(
+                                        accumulatedOffset,
+                                        orbitApps.size,
+                                        activationRadiusPx
+                                    )
+                                    val prevSlot = onQuickOrbitSlotChange(slot)
+                                    if (slot != prevSlot && slot != null) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                },
+                                onDragEnd = {
+                                    onQuickOrbitEnd()
+                                },
+                                onDragCancel = {
+                                    onQuickOrbitCancel()
+                                }
+                            )
+                        }
+                    } else mod
+                }
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Search",
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.secondary
+                    imageVector = if (isFacesActive) Icons.Default.Add else Icons.Default.Search,
+                    contentDescription = if (isFacesActive) "Add Widget" else "Search",
+                    modifier = Modifier.size(19.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        }
-    }
-}
-
-
-@Composable
-fun SearchPopup(
-    viewModel: HomeViewModel,
-    onClose: () -> Unit
-) {
-    val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
-    val focusRequester = remember { FocusRequester() }
-    val keyboardController = LocalSoftwareKeyboardController.current
-
-    val searchResults by remember(uiState.allApps, uiState.searchQuery) {
-        derivedStateOf {
-            if (uiState.searchQuery.isEmpty()) emptyList<AppInfo>()
-            else uiState.allApps.filter { app ->
-                app.name.contains(uiState.searchQuery, ignoreCase = true) || 
-                app.packageName.contains(uiState.searchQuery, ignoreCase = true)
-            }.sortedByDescending { it.usageTime }.take(10)
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-        kotlinx.coroutines.delay(kotlin.time.Duration.parse("100ms"))
-        keyboardController?.show()
-    }
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
-            .heightIn(max = 600.dp),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 8.dp
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            if (searchResults.isNotEmpty()) {
-                LazyRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    items(searchResults, key = { it.packageName }) { app ->
-                        Box(
-                            modifier = Modifier
-                                .padding(start = 12.dp)
-                                .clickable {
-                                    viewModel.launchApp(app.packageName, context)
-                                    onClose()
-                                }
-                        ) {
-                            AppIcon(
-                                info = app.applicationInfo,
-                                size = 48.dp,
-                                grayscale = app.state == AppInfo.State.FROZEN
-                            )
-                        }
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = { viewModel.setSearchQuery(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester),
-                placeholder = { Text("SEARCH APPS...") },
-                trailingIcon = {
-                    IconButton(onClick = { 
-                        viewModel.setSearchQuery("")
-                        onClose() 
-                    }) {
-                        Icon(Icons.Default.Close, null)
-                    }
-                },
-                shape = MaterialTheme.shapes.extraSmall,
-                singleLine = true
-            )
         }
     }
 }
@@ -801,7 +1074,7 @@ fun SettingsSheet(
                     this.scaleX = scaleX
                     
                     // Pivot at the bottom center to make it grow from the dock
-                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                    transformOrigin = TransformOrigin(0.5f, 1f)
                 }
                 .pointerInput(state) {
                     detectDragGestures { change, dragAmount ->
@@ -820,10 +1093,15 @@ fun SettingsSheet(
             shape = MaterialTheme.shapes.large,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
-            Box(modifier = Modifier.fillMaxSize().then(
-                if (wallpaperUri.isNotEmpty()) Modifier.background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f))
-                else Modifier
-            ).nothingNoise(grainIntensity)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (wallpaperUri.isNotEmpty()) Modifier.background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f))
+                        else Modifier
+                    )
+                    .nothingNoise(grainIntensity)
+            ) {
                 SettingsScreen(viewModel = viewModel)
                 
                 // Pull handle
