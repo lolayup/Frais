@@ -62,7 +62,6 @@ fun QuickSettingsRow(
             QuickSettingType.WIFI,
             QuickSettingType.LOCATION,
             QuickSettingType.FLASHLIGHT,
-            QuickSettingType.HOTSPOT,
         )
     }
 
@@ -204,7 +203,7 @@ fun QuickSettingsRow(
                         }
                     },
                     customIcon = {
-                        CircularDualSimSignalIndicator(size = 22.dp, showText = false)
+                        CircularDualSimSignalIndicator(size = 20.dp, showText = false)
                     }
                 )
             }
@@ -262,7 +261,7 @@ fun QuickSettingsRow(
                             batteryLevel = batteryInfo.first,
                             isCharging = batteryInfo.second,
                             isSuperFastCharging = isSuperFastCharging,
-                            size = 22.dp,
+                            size = 20.dp,
                             showText = false
                         )
                     }
@@ -310,16 +309,20 @@ fun QuickSettingsRow(
     val scrollState = rememberScrollState()
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .horizontalScroll(scrollState)
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
+        Box(
+            modifier = modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center,
         ) {
-            fixedTypes.forEach { type ->
-                RenderButton(type)
+            Row(
+                modifier = Modifier
+                    .horizontalScroll(scrollState)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                fixedTypes.forEach { type ->
+                    RenderButton(type)
+                }
             }
         }
     }
@@ -334,7 +337,7 @@ fun IosWifiIcon(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    Canvas(modifier = modifier.size(22.dp)) {
+    Canvas(modifier = modifier.size(20.dp)) {
         val width = size.width
         val height = size.height
         val cx = width / 2f

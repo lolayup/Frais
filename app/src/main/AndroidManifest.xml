@@ -222,12 +222,6 @@
         <receiver android:name=".services.CallActionReceiver" android:exported="false"/>
 
         <service
-                android:name=".island.service.IslandOverlayService"
-                android:exported="false"
-                android:foregroundServiceType="specialUse"
-                tools:ignore="ForegroundServicePermission"/>
-
-        <service
                 android:name=".services.FraisNotificationListener"
                 android:exported="true"
                 android:label="@string/app_name"

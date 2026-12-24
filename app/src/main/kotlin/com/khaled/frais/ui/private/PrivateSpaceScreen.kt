@@ -133,13 +133,14 @@ fun PrivateSpaceScreen(
                     }
                 }
             } else {
-                val gridColumns = gridColumnsPref.toIntOrNull() ?: 4
+                val gridColumns = (gridColumnsPref.toIntOrNull() ?: 4).coerceAtLeast(1)
                 val iconSize = (iconSizePref.toFloatOrNull() ?: 64f).dp
                 val showLabels = showLabelsPref
+                val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(gridColumns),
-                    contentPadding = PaddingValues(8.dp),
+                    contentPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 140.dp + navBarBottom),
                     modifier = Modifier.padding(paddingValues).fillMaxSize()
                 ) {
                     items(uiState.privateApps, key = { it.packageName }) { app ->
@@ -222,7 +223,7 @@ fun MoveToPrivatePopup(
                     }
                 } else {
                     LazyColumn {
-                        items(availableApps) { app ->
+                        items(availableApps, key = { it.packageName }) { app ->
                             AppItem(
                                 app = app,
                                 iconSize = 32.dp,

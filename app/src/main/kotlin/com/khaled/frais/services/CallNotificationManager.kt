@@ -124,6 +124,10 @@ class CallNotificationManager(private val context: Context) {
             val channel = NotificationChannel(channelId, name, importance).apply {
                 description = "Notifications for phone calls"
                 setSound(null, null)
+                enableVibration(isHighPriority)
+                if (isHighPriority) {
+                    vibrationPattern = longArrayOf(0, 1000, 1000)
+                }
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
             notificationManager.createNotificationChannel(channel)

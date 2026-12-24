@@ -36,8 +36,42 @@ class DialerViewModel(application: Application) : AndroidViewModel(application) 
     private val _recentCalls = MutableStateFlow<List<RecentCallItem>>(emptyList())
     val recentCalls = _recentCalls.asStateFlow()
 
+    private val _dismissedMissedCallIds = MutableStateFlow(com.khaled.frais.app.FraisData.dismissedMissedCallIds.toSet())
+    val dismissedMissedCallIds = _dismissedMissedCallIds.asStateFlow()
+
     private val _hasPermission = MutableStateFlow(false)
     val hasPermission = _hasPermission.asStateFlow()
+
+    fun dismissMissedCall(id: String) {
+        synchronized(com.khaled.frais.app.FraisData.dismissedMissedCallIds) {
+            com.khaled.frais.app.FraisData.dismissedMissedCallIds.add(id)
+        }
+        com.khaled.frais.app.FraisData.saveDismissedMissedCalls()
+        _dismissedMissedCallIds.value = com.khaled.frais.app.FraisData.dismissedMissedCallIds.toSet()
+    }
+
+    init {
+        viewModelScope.launch {
+            com.khaled.frais.services.CallManager.callEndedEvent.collect { timestamp ->
+                if (timestamp > 0L && _hasPermission.value) {
+                    kotlinx.coroutines.delay(500)
+                    loadContactsAndRecentCalls()
+                    kotlinx.coroutines.delay(1000)
+                    loadContactsAndRecentCalls()
+                }
+            }
+        }
+        viewModelScope.launch {
+            com.khaled.frais.services.CallManager.activeCall.collect { call ->
+                if (call == null && _hasPermission.value) {
+                    kotlinx.coroutines.delay(600)
+                    loadContactsAndRecentCalls()
+                    kotlinx.coroutines.delay(1200)
+                    loadContactsAndRecentCalls()
+                }
+            }
+        }
+    }
 
     fun setHasPermission(granted: Boolean) {
         _hasPermission.value = granted
@@ -209,8 +243,24 @@ class DialerViewModel(application: Application) : AndroidViewModel(application) 
             val distinctContacts = contactsList.distinctBy { normalizeNumber(it.number) }
             val computedFrequentlyContacted = calculateFrequentlyContacted(distinctContacts, recentCallsList)
 
+            val freqMap = computedFrequentlyContacted.associateBy { normalizeNumber(it.number) }
+            val contactsWithStats = distinctContacts.map { contact ->
+                val norm = normalizeNumber(contact.number)
+                val freq = freqMap[norm]
+                if (freq != null) {
+                    contact.copy(timesContacted = freq.timesContacted)
+                } else {
+                    contact
+                }
+            }
+
+            val frequentlySortedContacts = contactsWithStats.sortedWith(
+                compareByDescending<DialerContact> { it.timesContacted }
+                    .thenBy { it.name.lowercase() }
+            )
+
             withContext(Dispatchers.Main) {
-                _contacts.value = distinctContacts
+                _contacts.value = frequentlySortedContacts
                 _recentCalls.value = recentCallsList.take(50)
                 _frequentlyContacted.value = computedFrequentlyContacted
             }

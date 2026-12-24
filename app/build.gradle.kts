@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-val vName = "2.11.4 beta"
+val vName = "3.0.0 beta"
 
 android {
     val signingProps = file("../signing.properties")
@@ -25,7 +25,7 @@ android {
         applicationId = "com.khaled.frais"
         minSdk = 23
         targetSdk = 37
-        versionCode = 16
+        versionCode = 17
         versionName = vName
 
         ndk {

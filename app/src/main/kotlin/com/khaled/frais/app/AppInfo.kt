@@ -142,7 +142,7 @@ class AppInfo(
         get() = applicationInfo?.let { it.flags and ApplicationInfo.FLAG_SYSTEM != 0 } ?: false
 
     val isInstalled: Boolean
-        get() = applicationInfo?.let { it.flags and ApplicationInfo.FLAG_INSTALLED != 0 } ?: false
+        get() = applicationInfo != null
 
     val tagIds: List<Int>
         get() {

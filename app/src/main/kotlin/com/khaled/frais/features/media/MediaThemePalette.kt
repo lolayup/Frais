@@ -16,11 +16,14 @@ data class MediaThemePalette(
     companion object {
         fun fromBitmap(bitmap: Bitmap): MediaThemePalette {
             val palette = Palette.from(bitmap).generate()
-            val dominantInt = palette.getDominantColor(0xFFE30613.toInt())
+            val dominantInt = palette.getDominantColor(0xFF141416.toInt())
             val vibrantInt = palette.getVibrantColor(
                 palette.getLightVibrantColor(
                     palette.getDarkVibrantColor(dominantInt)
                 )
+            )
+            val mutedInt = palette.getMutedColor(
+                palette.getDarkMutedColor(vibrantInt)
             )
 
             val rawDominant = Color(dominantInt)
@@ -30,13 +33,15 @@ data class MediaThemePalette(
             val vibrantColor = shiftColorLight(rawVibrant)
 
             val artLuminance = calculateBitmapLuminance(bitmap)
+            val isLight = artLuminance > 0.5f
+            val textColor = if (isLight) Color(0xFF111111) else Color.White
 
             return MediaThemePalette(
                 dominant = dominantColor,
                 vibrant = vibrantColor,
-                lightAccent = vibrantColor,
-                onDominant = Color.White,
-                isLight = artLuminance > 0.5f,
+                lightAccent = Color(mutedInt),
+                onDominant = textColor,
+                isLight = isLight,
                 artLuminance = artLuminance
             )
         }
@@ -65,11 +70,11 @@ data class MediaThemePalette(
         private fun shiftColorLight(color: Color): Color {
             val hsv = FloatArray(3)
             android.graphics.Color.colorToHSV(color.toArgb(), hsv)
-            if (hsv[2] < 0.70f) {
-                hsv[2] = 0.88f
+            if (hsv[1] > 0.85f) {
+                hsv[1] = 0.70f
             }
-            if (hsv[1] > 0.75f) {
-                hsv[1] = 0.65f
+            if (hsv[2] < 0.15f) {
+                hsv[2] = 0.25f
             }
             return Color(android.graphics.Color.HSVToColor(hsv))
         }

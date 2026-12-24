@@ -231,12 +231,15 @@ fun ActiveCallWidget(
                 Box(modifier = Modifier.weight(1f).padding(start = 6.dp)) {
                     Surface(
                         onClick = {
-                            val routes = CallManager.getSupportedAudioRoutes()
-                            if (routes.size > 1 || routes.contains(AudioRoute.BLUETOOTH)) {
+                            if (CallManager.isBluetoothConnected()) {
                                 showAudioMenu = true
                             } else {
-                                val nextRoute = if (currentRoute == AudioRoute.SPEAKER) AudioRoute.EARPIECE else AudioRoute.SPEAKER
-                                CallManager.setAudioRoute(nextRoute.route)
+                                val nextRoute = if (currentRoute == AudioRoute.SPEAKER) {
+                                    android.telecom.CallAudioState.ROUTE_EARPIECE
+                                } else {
+                                    android.telecom.CallAudioState.ROUTE_SPEAKER
+                                }
+                                CallManager.setAudioRoute(nextRoute)
                             }
                         },
                         shape = RoundedCornerShape(12.dp),

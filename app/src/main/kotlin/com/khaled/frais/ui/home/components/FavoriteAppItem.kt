@@ -1,7 +1,9 @@
 package com.khaled.frais.ui.home.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khaled.frais.app.AppInfo
 import com.khaled.frais.ui.components.AppIcon
-import com.khaled.frais.ui.components.GlassyIconCard
 import com.khaled.frais.ui.components.readability
 import com.khaled.frais.ui.theme.NothingRed
 import com.khaled.frais.utils.AppIconCache
@@ -38,24 +39,9 @@ fun FavoriteAppItem(
     onLongClick: () -> Unit,
     isGlyphActive: Boolean = false,
 ) {
-    val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val isFrozen = app.state == AppInfo.State.FROZEN
     val isTimerExpired = app.isTimerExpired
-
-    var dominantColor by remember { mutableStateOf(Color.DarkGray) }
-    
-    LaunchedEffect(app.packageName) {
-        val bitmap = app.applicationInfo?.let { 
-            AppIconCache.getOrLoadBitmap(context, it, 0, 100) 
-        }
-        bitmap?.let { 
-            dominantColor = Color(AppIconCache.getDominantColor(it, app.packageName))
-        }
-    }
-
-    val cardShape = RoundedCornerShape(22.dp)
-    val accentColor = if (isTimerExpired) NothingRed else dominantColor
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -63,25 +49,26 @@ fun FavoriteAppItem(
             .fillMaxWidth()
             .pressPhysics()
             .combinedClickable(
-                onClick = onClick,
+                onClick = {
+                    com.khaled.frais.utils.HHaptics.click()
+                    onClick()
+                },
                 onLongClick = {
+                    com.khaled.frais.utils.HHaptics.heavyClick()
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onLongClick()
                 }
             )
-            .padding(4.dp)
+            .padding(vertical = 4.dp)
             .alpha(if (isFrozen) 0.5f else 1f)
     ) {
-        GlassyIconCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(0.88f),
-            cardShape = cardShape,
-            accentColor = accentColor
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = if (isTimerExpired) Modifier.border(2.dp, NothingRed, CircleShape) else Modifier
         ) {
             AppIcon(
                 info = app.applicationInfo,
-                size = iconSize * 0.72f,
+                size = iconSize,
                 grayscale = isFrozen,
                 isWhitelisted = app.isWhitelisted,
                 isGlyphActive = isGlyphActive,

@@ -58,10 +58,10 @@ fun QuickSettingButton(
 
     Surface(
         color = animatedBgColor.value,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, animatedBorderColor.value),
         modifier = modifier
-            .size(46.dp)
+            .size(40.dp)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = if (onLongClick != null) {
@@ -84,7 +84,7 @@ fun QuickSettingButton(
                     imageVector = icon,
                     contentDescription = title,
                     tint = if (isActive) activeContentColor else inactiveContentColor,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(19.dp),
                 )
             }
 

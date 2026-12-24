@@ -64,6 +64,20 @@ class FraisInCallService : InCallService() {
 
         callNotificationManager.setupNotification(lowPriority)
 
+        if (isIncoming || call.state == Call.STATE_RINGING) {
+            CallManager.isCallScreenExpanded = true
+            powerManager?.let { pm ->
+                runCatching {
+                    @Suppress("DEPRECATION")
+                    val wakeLock = pm.newWakeLock(
+                        PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE,
+                        "Frais:IncomingCallWakeLock"
+                    )
+                    wakeLock.acquire(5000L)
+                }
+            }
+        }
+
         if (call.state == Call.STATE_RINGING) {
             ringtoneManager.startRinging()
         }

@@ -70,9 +70,11 @@ fun GamesLauncherScreen(
             val direction = if (leftHanded) LayoutDirection.Ltr else LayoutDirection.Rtl
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
 
+                val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 32.dp),
+                    contentPadding = PaddingValues(bottom = 120.dp + navBarBottom),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     item {

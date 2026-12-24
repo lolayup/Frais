@@ -23,6 +23,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khaled.frais.services.CallManager
+import com.khaled.frais.ui.components.GlyphEngine
+import com.khaled.frais.ui.components.GlyphMatrix
 import com.khaled.frais.ui.theme.NothingRed
 
 @Composable
@@ -52,9 +54,9 @@ fun IncomingCallWidget(
                 detectTapGestures { }
             },
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, NothingRed.copy(alpha = 0.6f)),
-        shadowElevation = 10.dp
+        color = Color.Transparent,
+        border = BorderStroke(1.5.dp, NothingRed.copy(alpha = 0.6f)),
+        shadowElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -92,20 +94,13 @@ fun IncomingCallWidget(
                     }
                 }
 
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = (resolvedName.take(1)).uppercase(),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
+                GlyphMatrix(
+                    modifier = Modifier.size(36.dp),
+                    pattern = GlyphEngine.Patterns.PHONE_INCOMING,
+                    secondaryPattern = GlyphEngine.Patterns.ALERT_DOT,
+                    accentColor = NothingRed,
+                    isPulsing = true
+                )
             }
 
             Column(

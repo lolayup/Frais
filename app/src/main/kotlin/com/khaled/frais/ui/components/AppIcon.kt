@@ -1,7 +1,6 @@
 package com.khaled.frais.ui.components
 
 import android.content.pm.ApplicationInfo
-import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,12 +11,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
@@ -56,21 +53,25 @@ fun AppIcon(
         val density = LocalDensity.current
         val pixelSize = with(density) { size.roundToPx() }
         
-        var bitmap by remember(info?.packageName, pixelSize) { mutableStateOf<Bitmap?>(null) }
+        val iconVersion = AppIconCache.iconVersion
+        var bitmap by remember(info?.packageName, pixelSize, iconVersion) {
+            mutableStateOf(
+                info?.let { AppIconCache.getCached(it.packageName, 0, pixelSize) }
+            )
+        }
         
-        LaunchedEffect(info?.packageName, pixelSize) {
+        LaunchedEffect(info?.packageName, pixelSize, iconVersion) {
             if (info == null) {
                 bitmap = null
                 return@LaunchedEffect
             }
-            withContext(Dispatchers.IO) {
-                bitmap = AppIconCache.getOrLoadBitmap(context, info, 0, pixelSize)
+            if (bitmap == null) {
+                withContext(Dispatchers.IO) {
+                    bitmap = AppIconCache.getOrLoadBitmap(context, info, 0, pixelSize)
+                }
             }
         }
         
-        // Desaturate AND dim frozen icons so the frozen state is unmistakable at a glance,
-        // not just a subtle saturation shift that can look identical to unfrozen for
-        // already-monochrome icons.
         val colorFilter = remember(grayscale) {
             if (grayscale) {
                 ColorFilter.colorMatrix(ColorMatrix().apply {

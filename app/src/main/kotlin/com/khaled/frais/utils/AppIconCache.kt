@@ -3,16 +3,24 @@ package com.khaled.frais.utils
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.content.pm.LauncherApps
 import android.graphics.Bitmap
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.os.Looper
+import android.os.Process
 import android.widget.ImageView
 import androidx.collection.LruCache
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.getSystemService
+import androidx.core.graphics.drawable.toBitmap
+import androidx.palette.graphics.Palette
 import com.khaled.frais.R
-import com.khaled.frais.app.FraisData
 import kotlinx.coroutines.*
 import me.zhanghai.android.appiconloader.AppIconLoader
-import androidx.palette.graphics.Palette
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import kotlin.coroutines.CoroutineContext
@@ -21,10 +29,13 @@ import kotlin.coroutines.CoroutineContext
  * @author Rikka
  * Source
  * https://raw.githubusercontent.com/RikkaApps/Shizuku/master/manager/src/main/java/moe/shizuku/manager/utils/AppIconCache.kt
+ *
+ * Extended to resolve active launcher activity-alias icons via [LauncherApps]
+ * and support reactive per-package invalidation for dynamic app icons.
  */
 object AppIconCache : CoroutineScope {
 
-    private class AppIconLruCache constructor(maxSize: Int) :
+    private class AppIconLruCache(maxSize: Int) :
         LruCache<Triple<String, Int, Int>, Bitmap>(maxSize) {
 
         override fun sizeOf(key: Triple<String, Int, Int>, value: Bitmap): Int {
@@ -38,11 +49,15 @@ object AppIconCache : CoroutineScope {
 
     private val dispatcher: CoroutineDispatcher
 
-    private var appIconLoaders = mutableMapOf<Int, AppIconLoader>()
+    private val appIconLoaders = ConcurrentHashMap<Int, AppIconLoader>()
 
     private var shrinkNonAdaptiveIcons: Boolean
 
     private val cf by lazy { ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) }) }
+
+    /** Incremented on the main thread whenever one or more cached icons are invalidated. */
+    var iconVersion by mutableIntStateOf(0)
+        private set
 
     init {
         // Initialize app icon lru cache
@@ -62,6 +77,8 @@ object AppIconCache : CoroutineScope {
         shrinkNonAdaptiveIcons = false
     }
 
+    fun getCached(packageName: String, userId: Int, size: Int): Bitmap? = get(packageName, userId, size)
+
     private fun get(packageName: String, userId: Int, size: Int): Bitmap? {
         return lruCache[Triple(packageName, userId, size)]
     }
@@ -72,9 +89,29 @@ object AppIconCache : CoroutineScope {
         }
     }
 
-    fun clear() = lruCache.evictAll()
+    private fun bumpVersion() {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            iconVersion++
+        } else {
+            launch { iconVersion++ }
+        }
+    }
 
-    private val dominantColorCache = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    /** Evicts all cached icon sizes and dominant color for a single package and triggers UI reload. */
+    fun invalidatePackage(packageName: String) {
+        val keysToRemove = lruCache.snapshot().keys.filter { it.first == packageName }
+        keysToRemove.forEach { lruCache.remove(it) }
+        dominantColorCache.remove(packageName)
+        bumpVersion()
+    }
+
+    fun clear() {
+        lruCache.evictAll()
+        dominantColorCache.clear()
+        bumpVersion()
+    }
+
+    private val dominantColorCache = ConcurrentHashMap<String, Int>()
 
     fun getDominantColor(bitmap: Bitmap, packageName: String): Int {
         return dominantColorCache.getOrPut(packageName) {
@@ -83,18 +120,44 @@ object AppIconCache : CoroutineScope {
         }
     }
 
+    /**
+     * Resolves the currently enabled launcher icon for [packageName] via [LauncherApps],
+     * so apps that switch `<activity-alias>` icons dynamically (e.g. Duolingo, Telegram, Reddit)
+     * display their active custom icon instead of the static `<application android:icon>`.
+     */
+    private fun loadActiveLauncherIcon(context: Context, packageName: String, size: Int): Bitmap? {
+        val appContext = context.applicationContext
+        val launcherApps = runCatching { appContext.getSystemService<LauncherApps>() }.getOrNull() ?: return null
+        val userHandle = Process.myUserHandle()
+        val activityInfo = runCatching {
+            launcherApps.getActivityList(packageName, userHandle).firstOrNull()
+        }.getOrNull() ?: return null
+
+        val densityDpi = appContext.resources.displayMetrics.densityDpi
+        val drawable = runCatching {
+            activityInfo.getBadgedIcon(densityDpi)
+        }.getOrNull() ?: return null
+
+        return runCatching {
+            drawable.toBitmap(width = size, height = size, config = Bitmap.Config.ARGB_8888)
+        }.getOrNull()
+    }
+
     @SuppressLint("NewApi")
     fun getOrLoadBitmap(context: Context, info: ApplicationInfo, userId: Int, size: Int): Bitmap {
         val cachedBitmap = get(info.packageName, userId, size)
         if (cachedBitmap != null) {
             return cachedBitmap
         }
-        var loader = appIconLoaders[size]
-        if (loader == null) {
-            loader = AppIconLoader(size, shrinkNonAdaptiveIcons, context)
-            appIconLoaders[size] = loader
-        }
-        val bitmap = IconPack.loadIcon(info.packageName) ?: loader.loadIcon(info, false)
+        val appContext = context.applicationContext
+        val bitmap = IconPack.loadIcon(info.packageName)
+            ?: loadActiveLauncherIcon(appContext, info.packageName, size)
+            ?: run {
+                val loader = appIconLoaders.getOrPut(size) {
+                    AppIconLoader(size, shrinkNonAdaptiveIcons, appContext)
+                }
+                loader.loadIcon(info, false)
+            }
         put(info.packageName, userId, size, bitmap)
         return bitmap
     }

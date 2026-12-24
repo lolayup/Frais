@@ -43,6 +43,7 @@ fun TopWidgetContainer(
     totalFilterCount: Int,
     systemAppsCount: Int,
     frozenAppsCount: Int,
+    showStatusInfo: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val mediaState by HMedia.mediaState.collectAsState()
@@ -86,7 +87,8 @@ fun TopWidgetContainer(
                     totalAppCount = totalAppCount,
                     totalFilterCount = totalFilterCount,
                     systemAppsCount = systemAppsCount,
-                    frozenAppsCount = frozenAppsCount
+                    frozenAppsCount = frozenAppsCount,
+                    showStatusInfo = showStatusInfo
                 )
             }
         }

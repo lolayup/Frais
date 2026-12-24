@@ -27,16 +27,6 @@ enum class BluetoothDeviceCategory(val icon: ImageVector) {
     DISABLED(Icons.Default.BluetoothDisabled)
 }
 
-data class BluetoothBatteryInfo(
-    val deviceName: String = "",
-    val mainBattery: Int = -1,
-    val leftBudBattery: Int = -1,
-    val rightBudBattery: Int = -1,
-    val caseBattery: Int = -1,
-    val isEarbudsWithCase: Boolean = false,
-    val earbudsLevel: Int = -1
-)
-
 object HBluetoothDetector {
 
     @SuppressLint("MissingPermission")
@@ -80,45 +70,6 @@ object HBluetoothDetector {
 
     suspend fun getConnectedDeviceCategoryAsync(context: Context): BluetoothDeviceCategory = withContext(Dispatchers.IO) {
         getConnectedDeviceCategory(context)
-    }
-
-    @SuppressLint("MissingPermission")
-    fun getConnectedDeviceBattery(context: Context): BluetoothBatteryInfo? {
-        val bluetoothManager = runCatching {
-            context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-        }.getOrNull() ?: return null
-
-        val adapter = runCatching { bluetoothManager.adapter }.getOrNull() ?: return null
-        if (!runCatching { adapter.isEnabled }.getOrDefault(false)) return null
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                return null
-            }
-        }
-
-        val connectedDevices = mutableListOf<BluetoothDevice>()
-        runCatching { connectedDevices.addAll(bluetoothManager.getConnectedDevices(BluetoothProfile.A2DP)) }
-        runCatching { connectedDevices.addAll(bluetoothManager.getConnectedDevices(BluetoothProfile.HEADSET)) }
-
-        val device = connectedDevices.firstOrNull() ?: return null
-        val name = runCatching { device.name }.getOrNull() ?: "Bluetooth Device"
-
-        var batteryLevel = -1
-        runCatching {
-            val method = device.javaClass.getMethod("getBatteryLevel")
-            batteryLevel = (method.invoke(device) as? Int) ?: -1
-        }
-
-        return BluetoothBatteryInfo(
-            deviceName = name,
-            mainBattery = batteryLevel,
-            leftBudBattery = -1,
-            rightBudBattery = -1,
-            caseBattery = -1,
-            isEarbudsWithCase = false,
-            earbudsLevel = batteryLevel
-        )
     }
 
     @SuppressLint("MissingPermission")

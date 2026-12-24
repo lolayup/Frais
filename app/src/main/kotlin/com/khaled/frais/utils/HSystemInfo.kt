@@ -1,9 +1,6 @@
 package com.khaled.frais.utils
 
 import android.app.AlarmManager
-import android.bluetooth.BluetoothDevice
-import android.bluetooth.BluetoothManager
-import android.bluetooth.BluetoothProfile
 import android.location.LocationManager
 import android.os.Build
 import android.provider.Settings
@@ -43,39 +40,6 @@ object HSystemInfo {
             diff < 3600000 -> "${diff / 60000} MIN"
             diff < 43200000 -> timeFormat
             else -> "$dayFormat $timeFormat"
-        }
-    }
-
-    @android.annotation.SuppressLint("MissingPermission")
-    fun getBluetoothDevices(): List<Pair<String, Int>> {
-        val bluetoothManager = runCatching { app.getSystemService<BluetoothManager>() }.getOrNull() ?: return emptyList()
-        val adapter = runCatching { bluetoothManager.adapter }.getOrNull() ?: return emptyList()
-        
-        if (!runCatching { adapter.isEnabled }.getOrDefault(false)) return emptyList()
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (app.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                return emptyList()
-            }
-        }
-
-        val connectedDevices = mutableListOf<BluetoothDevice>()
-        runCatching { connectedDevices.addAll(bluetoothManager.getConnectedDevices(BluetoothProfile.A2DP)) }
-        runCatching { connectedDevices.addAll(bluetoothManager.getConnectedDevices(BluetoothProfile.HEADSET)) }
-
-        return connectedDevices.distinctBy { runCatching { it.address }.getOrDefault("") }.map { device ->
-            val batteryLevel = getBatteryLevel(device)
-            val name = runCatching { device.name ?: "DEVICE" }.getOrDefault("DEVICE")
-            name to batteryLevel
-        }
-    }
-
-    private fun getBatteryLevel(device: BluetoothDevice): Int {
-        return try {
-            val method = device.javaClass.getMethod("getBatteryLevel")
-            (method.invoke(device) as? Int) ?: -1
-        } catch (e: Exception) {
-            -1
         }
     }
 

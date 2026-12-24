@@ -277,7 +277,7 @@ object FraisData {
 
     var manualStacks: List<StackMetadata>
         get() {
-            val jsonText = sp.getString(MANUAL_STACKS, null) ?: return emptyList()
+            val jsonText = HFiles.read(stacksPath) ?: return emptyList()
             return runCatching {
                 val array = JSONArray(jsonText)
                 List(array.length()) { i ->
@@ -290,21 +290,22 @@ object FraisData {
                         isPinned = obj.optBoolean("isPinned", false)
                     )
                 }
+            }.onFailure {
+                android.util.Log.e("FraisData", "Failed to parse stacks.json: $jsonText", it)
             }.getOrDefault(emptyList())
         }
         set(value) {
-            sp.edit(commit = true) {
-                val array = JSONArray()
-                value.forEach { stack ->
-                    array.put(JSONObject().apply {
-                        put("id", stack.id)
-                        put("packageNames", JSONArray(stack.packageNames))
-                        stack.title?.let { put("title", it) }
-                        put("isPinned", stack.isPinned)
-                    })
-                }
-                putString(MANUAL_STACKS, array.toString())
+            if (!HFiles.exists(dir)) HFiles.createDirectories(dir)
+            val array = JSONArray()
+            value.forEach { stack ->
+                array.put(JSONObject().apply {
+                    put("id", stack.id)
+                    put("packageNames", JSONArray(stack.packageNames))
+                    stack.title?.let { put("title", it) }
+                    put("isPinned", stack.isPinned)
+                })
             }
+            HFiles.write(stacksPath, array.toString())
             runCatching { produceBackup() }
         }
 
@@ -312,14 +313,19 @@ object FraisData {
     private val appsPath = "$dir/apps.json"
     private val tagsPath = "$dir/tags.json"
     private val widgetsPath = "$dir/widgets.json"
+    private val stacksPath = "$dir/stacks.json"
 
     private val backupDir = "${app.getExternalFilesDir(android.os.Environment.DIRECTORY_DOCUMENTS)?.path ?: "${app.filesDir.path}/backup"}/Frais"
     private val backupPath = "$backupDir/config_backup.json"
 
     fun init() {
-        if (!HFiles.exists(appsPath) && !HFiles.exists(tagsPath)) {
-            importBackup()
+        if (!sp.getBoolean("has_initialized", false)) {
+            sp.edit(commit = true) { putBoolean("has_initialized", true) }
+            if (HFiles.exists(backupPath) && !HFiles.exists(appsPath) && !HFiles.exists(tagsPath)) {
+                importBackup()
+            }
         }
+        if (!HFiles.exists(dir)) HFiles.createDirectories(dir)
     }
 
     @Synchronized
@@ -334,6 +340,7 @@ object FraisData {
             if (root.has("apps")) HFiles.write(appsPath, root.getJSONArray("apps").toString())
             if (root.has("tags")) HFiles.write(tagsPath, root.getJSONArray("tags").toString())
             if (root.has("widgets")) HFiles.write(widgetsPath, root.getJSONArray("widgets").toString())
+            if (root.has("stacks")) HFiles.write(stacksPath, root.getJSONArray("stacks").toString())
             
             // Restore Preferences
             if (root.has("prefs")) {
@@ -373,6 +380,9 @@ object FraisData {
             
             val widgetsJsonText = HFiles.read(widgetsPath)
             if (!widgetsJsonText.isNullOrEmpty()) root.put("widgets", JSONArray(widgetsJsonText))
+
+            val stacksJsonText = HFiles.read(stacksPath)
+            if (!stacksJsonText.isNullOrEmpty()) root.put("stacks", JSONArray(stacksJsonText))
             
             val prefsJson = JSONObject()
             sp.all.forEach { (key, value) ->
@@ -408,7 +418,10 @@ object FraisData {
         val appWidgetId: Int,
         val provider: String,
         var order: Int = 0,
-        var height: Int = -1 // -1 means use default
+        var height: Int = -1, // -1 means use default
+        var widthFraction: Float = 1.0f,
+        var span: Int = 2, // 1: Half-Width (1 Column), 2: Full-Width (2 Columns)
+        var isMinimized: Boolean = false
     )
     
     data class AppMetadata(
@@ -507,6 +520,7 @@ object FraisData {
             HFiles.write(appsPath, "[]")
             HFiles.write(tagsPath, "[]")
             HFiles.write(widgetsPath, "[]")
+            HFiles.write(stacksPath, "[]")
             sp.edit(commit = true) { clear() }
             manualStacks = emptyList()
             saveApps()
@@ -597,10 +611,14 @@ object FraisData {
                         appWidgetId = obj.getInt("appWidgetId"),
                         provider = obj.getString("provider"),
                         order = obj.optInt("order", i),
-                        height = obj.optInt("height", -1)
+                        height = obj.optInt("height", -1),
+                        widthFraction = obj.optDouble("widthFraction", 1.0).toFloat(),
+                        span = obj.optInt("span", 2).coerceIn(1, 2),
+                        isMinimized = obj.optBoolean("isMinimized", false)
                     ))
                 }
             }
+            removeAll { it.provider == BUILTIN_WIDGET_STATUS_INFO }
             sortBy { it.order }
         })
     }
@@ -615,7 +633,10 @@ object FraisData {
                     .put("appWidgetId", it.appWidgetId)
                     .put("provider", it.provider)
                     .put("order", it.order)
-                    .put("height", it.height))
+                    .put("height", it.height)
+                    .put("widthFraction", it.widthFraction)
+                    .put("span", it.span)
+                    .put("isMinimized", it.isMinimized))
             }
             toString()
         })
@@ -641,6 +662,27 @@ object FraisData {
             toString()
         })
         produceBackup()
+    }
+
+    val dismissedMissedCallIds: MutableSet<String> by lazy {
+        mutableSetOf<String>().apply {
+            runCatching {
+                val jsonText = HFiles.read("$dir/dismissed_missed.json")
+                if (!jsonText.isNullOrEmpty()) {
+                    val arr = JSONArray(jsonText)
+                    for (i in 0 until arr.length()) {
+                        add(arr.getString(i))
+                    }
+                }
+            }
+        }
+    }
+
+    @Synchronized
+    fun saveDismissedMissedCalls() {
+        if (!HFiles.exists(dir)) HFiles.createDirectories(dir)
+        val list = synchronized(dismissedMissedCallIds) { dismissedMissedCallIds.toList() }
+        HFiles.write("$dir/dismissed_missed.json", JSONArray(list).toString())
     }
 
     @Synchronized

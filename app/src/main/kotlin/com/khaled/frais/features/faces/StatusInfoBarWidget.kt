@@ -130,7 +130,8 @@ fun StatusInfoBarWidget(
                 customColor = dayProgressColor,
                 showSleepIcon = isSleeping,
                 modifier = Modifier.fillMaxWidth(),
-                barHeight = 36.dp
+                barHeight = 36.dp,
+                segmentCount = 24
             )
 
             UnifiedStatusProgressBar(
@@ -140,7 +141,8 @@ fun StatusInfoBarWidget(
                 isCharging = false,
                 customColor = dayProgressColor.copy(alpha = 0.85f),
                 modifier = Modifier.fillMaxWidth(),
-                barHeight = 36.dp
+                barHeight = 36.dp,
+                segmentCount = 7
             )
         }
     }
@@ -156,7 +158,8 @@ fun UnifiedStatusProgressBar(
     projectedProgress: Float? = null,
     barHeight: Dp = 36.dp,
     customColor: Color? = null,
-    showSleepIcon: Boolean = false
+    showSleepIcon: Boolean = false,
+    segmentCount: Int = 10
 ) {
     val statusColor = customColor ?: rememberBatteryStatusColor(level = level, isCharging = isCharging)
 
@@ -212,9 +215,8 @@ fun UnifiedStatusProgressBar(
             val height = size.height
             val cy = height / 2f
 
-            val segmentCount = 10
             val segmentHeight = 2.5.dp.toPx()
-            val segmentGap = 3.dp.toPx()
+            val segmentGap = if (segmentCount > 15) 1.5.dp.toPx() else 3.dp.toPx()
             val segCornerRadius = CornerRadius(segmentHeight / 2f, segmentHeight / 2f)
 
             if (width > 0f) {

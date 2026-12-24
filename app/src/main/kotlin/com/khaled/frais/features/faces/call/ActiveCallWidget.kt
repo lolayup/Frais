@@ -19,6 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -28,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khaled.frais.models.AudioRoute
 import com.khaled.frais.services.CallManager
+import com.khaled.frais.ui.components.GlyphEngine
+import com.khaled.frais.ui.components.GlyphMatrix
 import com.khaled.frais.ui.theme.NothingRed
 import kotlinx.coroutines.delay
 
@@ -43,6 +46,12 @@ fun ActiveCallWidget(
     val currentRoute by CallManager.currentAudioRoute.collectAsState()
     val isSpeakerOn = currentRoute == AudioRoute.SPEAKER || currentRoute == AudioRoute.BLUETOOTH
     var showAudioMenu by remember { mutableStateOf(false) }
+
+    val activeGlyphPattern = when {
+        isMuted -> GlyphEngine.Patterns.PHONE_MUTED
+        isSpeakerOn -> GlyphEngine.Patterns.PHONE_SPEAKER
+        else -> GlyphEngine.Patterns.PHONE_ACTIVE
+    }
 
     val audioLabel = when (currentRoute) {
         AudioRoute.BLUETOOTH -> "BLUETOOTH"
@@ -147,9 +156,9 @@ fun ActiveCallWidget(
                 // consume touch so it doesn't pass through
             },
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
-        shadowElevation = 10.dp
+        color = Color.Transparent,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
+        shadowElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -187,15 +196,23 @@ fun ActiveCallWidget(
                     }
                 }
 
-                Button(
-                    onClick = { CallManager.endCall() },
-                    modifier = Modifier.height(38.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = NothingRed)
-                ) {
-                    Icon(Icons.Default.CallEnd, contentDescription = "End Call", modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("END", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlyphMatrix(
+                        modifier = Modifier.size(34.dp),
+                        pattern = activeGlyphPattern,
+                        accentColor = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Button(
+                        onClick = { CallManager.endCall() },
+                        modifier = Modifier.height(38.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = NothingRed)
+                    ) {
+                        Icon(Icons.Default.CallEnd, contentDescription = "End Call", modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("END", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
 
@@ -268,12 +285,15 @@ fun ActiveCallWidget(
                 Box(modifier = Modifier.weight(1f).padding(start = 6.dp)) {
                     Surface(
                         onClick = {
-                            val routes = CallManager.getSupportedAudioRoutes()
-                            if (routes.size > 1 || routes.contains(AudioRoute.BLUETOOTH)) {
+                            if (CallManager.isBluetoothConnected()) {
                                 showAudioMenu = true
                             } else {
-                                val nextRoute = if (currentRoute == AudioRoute.SPEAKER) AudioRoute.EARPIECE else AudioRoute.SPEAKER
-                                CallManager.setAudioRoute(nextRoute.route)
+                                val nextRoute = if (currentRoute == AudioRoute.SPEAKER) {
+                                    android.telecom.CallAudioState.ROUTE_EARPIECE
+                                } else {
+                                    android.telecom.CallAudioState.ROUTE_SPEAKER
+                                }
+                                CallManager.setAudioRoute(nextRoute)
                             }
                         },
                         shape = RoundedCornerShape(14.dp),

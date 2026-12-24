@@ -185,7 +185,7 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
 
     private fun updateFilteredAppsInternal() {
         val allApps = allAppsCached
-        if (allApps.isEmpty() && !_uiState.value.isInitialLoad) return
+        if (allApps.isEmpty()) return
         
         val groupByCategory = FraisData.groupByCategory
 
@@ -326,8 +326,8 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
                 games = sortApps(games),
                 filters = filtersWithCounts,
                 isLoading = false,
-                isShizukuAvailable = Shizuku.pingBinder() && (Shizuku.getBinder() != null),
-                isShizukuPermissionGranted = Shizuku.pingBinder() && (Shizuku.getBinder() != null) && (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED),
+                isShizukuAvailable = com.khaled.frais.utils.ShizukuHelper.isShizukuAvailable(),
+                isShizukuPermissionGranted = com.khaled.frais.utils.ShizukuHelper.isShizukuGranted(),
                 isUsagePermissionGranted = HUsage.isPermissionGranted(),
                 totalPlayTime = games.sumOf { g -> g.usageTime },
                 lastPlayedGame = games.filter { g -> g.lastUsed > 0 }.maxByOrNull { g -> g.lastUsed },
@@ -377,6 +377,8 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
     fun launchApp(packageName: String, context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             val a = allAppsCached.find { it.packageName == packageName } ?: return@launch
+            a.searchCount++
+            FraisData.saveApps()
             if (a.timerExpiresAt > 0L) {
                 a.timerExpiresAt = 0L
             }
@@ -469,30 +471,23 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
 
     fun createStack(apps: List<AppInfo>) {
         if (apps.size < 2) return
-        val current = FraisData.manualStacks.toMutableList()
-        val id = "stack_${System.currentTimeMillis()}"
-        current.add(FraisData.StackMetadata(id, apps.map { it.packageName }, isPinned = false))
-        FraisData.manualStacks = current
-        refresh()
+        viewModelScope.launch(Dispatchers.IO) {
+            com.khaled.frais.features.pinning.AppStackManager.createStack(apps)
+            refresh()
+        }
     }
 
     fun deleteStack(stackId: String) {
-        val current = FraisData.manualStacks.toMutableList()
-        current.removeAll { it.id == stackId }
-        FraisData.manualStacks = current
-        refresh()
+        viewModelScope.launch(Dispatchers.IO) {
+            com.khaled.frais.features.pinning.AppStackManager.deleteStack(stackId)
+            refresh()
+        }
     }
 
     fun addAppToStack(stackId: String, packageName: String) {
-        val current = FraisData.manualStacks.toMutableList()
-        val index = current.indexOfFirst { it.id == stackId }
-        if (index != -1) {
-            val oldStack = current[index]
-            if (packageName !in oldStack.packageNames) {
-                current[index] = oldStack.copy(packageNames = oldStack.packageNames + packageName)
-                FraisData.manualStacks = current
-                refresh()
-            }
+        viewModelScope.launch(Dispatchers.IO) {
+            com.khaled.frais.features.pinning.AppStackManager.addAppToStack(stackId, packageName)
+            refresh()
         }
     }
 
@@ -505,50 +500,31 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
     }
 
     fun removeAppFromStack(stackId: String, packageName: String) {
-        val current = FraisData.manualStacks.toMutableList()
-        val index = current.indexOfFirst { it.id == stackId }
-        if (index != -1) {
-            val oldStack = current[index]
-            val updatedPkgs = oldStack.packageNames.filter { it != packageName }
-            if (updatedPkgs.size < 2) {
-                current.removeAt(index)
-            } else {
-                current[index] = oldStack.copy(packageNames = updatedPkgs)
-            }
-            FraisData.manualStacks = current
+        viewModelScope.launch(Dispatchers.IO) {
+            com.khaled.frais.features.pinning.AppStackManager.removeAppFromStack(stackId, packageName)
             refresh()
         }
     }
 
     fun toggleAppPrivate(app: AppInfo) {
-        app.isPrivate = !app.isPrivate
-        if (app.isPrivate) {
-            app.pinned = false
-            val currentStacks = FraisData.manualStacks.toMutableList()
-            val updatedStacks = currentStacks.mapNotNull { stack ->
-                val updatedPkgs = stack.packageNames.filter { it != app.packageName }
-                if (updatedPkgs.size >= 2) {
-                    stack.copy(packageNames = updatedPkgs)
-                } else null
-            }
-            FraisData.manualStacks = updatedStacks
-
-            if (!_isPrivateSpaceAuthenticated.value && app.state != AppInfo.State.FROZEN) {
+        viewModelScope.launch(Dispatchers.IO) {
+            com.khaled.frais.features.pinning.AppStackManager.handleAppPrivateToggled(app)
+            if (app.isPrivate && !_isPrivateSpaceAuthenticated.value && app.state != AppInfo.State.FROZEN) {
                 setAppFrozen(app, true)
             }
+            updateFilteredApps()
         }
-        FraisData.saveApps()
-        updateFilteredApps()
     }
 
     fun setStackPinned(stackId: String, pinned: Boolean) {
-        PinningManager.setStackPinned(stackId, pinned)
-        refresh()
+        viewModelScope.launch(Dispatchers.IO) {
+            com.khaled.frais.features.pinning.AppStackManager.setStackPinned(stackId, pinned)
+            refresh()
+        }
     }
 
     fun toggleAppPinned(app: AppInfo, pinned: Boolean) {
-        app.pinned = pinned
-        FraisData.saveApps()
+        com.khaled.frais.features.pinning.AppStackManager.toggleAppPinned(app, pinned)
         refresh()
     }
 

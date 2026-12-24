@@ -17,8 +17,6 @@ import android.telecom.CallAudioState
 import android.telecom.InCallService
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
-import android.telephony.ServiceState
-import android.telephony.TelephonyManager
 import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -50,6 +48,9 @@ object CallManager {
 
     private val _callState = MutableStateFlow<Int>(Call.STATE_NEW)
     val callState = _callState.asStateFlow()
+
+    private val _callEndedEvent = MutableStateFlow(0L)
+    val callEndedEvent = _callEndedEvent.asStateFlow()
 
     private val _currentAudioRoute = MutableStateFlow<AudioRoute>(AudioRoute.EARPIECE)
     val currentAudioRoute = _currentAudioRoute.asStateFlow()
@@ -102,10 +103,15 @@ object CallManager {
             0 -> PhoneState.NoCall
             1 -> PhoneState.SingleCall(callsList.first())
             2 -> {
+                val ringing = callsList.find { it.getStateCompat() == Call.STATE_RINGING }
                 val active = callsList.find { it.getStateCompat() == Call.STATE_ACTIVE }
                 val newCall = callsList.find { it.getStateCompat() == Call.STATE_CONNECTING || it.getStateCompat() == Call.STATE_DIALING }
                 val onHold = callsList.find { it.getStateCompat() == Call.STATE_HOLDING }
-                if (active != null && newCall != null) {
+
+                if (ringing != null) {
+                    val other = callsList.find { it != ringing }
+                    PhoneState.TwoCalls(ringing, other ?: active ?: callsList[0])
+                } else if (active != null && newCall != null) {
                     PhoneState.TwoCalls(newCall, active)
                 } else if (newCall != null && onHold != null) {
                     PhoneState.TwoCalls(newCall, onHold)
@@ -166,6 +172,7 @@ object CallManager {
             outgoingContact = null
             _callState.value = Call.STATE_NEW
             callAnsweredTimeMs = 0L
+            _callEndedEvent.value = System.currentTimeMillis()
         }
     }
 
@@ -186,6 +193,13 @@ object CallManager {
         }.toTypedArray()
     }
 
+    fun isBluetoothConnected(): Boolean {
+        val supportedMask = getCallAudioState()?.supportedRouteMask ?: 0
+        return (supportedMask and CallAudioState.ROUTE_BLUETOOTH) != 0 ||
+               (supportedMask and CallAudioState.ROUTE_WIRED_HEADSET) != 0 ||
+               _currentAudioRoute.value == AudioRoute.BLUETOOTH
+    }
+
     fun getCallAudioRoute(): AudioRoute {
         val route = getCallAudioState()?.route ?: return AudioRoute.EARPIECE
         return AudioRoute.fromRoute(route) ?: AudioRoute.EARPIECE
@@ -196,7 +210,7 @@ object CallManager {
     }
 
     fun accept() {
-        val targetCall = getPrimaryCall()
+        val targetCall = callsList.find { it.getStateCompat() == Call.STATE_RINGING } ?: getPrimaryCall()
         targetCall?.answer(VideoProfile.STATE_AUDIO_ONLY)
         if (callAnsweredTimeMs == 0L) {
             callAnsweredTimeMs = System.currentTimeMillis()
@@ -205,13 +219,18 @@ object CallManager {
     }
 
     fun reject() {
-        val targetCall = getPrimaryCall()
-        if (targetCall != null) {
-            val state = getState()
-            if (state == Call.STATE_RINGING) {
-                targetCall.reject(false, null)
-            } else if (state != Call.STATE_DISCONNECTED && state != Call.STATE_DISCONNECTING) {
-                targetCall.disconnect()
+        val ringingCall = callsList.find { it.getStateCompat() == Call.STATE_RINGING }
+        if (ringingCall != null) {
+            ringingCall.reject(false, null)
+        } else {
+            val targetCall = getPrimaryCall()
+            if (targetCall != null) {
+                val state = getState()
+                if (state == Call.STATE_RINGING) {
+                    targetCall.reject(false, null)
+                } else if (state != Call.STATE_DISCONNECTED && state != Call.STATE_DISCONNECTING) {
+                    targetCall.disconnect()
+                }
             }
         }
     }
@@ -234,6 +253,21 @@ object CallManager {
     }
 
     fun merge() {
+        val ringingCall = callsList.find { it.getStateCompat() == Call.STATE_RINGING }
+        if (ringingCall != null) {
+            ringingCall.answer(VideoProfile.STATE_AUDIO_ONLY)
+            Handler(Looper.getMainLooper()).postDelayed({
+                val targetCall = getPrimaryCall() ?: return@postDelayed
+                val conferenceableCalls = targetCall.conferenceableCalls
+                if (conferenceableCalls.isNotEmpty()) {
+                    targetCall.conference(conferenceableCalls.first())
+                } else if (targetCall.hasCapability(Call.Details.CAPABILITY_MERGE_CONFERENCE)) {
+                    targetCall.mergeConference()
+                }
+            }, 600L)
+            return
+        }
+
         val targetCall = getPrimaryCall() ?: return
         val conferenceableCalls = targetCall.conferenceableCalls
         if (conferenceableCalls.isNotEmpty()) {
@@ -247,10 +281,29 @@ object CallManager {
 
     fun keypad(char: Char) {
         val targetCall = getPrimaryCall() ?: return
-        targetCall.playDtmfTone(char)
-        Handler(Looper.getMainLooper()).postDelayed({
-            targetCall.stopDtmfTone()
-        }, 300L)
+        if (char in '0'..'9' || char == '*' || char == '#') {
+            runCatching {
+                targetCall.playDtmfTone(char)
+                Handler(Looper.getMainLooper()).postDelayed({
+                    runCatching { targetCall.stopDtmfTone() }
+                }, 200L)
+            }
+        }
+    }
+
+    fun sendDtmfString(digits: String) {
+        val targetCall = getPrimaryCall() ?: return
+        val clean = digits.filter { it in '0'..'9' || it == '*' || it == '#' }
+        clean.forEachIndexed { index, char ->
+            Handler(Looper.getMainLooper()).postDelayed({
+                runCatching {
+                    targetCall.playDtmfTone(char)
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        runCatching { targetCall.stopDtmfTone() }
+                    }, 150L)
+                }
+            }, index * 250L)
+        }
     }
 
     fun resolveContactName(context: Context, number: String?): String {
@@ -307,29 +360,6 @@ object CallManager {
         inCallService?.setMuted(enabled)
     }
 
-    @SuppressLint("MissingPermission")
-    private fun isSignalAvailable(context: Context): Boolean {
-        return runCatching {
-            val telephonyManager = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
-                ?: return false
-
-            if (telephonyManager.simState == TelephonyManager.SIM_STATE_ABSENT) {
-                return false
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val hasPhoneState = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
-                if (hasPhoneState) {
-                    val serviceState = runCatching { telephonyManager.serviceState }.getOrNull()
-                    if (serviceState != null && serviceState.state == ServiceState.STATE_OUT_OF_SERVICE) {
-                        return false
-                    }
-                }
-            }
-            true
-        }.getOrDefault(true)
-    }
-
     fun isDefaultDialer(context: Context): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val roleManager = context.getSystemService(Context.ROLE_SERVICE) as? RoleManager
@@ -373,36 +403,105 @@ object CallManager {
     }
 
     fun startCall(contact: DialerContact, context: Context, phoneAccountHandle: android.telecom.PhoneAccountHandle? = null) {
-        isCallCancelledManually = false
-        val cleanNumber = contact.number.replace(Regex("[^0-9+]"), "")
-        val cleanContact = contact.copy(number = if (cleanNumber.isNotBlank()) cleanNumber else contact.number)
-        outgoingContact = cleanContact
-        isCallingActive = true
-        isCallScreenExpanded = true
-        placeTelecomCall(cleanNumber.ifBlank { contact.number }, context, phoneAccountHandle)
+        startCallByNumber(contact.number, context, phoneAccountHandle)
     }
 
     fun startCallByNumber(number: String, context: Context, phoneAccountHandle: android.telecom.PhoneAccountHandle? = null) {
         isCallCancelledManually = false
-        val cleanNumber = number.replace(Regex("[^0-9+]"), "")
-        outgoingContact = DialerContact(id = "", name = number, number = if (cleanNumber.isNotBlank()) cleanNumber else number, photoUri = null, timesContacted = 0)
-        isCallingActive = true
-        isCallScreenExpanded = true
-        placeTelecomCall(cleanNumber.ifBlank { number }, context, phoneAccountHandle)
-    }
+        val cleanNumber = number.trim()
 
-    private fun placeTelecomCall(number: String, context: Context, phoneAccountHandle: android.telecom.PhoneAccountHandle? = null) {
-        val cleanNumber = number.replace(Regex("[^0-9+]"), "")
-        val targetNumber = if (cleanNumber.isNotBlank()) cleanNumber else number
-
-        if (targetNumber.isBlank()) {
+        if (cleanNumber.isBlank()) {
             HUI.showToast("INVALID PHONE NUMBER")
             endCall()
             return
         }
 
-        if (!isSignalAvailable(context)) {
-            HUI.showToast("NO SIGNAL - CANNOT PLACE CALL")
+        val isUssd = isUssdOrMmiCode(cleanNumber)
+        val isPhone = isPhoneNumber(cleanNumber)
+
+        if (!isUssd && !isPhone) {
+            HUI.showToast("INVALID PHONE NUMBER")
+            endCall()
+            return
+        }
+
+        if (isUssd) {
+            executeUssdCode(cleanNumber, context, phoneAccountHandle)
+            return
+        }
+
+        val cleanPhoneDigits = cleanNumber.replace(Regex("[^0-9+*#]"), "")
+        outgoingContact = DialerContact(id = "", name = number, number = if (cleanPhoneDigits.isNotBlank()) cleanPhoneDigits else number, photoUri = null, timesContacted = 0)
+        isCallingActive = true
+        isCallScreenExpanded = true
+        placeTelecomCall(cleanPhoneDigits.ifBlank { number }, context, phoneAccountHandle)
+    }
+
+    private fun isUssdOrMmiCode(number: String): Boolean {
+        val trimmed = number.trim()
+        if (!trimmed.startsWith("*") && !trimmed.startsWith("#")) return false
+        val ussdRegex = Regex("^([*#]+)[0-9*#]+([*#]*)$")
+        return ussdRegex.matches(trimmed)
+    }
+
+    private fun isPhoneNumber(number: String): Boolean {
+        val digits = number.replace(Regex("[^0-9]"), "")
+        return digits.length >= 3
+    }
+
+    private fun executeUssdCode(code: String, context: Context, phoneAccountHandle: android.telecom.PhoneAccountHandle? = null) {
+        isCallingActive = false
+        isCallScreenExpanded = false
+        outgoingContact = null
+
+        val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+        val hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
+
+        if (!hasPermission) {
+            HUI.showToast("CALL PHONE PERMISSION REQUIRED")
+            return
+        }
+
+        val handled = runCatching {
+            if (telecomManager != null) {
+                if (telecomManager.handleMmi(code)) {
+                    true
+                } else {
+                    val uri = Uri.parse("tel:" + Uri.encode(code))
+                    val extras = android.os.Bundle().apply {
+                        if (phoneAccountHandle != null) {
+                            putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, phoneAccountHandle)
+                        }
+                    }
+                    telecomManager.placeCall(uri, extras)
+                    true
+                }
+            } else {
+                false
+            }
+        }.getOrDefault(false)
+
+        if (!handled) {
+            runCatching {
+                val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(code))).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (phoneAccountHandle != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, phoneAccountHandle)
+                    }
+                }
+                context.startActivity(intent)
+            }.onFailure {
+                HUI.showToast("FAILED TO EXECUTE USSD CODE")
+            }
+        }
+    }
+
+    private fun placeTelecomCall(number: String, context: Context, phoneAccountHandle: android.telecom.PhoneAccountHandle? = null) {
+        val cleanNumber = number.replace(Regex("[^0-9+*#]"), "")
+        val targetNumber = if (cleanNumber.isNotBlank()) cleanNumber else number
+
+        if (targetNumber.isBlank()) {
+            HUI.showToast("INVALID PHONE NUMBER")
             endCall()
             return
         }
@@ -420,8 +519,8 @@ object CallManager {
             return
         }
 
-        if (telecomManager != null) {
-            val placed = runCatching {
+        val placed = runCatching {
+            if (telecomManager != null) {
                 val uri = Uri.fromParts("tel", targetNumber, null)
                 val extras = android.os.Bundle().apply {
                     if (phoneAccountHandle != null) {
@@ -430,16 +529,24 @@ object CallManager {
                 }
                 telecomManager.placeCall(uri, extras)
                 true
-            }.getOrDefault(false)
+            } else {
+                false
+            }
+        }.getOrDefault(false)
 
-            if (placed) {
-                bringAppToFront(context)
-                return
+        if (!placed) {
+            runCatching {
+                val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$targetNumber")).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+            }.onFailure {
+                HUI.showToast("FAILED TO PLACE CALL")
+                endCall()
             }
         }
 
-        HUI.showToast("FAILED TO PLACE CALL")
-        endCall()
+        bringAppToFront(context)
     }
 
     fun endCall() {

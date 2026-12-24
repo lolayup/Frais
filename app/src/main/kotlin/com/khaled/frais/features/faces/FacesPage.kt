@@ -39,35 +39,34 @@ fun FacesPage(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // 1. Active Call Widget
             if (isInCall && currentTopFace != TopWidgetFace.Call) {
                 ActiveCallWidget(call = activeCall)
             }
 
-            // 2. Status Info Bar Widget
-            if (currentTopFace != TopWidgetFace.StatusInfoBar) {
-                StatusInfoBarWidget()
-            }
-
-            // 3. Media Control Widget
+            // 2. Media Control Widget
             if (!isInCall && mediaState.hasSession && currentTopFace != TopWidgetFace.Media) {
                 MediaControlWidget()
             }
 
-            // 4. Notification Hub Widget
+            // 3. Notification Hub Widget
             if (hasNotifications) {
                 NotificationHubWidget()
             }
 
-            // 5. User Added Widgets Stack (Native Faces & Android App Widgets)
+            // 4. User Added Widgets Stack (Adaptive 2-Column Grid)
             if (widgets.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
                 WidgetStack(
                     widgets = widgets,
-                    onRemoveWidget = { WidgetManager.removeWidget(it) }
+                    onRemoveWidget = { WidgetManager.removeWidget(it) },
+                    onGridConfigChange = { widget, height, span, widthFraction ->
+                        WidgetManager.updateWidgetGridConfig(widget, height, span, widthFraction)
+                    },
+                    onMoveUp = { WidgetManager.moveWidgetUp(it) },
+                    onMoveDown = { WidgetManager.moveWidgetDown(it) }
                 )
             }
 

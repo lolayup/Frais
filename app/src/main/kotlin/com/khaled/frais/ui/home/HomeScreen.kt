@@ -1,6 +1,6 @@
 package com.khaled.frais.ui.home
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,7 +45,6 @@ fun HomeScreen(
     val showLabelsPref by rememberPreferenceState(FraisData.SHOW_LABELS, true)
     val leftHanded by rememberPreferenceState(FraisData.LEFT_HANDED, false)
     val spacingTypePref by rememberPreferenceState(FraisData.SPACING_TYPE, "comfortable")
-    var isFavoritesCollapsed by rememberPreferenceState(FraisData.HOME_FAVORITES_COLLAPSED, false)
     var isMostUsedCollapsed by rememberPreferenceState("home_most_used_collapsed", false)
     var isMainAppsCollapsed by rememberPreferenceState(FraisData.MAIN_APPS_COLLAPSED, false)
 
@@ -56,7 +55,7 @@ fun HomeScreen(
     ) {
         val direction = if (leftHanded) LayoutDirection.Ltr else LayoutDirection.Rtl
         CompositionLocalProvider(LocalLayoutDirection provides direction) {
-            val gridColumns = gridColumnsPref.toIntOrNull() ?: 4
+            val gridColumns = (gridColumnsPref.toIntOrNull() ?: 4).coerceAtLeast(1)
             val showLabels = showLabelsPref
             val itemSpacing = when (spacingTypePref) {
                 "compact" -> 2.dp
@@ -74,14 +73,13 @@ fun HomeScreen(
                 }
             }
 
-            val canScroll by remember { derivedStateOf { listState.canScrollForward || listState.canScrollBackward } }
+            val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
             LazyColumn(
                 state = listState,
-                userScrollEnabled = canScroll,
                 contentPadding = PaddingValues(
                     top = 8.dp,
-                    bottom = 24.dp
+                    bottom = 120.dp + navBarBottom
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize()
@@ -125,6 +123,7 @@ fun HomeScreen(
                         }
                     }
                 } else {
+                    // 2. PINNED GRID ITEMS (Always Expanded, No Collapse Toggle)
                     if (uiState.pinnedGridItems.isNotEmpty()) {
                         item {
                             Card(
@@ -138,87 +137,76 @@ fun HomeScreen(
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(bottom = 12.dp)
+                                    modifier = Modifier.padding(horizontal = itemSpacing, vertical = 12.dp)
                                 ) {
-                                    CategoryHeader(
-                                        title = "",
-                                        isCollapsed = isFavoritesCollapsed,
-                                        onToggle = { isFavoritesCollapsed = !isFavoritesCollapsed }
-                                    )
-
-                                    AnimatedVisibility(visible = !isFavoritesCollapsed) {
-                                        val chunked = uiState.pinnedGridItems.chunked(gridColumns)
-                                        Column(
-                                            verticalArrangement = Arrangement.spacedBy(itemSpacing),
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = itemSpacing)
-                                                .padding(top = 4.dp)
-                                        ) {
-                                            chunked.forEach { rowItems ->
-                                                Row(
-                                                    horizontalArrangement = Arrangement.spacedBy(itemSpacing),
-                                                    modifier = Modifier.fillMaxWidth()
-                                                ) {
-                                                    rowItems.forEach { item ->
-                                                        Box(
-                                                            modifier = Modifier.weight(1f),
-                                                            contentAlignment = Alignment.Center
-                                                        ) {
-                                                            when (item) {
-                                                                is GridItem.App -> {
-                                                                    FavoriteAppItem(
-                                                                        app = item.app,
+                                    val chunked = uiState.pinnedGridItems.chunked(gridColumns).reversed()
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(itemSpacing),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        chunked.forEach { rowItems ->
+                                            Row(
+                                                horizontalArrangement = Arrangement.spacedBy(itemSpacing),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                rowItems.forEach { item ->
+                                                    Box(
+                                                        modifier = Modifier.weight(1f),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        when (item) {
+                                                            is GridItem.App -> {
+                                                                FavoriteAppItem(
+                                                                    app = item.app,
+                                                                    iconSize = iconSize,
+                                                                    showLabel = showLabels,
+                                                                    onClick = { viewModel.launchApp(item.app.packageName, context) },
+                                                                    onLongClick = { viewModel.setSelectedAppForDialog(item.app) },
+                                                                    isGlyphActive = (uiState.actionableAppsCount > 0) || (uiState.actionablePrivateAppsCount > 0)
+                                                                )
+                                                            }
+                                                            is GridItem.Group -> {
+                                                                if (item.id.startsWith("stack_")) {
+                                                                    FavoriteSwipableAppStack(
+                                                                        apps = item.apps,
                                                                         iconSize = iconSize,
                                                                         showLabel = showLabels,
-                                                                        onClick = { viewModel.launchApp(item.app.packageName, context) },
-                                                                        onLongClick = { viewModel.setSelectedAppForDialog(item.app) },
+                                                                        onClick = { app -> viewModel.launchApp(app.packageName, context) },
+                                                                        onLongClick = { selectedStackForDialog = item },
+                                                                        onAppLongClick = { app -> selectedStackForDialog = item },
                                                                         isGlyphActive = (uiState.actionableAppsCount > 0) || (uiState.actionablePrivateAppsCount > 0)
                                                                     )
-                                                                }
-                                                                is GridItem.Group -> {
-                                                                    if (item.id.startsWith("stack_")) {
-                                                                        FavoriteSwipableAppStack(
-                                                                            apps = item.apps,
-                                                                            iconSize = iconSize,
-                                                                            showLabel = showLabels,
-                                                                            onClick = { app -> viewModel.launchApp(app.packageName, context) },
-                                                                            onLongClick = { selectedStackForDialog = item },
-                                                                            onAppLongClick = { app -> selectedStackForDialog = item },
-                                                                            isGlyphActive = (uiState.actionableAppsCount > 0) || (uiState.actionablePrivateAppsCount > 0)
+                                                                } else {
+                                                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                                        StackedAppToggle(
+                                                                            items = item.apps.asSequence().take(4).map { app ->
+                                                                                @Composable {
+                                                                                    AppIcon(
+                                                                                        info = app.applicationInfo,
+                                                                                        size = iconSize / 2f,
+                                                                                        grayscale = app.state == AppInfo.State.FROZEN
+                                                                                    )
+                                                                                }
+                                                                            }.toList(),
+                                                                            isGlyphActive = item.apps.any { a ->
+                                                                                a.packageName !in FraisData.closeAllProtectedApps &&
+                                                                                !a.isWhitelisted &&
+                                                                                a.state != AppInfo.State.FROZEN
+                                                                            },
+                                                                            onToggle = { viewModel.setSelectedGroup(item) },
+                                                                            size = iconSize
                                                                         )
-                                                                    } else {
-                                                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                                            StackedAppToggle(
-                                                                                items = item.apps.asSequence().take(4).map { app ->
-                                                                                    @Composable {
-                                                                                        AppIcon(
-                                                                                            info = app.applicationInfo,
-                                                                                            size = iconSize / 2f,
-                                                                                            grayscale = app.state == AppInfo.State.FROZEN
-                                                                                        )
-                                                                                    }
-                                                                                }.toList(),
-                                                                                isGlyphActive = item.apps.any { a -> 
-                                                                                    a.packageName !in FraisData.closeAllProtectedApps && 
-                                                                                    !a.isWhitelisted && 
-                                                                                    a.state != AppInfo.State.FROZEN
-                                                                                },
-                                                                                onToggle = { viewModel.setSelectedGroup(item) },
-                                                                                size = iconSize
-                                                                            )
-                                                                            item.title?.let {
-                                                                                Text(it.uppercase(), style = MaterialTheme.typography.labelSmall, fontSize = 8.sp)
-                                                                            }
+                                                                        item.title?.let {
+                                                                            Text(it.uppercase(), style = MaterialTheme.typography.labelSmall, fontSize = 8.sp)
                                                                         }
                                                                     }
                                                                 }
                                                             }
                                                         }
                                                     }
-                                                    repeat(gridColumns - rowItems.size) {
-                                                        Spacer(modifier = Modifier.weight(1f))
-                                                    }
+                                                }
+                                                repeat(gridColumns - rowItems.size) {
+                                                    Spacer(modifier = Modifier.weight(1f))
                                                 }
                                             }
                                         }
@@ -228,6 +216,7 @@ fun HomeScreen(
                         }
                     }
 
+                    // 3. MOST USED APPS
                     if (uiState.searchQuery.isEmpty() && uiState.mostUsedApps.isNotEmpty()) {
                         item {
                             Card(
@@ -249,7 +238,11 @@ fun HomeScreen(
                                         onToggle = { isMostUsedCollapsed = !isMostUsedCollapsed }
                                     )
 
-                                    AnimatedVisibility(visible = !isMostUsedCollapsed) {
+                                    AnimatedVisibility(
+                                        visible = !isMostUsedCollapsed,
+                                        enter = fadeIn() + expandVertically(),
+                                        exit = fadeOut() + shrinkVertically()
+                                    ) {
                                         val chunked = uiState.mostUsedApps.chunked(gridColumns)
                                         Column(
                                             verticalArrangement = Arrangement.spacedBy(itemSpacing),
@@ -290,6 +283,7 @@ fun HomeScreen(
                         }
                     }
 
+                    // 4. MAIN GRID ITEMS (Placed at bottom, toggle above navigation bar)
                     if (uiState.mainGridItems.isNotEmpty()) {
                         item {
                             Card(
@@ -303,15 +297,19 @@ fun HomeScreen(
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(bottom = 12.dp)
+                                    modifier = Modifier.padding(bottom = 16.dp)
                                 ) {
                                     CategoryHeader(
-                                        title = "",
+                                        title = "APPLICATIONS",
                                         isCollapsed = isMainAppsCollapsed,
                                         onToggle = { isMainAppsCollapsed = !isMainAppsCollapsed }
                                     )
 
-                                    AnimatedVisibility(visible = !isMainAppsCollapsed) {
+                                    AnimatedVisibility(
+                                        visible = !isMainAppsCollapsed,
+                                        enter = fadeIn() + expandVertically(),
+                                        exit = fadeOut() + shrinkVertically()
+                                    ) {
                                         val chunked = uiState.mainGridItems.chunked(gridColumns)
                                         Column(
                                             verticalArrangement = Arrangement.spacedBy(itemSpacing),
@@ -394,9 +392,7 @@ fun HomeScreen(
                     }
                 }
                 
-
-                
-                item { Spacer(Modifier.height(16.dp)) }
+                item { Spacer(Modifier.height(24.dp)) }
             }
         }
 

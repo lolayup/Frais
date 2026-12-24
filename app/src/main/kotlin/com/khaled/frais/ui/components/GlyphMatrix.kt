@@ -22,10 +22,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.khaled.frais.services.CallManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -507,6 +509,139 @@ object GlyphEngine {
             0b0000000000000000,
             0b0000000000000000
         )
+
+        val PHONE_INCOMING = listOf(
+            0b0000000110000000,
+            0b0000000110000000,
+            0b0000000110000000,
+            0b0000010110100000,
+            0b0000001111000000,
+            0b0000000110000000,
+            0b0001110000111000,
+            0b0001110000111000,
+            0b0000110000110000,
+            0b0000110000110000,
+            0b0000011000110000,
+            0b0000001111100000,
+            0b0000000111000000,
+            0b0000000000000000,
+            0b0000000000000000,
+            0b0000000000000000
+        )
+
+        val PHONE_OUTGOING = listOf(
+            0b0000000110000000,
+            0b0000001111000000,
+            0b0000010110100000,
+            0b0000000110000000,
+            0b0000000110000000,
+            0b0000000110000000,
+            0b0001110000111000,
+            0b0001110000111000,
+            0b0000110000110000,
+            0b0000110000110000,
+            0b0000011000110000,
+            0b0000001111100000,
+            0b0000000111000000,
+            0b0000000000000000,
+            0b0000000000000000,
+            0b0000000000000000
+        )
+
+        val ARROW_DOWN = listOf(
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000101111010000,
+            0b0001111111111000,
+            0b0000111111100000,
+            0b0000011111000000,
+            0b0000001110000000,
+            0b0000000100000000,
+            0b0000000000000000
+        )
+
+        val ARROW_UP = listOf(
+            0b0000000100000000,
+            0b0000001110000000,
+            0b0000011111000000,
+            0b0000111111100000,
+            0b0001111111111000,
+            0b0000101111010000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000001111000000,
+            0b0000000000000000
+        )
+
+        val PHONE_ACTIVE = listOf(
+            0b0000000000000011,
+            0b0000000000001011,
+            0b0001110000011011,
+            0b0001110000000011,
+            0b0000110000000000,
+            0b0000110000000000,
+            0b0000011000000000,
+            0b0000001111100000,
+            0b0000000111110000,
+            0b0000000000110000,
+            0b0000000000110000,
+            0b0000000001110000,
+            0b0000000001110000,
+            0b0000000000000000,
+            0b0000000000000000,
+            0b0000000000000000
+        )
+
+        val PHONE_MUTED = listOf(
+            0b0000000110000001,
+            0b0000001111000010,
+            0b0000001111000100,
+            0b0000001111001000,
+            0b0000001111010000,
+            0b0000101111100000,
+            0b0000100110000000,
+            0b0000100000100000,
+            0b0000010001000000,
+            0b0000001110000000,
+            0b0000000110000000,
+            0b0000000110000000,
+            0b0000011111100000,
+            0b0000000000000000,
+            0b0000000000000000,
+            0b0000000000000000
+        )
+
+        val PHONE_SPEAKER = listOf(
+            0b0000000000000000,
+            0b0000000000000100,
+            0b0000011000000010,
+            0b0000111000010001,
+            0b0001111000010001,
+            0b0011111000001001,
+            0b0111111000001001,
+            0b0111111000001001,
+            0b0111111000001001,
+            0b0011111000001001,
+            0b0001111000010001,
+            0b0000111000010001,
+            0b0000011000000010,
+            0b0000000000000100,
+            0b0000000000000000,
+            0b0000000000000000
+        )
     }
 }
 
@@ -697,19 +832,28 @@ fun GlyphLiveWidget(
     var currentPattern by remember { mutableStateOf(GlyphEngine.Patterns.EYES_OPEN) }
     val lightningProgress = remember { Animatable(0f) }
 
+    val activeCall by CallManager.activeCall.collectAsState()
+    val callState by CallManager.callState.collectAsState()
+    val isRinging = activeCall?.state == android.telecom.Call.STATE_RINGING || callState == android.telecom.Call.STATE_RINGING
+    val isInCall = CallManager.isCallingActive || activeCall != null
+
     LaunchedEffect(
         isLoading,
         isFreezing,
         transientState,
         actionablePrivateAppsCount,
         currentFilter,
-        isPrivateAuthenticated
+        isPrivateAuthenticated,
+        isInCall,
+        isRinging
     ) {
         val isOnSecuredPage = currentFilter?.contains("SECURE", ignoreCase = true) == true ||
                              currentFilter?.contains("PRIVATE", ignoreCase = true) == true
 
         state = when {
             transientState != null -> transientState
+            isRinging -> GlyphState.CALL_INCOMING
+            isInCall -> GlyphState.CALL_ACTIVE
             isFreezing -> GlyphState.FREEZING
             isLoading -> GlyphState.SCANNING
             actionablePrivateAppsCount > 0 && isOnSecuredPage -> GlyphState.SECURED_ACTIVE
@@ -725,6 +869,24 @@ fun GlyphLiveWidget(
     ) {
         while (true) {
             when (state) {
+                GlyphState.CALL_INCOMING -> {
+                    currentPattern = GlyphEngine.Patterns.PHONE_INCOMING
+                    delay(500)
+                    currentPattern = GlyphEngine.Patterns.EYES_OPEN
+                    delay(150)
+                }
+                GlyphState.CALL_ACTIVE -> {
+                    currentPattern = GlyphEngine.Patterns.PHONE_ACTIVE
+                    delay(900)
+                }
+                GlyphState.CALL_MUTED -> {
+                    currentPattern = GlyphEngine.Patterns.PHONE_MUTED
+                    delay(900)
+                }
+                GlyphState.CALL_SPEAKER -> {
+                    currentPattern = GlyphEngine.Patterns.PHONE_SPEAKER
+                    delay(900)
+                }
                 GlyphState.IDLE -> {
                     if (currentFilter != null) {
                         currentPattern = when {
@@ -925,5 +1087,9 @@ enum class GlyphState {
     UNINSTALLING,
     BACKUP,
     RESTORE,
-    SECURED_ACTIVE
+    SECURED_ACTIVE,
+    CALL_INCOMING,
+    CALL_ACTIVE,
+    CALL_MUTED,
+    CALL_SPEAKER
 }

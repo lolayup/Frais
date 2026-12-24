@@ -3,27 +3,33 @@ package com.khaled.frais.ui.main
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.khaled.frais.app.FraisData
 import com.khaled.frais.features.activity.ActiveAppViewModel
-import com.khaled.frais.features.faces.LauncherWidgetHolder
 import com.khaled.frais.features.faces.WidgetAddFlowHandler
 import com.khaled.frais.features.faces.WidgetManager
+import com.khaled.frais.models.PhoneState
+import com.khaled.frais.services.CallManager
 import com.khaled.frais.ui.FraisMainUI
+import com.khaled.frais.ui.home.viewmodel.HomeNavigationMode
 import com.khaled.frais.ui.home.viewmodel.HomeViewModel
 import com.khaled.frais.utils.HUI
+import kotlinx.coroutines.launch
 import me.zhanghai.compose.preference.ProvidePreferenceLocals
 
 class MainActivity : AppCompatActivity(), WidgetAddFlowHandler.WidgetAddCallback {
     private val homeViewModel: HomeViewModel by viewModels()
     private val activeAppViewModel: ActiveAppViewModel by viewModels()
 
-    val widgetHolder by lazy { LauncherWidgetHolder(applicationContext) }
     private var pendingWidgetId = -1
 
     init {
@@ -44,7 +50,17 @@ class MainActivity : AppCompatActivity(), WidgetAddFlowHandler.WidgetAddCallback
         updateStatusBarVisibility()
 
         WidgetManager.startListening()
-        widgetHolder.startListening()
+
+        handleIncomingCallIntent(intent)
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
+                CallManager.phoneState.collect { state ->
+                    val isInCall = state !is PhoneState.NoCall
+                    updateLockscreenFlags(isInCall)
+                }
+            }
+        }
 
         setContent {
             ProvidePreferenceLocals {
@@ -53,20 +69,41 @@ class MainActivity : AppCompatActivity(), WidgetAddFlowHandler.WidgetAddCallback
         }
     }
 
+    private fun updateLockscreenFlags(showOverLockscreen: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(showOverLockscreen)
+            setTurnScreenOn(showOverLockscreen)
+        }
+        @Suppress("DEPRECATION")
+        if (showOverLockscreen) {
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+            )
+        } else {
+            window.clearFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+            )
+        }
+    }
+
     override fun onStart() {
         super.onStart()
-        widgetHolder.startListening()
+        WidgetManager.startListening()
     }
 
     override fun onStop() {
         super.onStop()
-        widgetHolder.stopListening()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         WidgetManager.stopListening()
-        widgetHolder.stopListening()
         if (instance == this) {
             instance = null
         }
@@ -77,21 +114,37 @@ class MainActivity : AppCompatActivity(), WidgetAddFlowHandler.WidgetAddCallback
         updateStatusBarVisibility()
         activeAppViewModel.refresh()
         WidgetManager.startListening()
-        widgetHolder.startListening()
+    }
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        val state = CallManager.getState()
+        if (state == android.telecom.Call.STATE_RINGING) {
+            if (event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN ||
+                event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP) {
+                if (event.action == android.view.KeyEvent.ACTION_DOWN) {
+                    CallManager.muteRinging()
+                }
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: pendingWidgetId
+        val appWidgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
+            .takeIf { it != null && it != -1 } ?: pendingWidgetId
 
         when (requestCode) {
             WidgetAddFlowHandler.REQUEST_BIND_APPWIDGET -> {
                 if (resultCode == RESULT_OK && appWidgetId != -1) {
                     val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(appWidgetId)
+                    pendingWidgetId = appWidgetId
                     WidgetAddFlowHandler.checkConfigOrComplete(this, appWidgetId, info)
                 } else {
-                    if (appWidgetId != -1) widgetHolder.deleteAppWidgetId(appWidgetId)
+                    if (appWidgetId != -1) WidgetManager.deleteAppWidgetId(appWidgetId)
+                    pendingWidgetId = -1
                 }
             }
             WidgetAddFlowHandler.REQUEST_CREATE_APPWIDGET -> {
@@ -99,11 +152,11 @@ class MainActivity : AppCompatActivity(), WidgetAddFlowHandler.WidgetAddCallback
                     val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(appWidgetId)
                     WidgetAddFlowHandler.onWidgetAddComplete(this, appWidgetId, info)
                 } else {
-                    if (appWidgetId != -1) widgetHolder.deleteAppWidgetId(appWidgetId)
+                    if (appWidgetId != -1) WidgetManager.deleteAppWidgetId(appWidgetId)
                 }
+                pendingWidgetId = -1
             }
         }
-        pendingWidgetId = -1
     }
 
     override fun onWidgetSuccessfullyAdded(appWidgetId: Int, providerInfo: AppWidgetProviderInfo) {
@@ -112,7 +165,7 @@ class MainActivity : AppCompatActivity(), WidgetAddFlowHandler.WidgetAddCallback
     }
 
     fun startWidgetFlow(providerInfo: AppWidgetProviderInfo) {
-        pendingWidgetId = WidgetAddFlowHandler.startWidgetAddFlow(this, widgetHolder, providerInfo)
+        pendingWidgetId = WidgetAddFlowHandler.startWidgetAddFlow(this, WidgetManager.widgetHolder, providerInfo)
     }
 
     private fun updateStatusBarVisibility() {
@@ -128,6 +181,35 @@ class MainActivity : AppCompatActivity(), WidgetAddFlowHandler.WidgetAddCallback
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME) == true) {
             homeViewModel.triggerGoHome()
+        }
+        handleIncomingCallIntent(intent)
+    }
+
+    private fun extractPhoneNumberFromIntent(intent: Intent): String? {
+        val data = intent.data
+        if (data != null && (data.scheme == "tel" || data.scheme == "voicemail")) {
+            val ssp = data.schemeSpecificPart
+            if (!ssp.isNullOrBlank()) return ssp.trim()
+        }
+        val extraNum = intent.getStringExtra(Intent.EXTRA_PHONE_NUMBER)
+        if (!extraNum.isNullOrBlank()) return extraNum.trim()
+
+        val dataStr = data?.toString() ?: ""
+        if (dataStr.startsWith("tel:")) {
+            return dataStr.removePrefix("tel:").trim()
+        }
+        return null
+    }
+
+    private fun handleIncomingCallIntent(intent: Intent?) {
+        if (intent == null) return
+        val action = intent.action ?: return
+        if (action == Intent.ACTION_CALL || action == Intent.ACTION_DIAL || action == Intent.ACTION_VIEW) {
+            val phoneNumber = extractPhoneNumberFromIntent(intent)
+            if (!phoneNumber.isNullOrBlank()) {
+                CallManager.isCallScreenExpanded = true
+                CallManager.startCallByNumber(phoneNumber, this)
+            }
         }
     }
 }

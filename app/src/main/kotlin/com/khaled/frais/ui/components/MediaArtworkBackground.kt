@@ -35,7 +35,14 @@ fun MediaArtworkBackground(
     saturation: Float = 1.0f,
     appTheme: String = FraisData.THEME_BLACK
 ) {
-    val showBackground = enabled && isPlaying && artwork != null && !artwork.isRecycled
+    var persistentArtwork by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(artwork) {
+        if (artwork != null && !artwork.isRecycled) {
+            persistentArtwork = artwork
+        }
+    }
+    val activeArtwork = if (artwork != null && !artwork.isRecycled) artwork else persistentArtwork
+    val showBackground = enabled && activeArtwork != null && !activeArtwork.isRecycled
 
     AnimatedVisibility(
         visible = showBackground,
@@ -43,13 +50,13 @@ fun MediaArtworkBackground(
         exit = fadeOut(),
         modifier = modifier
     ) {
-        if (artwork != null && !artwork.isRecycled) {
-            var processedBitmap by remember(artwork) { mutableStateOf<Bitmap?>(null) }
+        if (activeArtwork != null && !activeArtwork.isRecycled) {
+            var processedBitmap by remember(activeArtwork) { mutableStateOf<Bitmap?>(null) }
 
-            LaunchedEffect(artwork) {
+            LaunchedEffect(activeArtwork) {
                 withContext(Dispatchers.Default) {
                     runCatching {
-                        val cached = artworkCache.get(artwork)
+                        val cached = artworkCache.get(activeArtwork)
                         if (cached != null && !cached.isRecycled) {
                             withContext(Dispatchers.Main) {
                                 processedBitmap = cached
@@ -58,7 +65,7 @@ fun MediaArtworkBackground(
                         }
 
                         val targetSize = 96
-                        val scaled = Bitmap.createScaledBitmap(artwork, targetSize, targetSize, true)
+                        val scaled = Bitmap.createScaledBitmap(activeArtwork, targetSize, targetSize, true)
 
                         val processed = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
                             stackBlurBitmap(scaled, 16)
@@ -66,7 +73,7 @@ fun MediaArtworkBackground(
                             scaled
                         }
 
-                        artworkCache.put(artwork, processed)
+                        artworkCache.put(activeArtwork, processed)
                         withContext(Dispatchers.Main) {
                             processedBitmap = processed
                         }
@@ -74,7 +81,7 @@ fun MediaArtworkBackground(
                 }
             }
 
-            val currentBitmap = processedBitmap ?: artwork
+            val currentBitmap = processedBitmap ?: activeArtwork
             val imageBitmap = remember(currentBitmap) { currentBitmap.asImageBitmap() }
 
             Box(modifier = Modifier.fillMaxSize()) {
@@ -102,15 +109,28 @@ fun MediaArtworkBackground(
                 )
 
                 val scrimAlpha = when (appTheme) {
-                    FraisData.THEME_BLACK -> 0.70f
-                    FraisData.THEME_DARK -> 0.55f
-                    else -> 0.45f
+                    FraisData.THEME_BLACK -> 0.65f
+                    FraisData.THEME_DARK -> 0.50f
+                    else -> 0.40f
                 }
+
+                val mediaPalette = com.khaled.frais.features.media.MediaAppIdentityManager.mediaPalette.collectAsState().value
+                val dominantColor = mediaPalette?.dominant ?: Color.Black
+                val vibrantColor = mediaPalette?.vibrant ?: Color.Transparent
 
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = scrimAlpha))
+                        .background(
+                            androidx.compose.ui.graphics.Brush.radialGradient(
+                                colors = listOf(
+                                    vibrantColor.copy(alpha = 0.25f),
+                                    dominantColor.copy(alpha = 0.15f),
+                                    Color.Black.copy(alpha = scrimAlpha)
+                                ),
+                                radius = 1200f
+                            )
+                        )
                 )
             }
         }

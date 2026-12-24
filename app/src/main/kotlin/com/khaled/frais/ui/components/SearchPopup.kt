@@ -113,7 +113,9 @@ fun SearchPopup(
                     }
                 }
             }
-            list.distinctBy { it.number }.take(10)
+            list.distinctBy { num ->
+                num.number.replace(Regex("[^0-9]"), "").takeLast(10)
+            }.take(10)
         }
     }
 

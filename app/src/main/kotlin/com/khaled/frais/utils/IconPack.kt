@@ -11,10 +11,12 @@ import com.khaled.frais.app.FraisData
 object IconPack {
     @SuppressLint("DiscouragedApi")
     fun loadIcon(packageName: String): Bitmap? = runCatching {
-        val resources = app.packageManager.getResourcesForApplication(FraisData.iconPack)
-        getResourceName(resources, FraisData.iconPack, packageName)?.let {
+        val packPackage = FraisData.iconPack
+        if (packPackage == FraisData.ACTION_NONE || packPackage.isBlank()) return null
+        val resources = app.packageManager.getResourcesForApplication(packPackage)
+        getResourceName(resources, packPackage, packageName)?.let {
             return BitmapFactory.decodeResource(
-                resources, resources.getIdentifier(it, "drawable", FraisData.iconPack)
+                resources, resources.getIdentifier(it, "drawable", packPackage)
             )
         }
     }.getOrNull()

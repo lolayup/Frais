@@ -51,8 +51,12 @@ internal fun AppItem(
             .fillMaxWidth()
             .pressPhysics()
             .combinedClickable(
-                onClick = onClick,
+                onClick = {
+                    com.khaled.frais.utils.HHaptics.click()
+                    onClick()
+                },
                 onLongClick = {
+                    com.khaled.frais.utils.HHaptics.heavyClick()
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onLongClick()
                 }

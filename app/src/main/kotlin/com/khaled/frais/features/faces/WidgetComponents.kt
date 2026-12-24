@@ -2,9 +2,13 @@ package com.khaled.frais.features.faces
 
 import android.appwidget.AppWidgetHostView
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,9 +17,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Notifications
@@ -47,50 +54,101 @@ import com.khaled.frais.ui.theme.NothingRed
 import com.khaled.frais.utils.HLog
 import com.khaled.frais.utils.HUI
 
+data class WidgetGridRow(
+    val items: List<FraisData.WidgetMetadata>
+)
+
+fun createAdaptiveGridRows(widgets: List<FraisData.WidgetMetadata>): List<WidgetGridRow> {
+    val rows = mutableListOf<WidgetGridRow>()
+    var i = 0
+    while (i < widgets.size) {
+        val current = widgets[i]
+        if (current.span == 2) {
+            rows.add(WidgetGridRow(listOf(current)))
+            i++
+        } else {
+            if (i + 1 < widgets.size && widgets[i + 1].span == 1) {
+                rows.add(WidgetGridRow(listOf(current, widgets[i + 1])))
+                i += 2
+            } else {
+                rows.add(WidgetGridRow(listOf(current)))
+                i++
+            }
+        }
+    }
+    return rows
+}
+
 @Composable
 fun WidgetStack(
     modifier: Modifier = Modifier,
     widgets: List<FraisData.WidgetMetadata>,
     onRemoveWidget: (FraisData.WidgetMetadata) -> Unit,
-    onResizeWidget: (FraisData.WidgetMetadata, Int) -> Unit = { _, _ -> },
+    onResizeWidget: (FraisData.WidgetMetadata, Int, Float) -> Unit = { _, _, _ -> },
+    onGridConfigChange: (FraisData.WidgetMetadata, Int, Int, Float) -> Unit = { _, _, _, _ -> },
+    onMoveUp: (FraisData.WidgetMetadata) -> Unit = {},
+    onMoveDown: (FraisData.WidgetMetadata) -> Unit = {},
 ) {
+    val rows = remember(widgets) { createAdaptiveGridRows(widgets) }
+
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        widgets.forEach { widget ->
-            key(if (widget.appWidgetId == -1) widget.provider else widget.appWidgetId.toString()) {
-                WidgetContainer(
-                    widget = widget,
-                    onRemove = { onRemoveWidget(widget) },
-                ) { height ->
-                    onResizeWidget(widget, height)
+        rows.forEach { row ->
+            if (row.items.size == 2) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    row.items.forEach { widget ->
+                        key(if (widget.appWidgetId == -1) widget.provider else widget.appWidgetId.toString()) {
+                            WidgetContainer(
+                                modifier = Modifier.weight(1f),
+                                widget = widget,
+                                onRemove = { onRemoveWidget(widget) },
+                                onResize = { height, span, widthFraction ->
+                                    onGridConfigChange(widget, height, span, widthFraction)
+                                },
+                                onMoveUp = { onMoveUp(widget) },
+                                onMoveDown = { onMoveDown(widget) }
+                            )
+                        }
+                    }
                 }
-            }
-        }
-    }
-}
-
-fun Modifier.detectLongPressOnly(onLongPress: () -> Unit): Modifier = this.pointerInput(onLongPress) {
-    awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false)
-        val longPressTimeout = 400L
-        val change = withTimeoutOrNull(longPressTimeout) {
-            var released = false
-            while (!released) {
-                val event = awaitPointerEvent()
-                if (event.changes.all { !it.pressed }) {
-                    released = true
+            } else {
+                val singleWidget = row.items[0]
+                key(if (singleWidget.appWidgetId == -1) singleWidget.provider else singleWidget.appWidgetId.toString()) {
+                    if (singleWidget.span == 1) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            WidgetContainer(
+                                modifier = Modifier.weight(1f),
+                                widget = singleWidget,
+                                onRemove = { onRemoveWidget(singleWidget) },
+                                onResize = { height, span, widthFraction ->
+                                    onGridConfigChange(singleWidget, height, span, widthFraction)
+                                },
+                                onMoveUp = { onMoveUp(singleWidget) },
+                                onMoveDown = { onMoveDown(singleWidget) }
+                            )
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    } else {
+                        WidgetContainer(
+                            modifier = Modifier.fillMaxWidth(),
+                            widget = singleWidget,
+                            onRemove = { onRemoveWidget(singleWidget) },
+                            onResize = { height, span, widthFraction ->
+                                onGridConfigChange(singleWidget, height, span, widthFraction)
+                            },
+                            onMoveUp = { onMoveUp(singleWidget) },
+                            onMoveDown = { onMoveDown(singleWidget) }
+                        )
+                    }
                 }
-            }
-            true
-        }
-        if (change == null) {
-            onLongPress()
-            while (true) {
-                val event = awaitPointerEvent()
-                if (event.changes.all { !it.pressed }) break
-                event.changes.forEach { it.consume() }
             }
         }
     }
@@ -98,111 +156,295 @@ fun Modifier.detectLongPressOnly(onLongPress: () -> Unit): Modifier = this.point
 
 @Composable
 fun WidgetContainer(
+    modifier: Modifier = Modifier,
     widget: FraisData.WidgetMetadata,
     onRemove: () -> Unit,
-    onResize: (Int) -> Unit,
+    onResize: (height: Int, span: Int, widthFraction: Float) -> Unit,
+    onMoveUp: () -> Unit = {},
+    onMoveDown: () -> Unit = {}
 ) {
     val haptics = LocalHapticFeedback.current
-    var showOptions by remember { mutableStateOf(value = false) }
-    var isResizing by remember { mutableStateOf(value = false) }
+    var showOptions by remember { mutableStateOf(false) }
+    var isResizing by remember { mutableStateOf(false) }
     val density = LocalDensity.current
 
     var liveHeight by remember { mutableIntStateOf(if (widget.height > 0) widget.height else 200) }
+    var liveSpan by remember { mutableIntStateOf(widget.span) }
+    var liveWidthFraction by remember { mutableFloatStateOf(if (widget.widthFraction > 0f) widget.widthFraction else 1.0f) }
 
-    LaunchedEffect(widget.height) {
+    var isMinimized by remember { mutableStateOf(widget.isMinimized) }
+
+    LaunchedEffect(widget.height, widget.span, widget.widthFraction, widget.isMinimized) {
         if (widget.height > 0) {
             liveHeight = widget.height
         }
+        liveSpan = widget.span
+        liveWidthFraction = widget.widthFraction
+        isMinimized = widget.isMinimized
     }
 
-    if (showOptions) {
-        WidgetOptionsDialog(
-            widget = widget,
-            onDismiss = { showOptions = false },
-            onRemove = onRemove,
-        ) {
-            isResizing = true
-            showOptions = false
-        }
-    }
-
-    Box(modifier = Modifier.fillMaxWidth()) {
-        Box(
+    Column(
+        modifier = modifier
+    ) {
+        Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(
-                    if (isResizing) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
-                    else Modifier
-                )
-        ) {
-            if (widget.appWidgetId == -1) {
-                BuiltInWidgetRenderer(widget, liveHeight)
-            } else {
-                AndroidWidgetHostViewWrapper(
-                    widget = widget,
-                    height = liveHeight
-                )
-            }
-
-            if (!isResizing) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .detectLongPressOnly {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            showOptions = true
-                        }
-                )
-            }
-        }
-
-        if (isResizing) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .pointerInput(Unit) {
-                        detectVerticalDragGestures(
-                            onVerticalDrag = { change, dragAmount ->
-                                change.consume()
-                                val dragDp = (dragAmount / density.density).toInt()
-                                liveHeight = (liveHeight + dragDp).coerceIn(60, 800)
-                            },
-                            onDragEnd = {
+                .height(24.dp)
+                .pointerInput(isResizing) {
+                    detectTapGestures(
+                        onTap = {
+                            if (isResizing) {
                                 isResizing = false
-                                onResize(liveHeight)
-                            },
-                            onDragCancel = {
-                                isResizing = false
+                                onResize(liveHeight, liveSpan, liveWidthFraction)
+                            } else {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                val targetMinimized = !isMinimized
+                                isMinimized = targetMinimized
+                                WidgetManager.updateWidgetMinimized(widget, targetMinimized)
                             }
-                        )
-                    }
+                        },
+                        onLongPress = {
+                            if (!isResizing) {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                showOptions = true
+                            }
+                        }
+                    )
+                },
+            color = Color.Transparent
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
             ) {
                 Surface(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 8.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    shadowElevation = 6.dp
+                        .width(32.dp)
+                        .height(3.dp),
+                    shape = RoundedCornerShape(1.5.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (isMinimized) 0.6f else 0.3f)
+                ) {}
+            }
+        }
+
+        Spacer(Modifier.height(2.dp))
+
+        if (!isMinimized) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(liveHeight.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(
+                            if (isResizing) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
+                            else Modifier
+                        )
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    if (widget.appWidgetId == -1) {
+                        BuiltInWidgetRenderer(widget, liveHeight)
+                    } else {
+                        AndroidWidgetHostViewWrapper(
+                            widget = widget,
+                            height = liveHeight
+                        )
+                    }
+                }
+
+                if (showOptions) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f), RoundedCornerShape(16.dp))
+                            .padding(8.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.SwapVert,
-                            contentDescription = "Resize",
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = "$liveHeight DP",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            fontSize = 11.sp
-                        )
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight(),
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            shadowElevation = 4.dp
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Surface(
+                                        onClick = {
+                                            showOptions = false
+                                            onMoveUp()
+                                        },
+                                        modifier = Modifier.weight(1f).height(34.dp),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surface
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxSize(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            Icon(Icons.Default.ArrowUpward, null, Modifier.size(14.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("UP", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                        }
+                                    }
+
+                                    Surface(
+                                        onClick = {
+                                            showOptions = false
+                                            onMoveDown()
+                                        },
+                                        modifier = Modifier.weight(1f).height(34.dp),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surface
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxSize(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            Icon(Icons.Default.ArrowDownward, null, Modifier.size(14.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("DOWN", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                        }
+                                    }
+
+                                    Surface(
+                                        onClick = {
+                                            val targetSpan = if (liveSpan == 1) 2 else 1
+                                            liveSpan = targetSpan
+                                            showOptions = false
+                                            onResize(liveHeight, targetSpan, if (targetSpan == 1) 0.5f else 1.0f)
+                                        },
+                                        modifier = Modifier.weight(1.2f).height(34.dp),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.secondaryContainer
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxSize(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            Icon(Icons.Default.GridView, null, Modifier.size(14.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text(if (liveSpan == 1) "1/2 (HALF)" else "2/2 (FULL)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                        }
+                                    }
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Surface(
+                                        onClick = {
+                                            showOptions = false
+                                            isResizing = true
+                                        },
+                                        modifier = Modifier.weight(1f).height(34.dp),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.primary
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxSize(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            Icon(Icons.Default.AspectRatio, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onPrimary)
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("RESIZE", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, fontSize = 10.sp)
+                                        }
+                                    }
+
+                                    Surface(
+                                        onClick = {
+                                            showOptions = false
+                                            onRemove()
+                                        },
+                                        modifier = Modifier.weight(1f).height(34.dp),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = NothingRed.copy(alpha = 0.15f),
+                                        border = BorderStroke(1.dp, NothingRed.copy(alpha = 0.3f))
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxSize(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            Icon(Icons.Default.Delete, null, Modifier.size(14.dp), tint = NothingRed)
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("REMOVE", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = NothingRed, fontSize = 10.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (isResizing) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .pointerInput(Unit) {
+                                detectDragGestures(
+                                    onDrag = { change, dragAmount ->
+                                        change.consume()
+                                        val dragDpY = (dragAmount.y / density.density).toInt()
+                                        liveHeight = (liveHeight + dragDpY).coerceIn(80, 800)
+
+                                        val dragFractionX = dragAmount.x / 300f
+                                        liveWidthFraction = (liveWidthFraction + dragFractionX).coerceIn(0.4f, 1.0f)
+                                        liveSpan = if (liveWidthFraction >= 0.72f) 2 else 1
+                                    },
+                                    onDragEnd = {},
+                                    onDragCancel = {}
+                                )
+                            }
+                    ) {
+                        Surface(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(8.dp)
+                                .clickable {
+                                    isResizing = false
+                                    onResize(liveHeight, liveSpan, if (liveSpan == 1) 0.5f else 1.0f)
+                                },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            shadowElevation = 6.dp
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.SwapVert,
+                                    contentDescription = "Done",
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = "$liveHeight DP • ${if (liveSpan == 1) "HALF (1/2)" else "FULL (2/2)"} (Done)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -255,9 +497,26 @@ fun AndroidWidgetHostViewWrapper(
             }.getOrNull()
         }
 
+        var lastWidth by remember { mutableIntStateOf(0) }
+        var lastHeight by remember { mutableIntStateOf(0) }
+
         if (hostView != null && createError == null) {
             AndroidView(
-                factory = { hostView },
+                factory = { _ ->
+                    (hostView.parent as? android.view.ViewGroup)?.removeView(hostView)
+                    hostView
+                },
+                update = { view ->
+                    WidgetManager.startListening()
+                    val width = view.width
+                    val height = view.height
+                    if (width > 0 && height > 0 && (width != lastWidth || height != lastHeight)) {
+                        lastWidth = width
+                        lastHeight = height
+                        WidgetManager.updateWidgetOptions(context, widget.appWidgetId, width, height, providerInfo)
+                        view.requestLayout()
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(heightModifier)
@@ -288,97 +547,7 @@ fun AndroidWidgetHostViewWrapper(
     }
 }
 
-@Composable
-fun WidgetOptionsDialog(
-    @Suppress("UNUSED_PARAMETER") widget: FraisData.WidgetMetadata,
-    onDismiss: () -> Unit,
-    onRemove: () -> Unit,
-    onStartResize: () -> Unit
-) {
-    NothingDialog(
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(24.dp),
-        border = null,
-        title = null,
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Surface(
-                    onClick = {
-                        onDismiss()
-                        onStartResize()
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(44.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AspectRatio,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "RESIZE WIDGET",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            letterSpacing = 1.sp
-                        )
-                    }
-                }
 
-                Surface(
-                    onClick = {
-                        onDismiss()
-                        onRemove()
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    color = NothingRed.copy(alpha = 0.15f),
-                    border = BorderStroke(1.dp, NothingRed.copy(alpha = 0.3f)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(44.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = null,
-                            tint = NothingRed,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "REMOVE WIDGET",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = NothingRed,
-                            letterSpacing = 1.sp
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = null
-    )
-}
 
 private data class NativeWidgetOption(
     val id: String,
@@ -397,7 +566,6 @@ fun AddWidgetDialog(
 
     val nativeWidgets = remember {
         listOf(
-            NativeWidgetOption(FraisData.BUILTIN_WIDGET_STATUS_INFO, "Status Info Bar", "Clock, battery, day & week progress", Icons.Default.Sensors),
             NativeWidgetOption(FraisData.BUILTIN_WIDGET_MEDIA, "Media Controls", "Playback controls & album art", Icons.Default.MusicNote),
             NativeWidgetOption(FraisData.BUILTIN_WIDGET_NOTIFICATION, "Notification Hub", "Recent notifications overview", Icons.Default.Notifications),
             NativeWidgetOption(FraisData.BUILTIN_WIDGET_ACTIVE_CALL, "Call Controls", "Active call status & controls", Icons.Default.Call)

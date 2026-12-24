@@ -167,9 +167,8 @@ fun AppTheme(
     }
 
     val mediaPalette by com.khaled.frais.features.media.MediaAppIdentityManager.mediaPalette.collectAsState()
-    val mediaState by HMedia.mediaState.collectAsState()
 
-    val isMediaActive = mediaState.isPlaying && mediaState.artwork != null && mediaPalette != null
+    val isMediaActive = mediaPalette != null
 
     val targetPrimary = if (isMediaActive) mediaPalette!!.dominant else schemeWithCustom.primary
     val targetSecondary = if (isMediaActive) mediaPalette!!.vibrant else schemeWithCustom.secondary

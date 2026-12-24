@@ -58,18 +58,19 @@ object MediaAppIdentityManager {
 
             val hex = String.format("#%06X", (0xFFFFFF and palette.dominant.toArgb()))
             FraisData.pendingSystemDynamicColor = hex
+            applySystemColorViaShizuku(hex)
         }
     }
 
     private fun applySystemColorViaShizuku(hex: String) {
         scope.launch(Dispatchers.IO) {
             runCatching {
-                if (Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
+                if (com.khaled.frais.utils.ShizukuHelper.isShizukuGranted()) {
                     val success = HShizuku.setSystemDynamicColor(hex)
                     if (success) {
-                        HLog.i("Frais", "Successfully applied pending system dynamic color $hex via Shizuku on restart")
+                        HLog.i("Frais", "Successfully applied pending system dynamic color $hex via Shizuku/Root on restart")
                     } else {
-                        HLog.i("Frais", "Failed to apply pending system dynamic color via Shizuku")
+                        HLog.i("Frais", "Failed to apply pending system dynamic color via Shizuku/Root")
                     }
                 }
             }.onFailure {

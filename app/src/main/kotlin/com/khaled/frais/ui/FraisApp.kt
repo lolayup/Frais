@@ -4,11 +4,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.LauncherApps
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Handler
+import android.os.Looper
+import android.os.UserHandle
+import com.khaled.frais.utils.AppIconCache
 import androidx.compose.ui.draw.clipToBounds
-import com.khaled.frais.ui.motion.FraisPhysics
-import com.khaled.frais.ui.motion.predictivePageTransition
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.animation.*
@@ -32,7 +35,6 @@ import com.khaled.frais.ui.home.viewmodel.HomeViewModel
 import com.khaled.frais.ui.home.viewmodel.HomeNavigationMode
 import com.khaled.frais.ui.dialer.DialerScreen
 import com.khaled.frais.ui.dialer.DialerKeypad
-import com.khaled.frais.ui.dialer.InCallOverlay
 import com.khaled.frais.ui.dialer.CallInterfaceScreen
 import com.khaled.frais.services.CallManager
 import androidx.compose.material.icons.filled.Dialpad
@@ -135,6 +137,9 @@ fun FraisMainUI(
 
         val packageReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
+                intent?.data?.schemeSpecificPart?.let { pkg ->
+                    AppIconCache.invalidatePackage(pkg)
+                }
                 homeViewModel.refresh(force = true)
             }
         }
@@ -142,15 +147,50 @@ fun FraisMainUI(
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REMOVED)
             addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
             addDataScheme("package")
         }
         context.registerReceiver(packageReceiver, filter)
+
+        val launcherApps = context.applicationContext.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
+        val launcherAppsCallback = object : LauncherApps.Callback() {
+            override fun onPackageRemoved(packageName: String, user: UserHandle) {
+                AppIconCache.invalidatePackage(packageName)
+                homeViewModel.refresh(force = true)
+            }
+
+            override fun onPackageAdded(packageName: String, user: UserHandle) {
+                AppIconCache.invalidatePackage(packageName)
+                homeViewModel.refresh(force = true)
+            }
+
+            override fun onPackageChanged(packageName: String, user: UserHandle) {
+                AppIconCache.invalidatePackage(packageName)
+                homeViewModel.refresh(force = true)
+            }
+
+            override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) {
+                packageNames.forEach { AppIconCache.invalidatePackage(it) }
+                homeViewModel.refresh(force = true)
+            }
+
+            override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) {
+                packageNames.forEach { AppIconCache.invalidatePackage(it) }
+                homeViewModel.refresh(force = true)
+            }
+        }
+        runCatching {
+            launcherApps?.registerCallback(launcherAppsCallback, Handler(Looper.getMainLooper()))
+        }
 
         onDispose {
             Shizuku.removeRequestPermissionResultListener(permissionListener)
             Shizuku.removeBinderReceivedListener(binderReceivedListener)
             Shizuku.removeBinderDeadListener(binderDeadListener)
             context.unregisterReceiver(packageReceiver)
+            runCatching {
+                launcherApps?.unregisterCallback(launcherAppsCallback)
+            }
         }
     }
 
@@ -215,11 +255,13 @@ fun FraisMainUI(
         }
     }
 
-    val screens = listOf(
-        Screen.Home,
-        Screen.PrivateSpace,
-        Screen.Games
-    )
+    val screens = remember {
+        listOf(
+            Screen.Home,
+            Screen.PrivateSpace,
+            Screen.Games
+        )
+    }
 
     val isSearchActive by homeViewModel.isSearchActive.collectAsState()
     val activeScreenIndex by homeViewModel.activeScreenIndex.collectAsState()
@@ -266,13 +308,13 @@ fun FraisMainUI(
     }
     
     val pagerState = rememberPagerState(
-        initialPage = activeScreenIndex,
+        initialPage = activeScreenIndex.coerceIn(0, screens.lastIndex),
     ) { screens.size }
     val coroutineScope = rememberCoroutineScope()
 
-    // Sync pager state with ViewModel
-    LaunchedEffect(pagerState.currentPage) {
-        homeViewModel.setActiveScreenIndex(pagerState.currentPage)
+    // Sync settled pager state with ViewModel to avoid persisting intermediate pages during drags
+    LaunchedEffect(pagerState.settledPage) {
+        homeViewModel.setActiveScreenIndex(pagerState.settledPage)
     }
 
     val homePageIndex = screens.indexOf(Screen.Home)
@@ -287,7 +329,9 @@ fun FraisMainUI(
             if (settingsState != SettingsState.Closed) settingsState = SettingsState.Closed
             
             if (pagerState.currentPage != homePageIndex) {
-                pagerState.animateScrollToPage(homePageIndex)
+                coroutineScope.launch {
+                    pagerState.animateScrollToPage(homePageIndex)
+                }
             }
         }
     }
@@ -310,7 +354,7 @@ fun FraisMainUI(
         }
     }
 
-    val currentScreen = screens[pagerState.currentPage]
+    val currentScreen = screens[pagerState.currentPage.coerceIn(0, screens.lastIndex)]
     val backdrop = rememberBackdrop()
 
     val isMediaBgActive = mediaBgBlurEnabled && mediaState.isPlaying && mediaState.artwork != null
@@ -363,7 +407,7 @@ fun FraisMainUI(
                     appTheme = appTheme
                 )
 
-                val isMediaBgActive = mediaBgBlurEnabled && mediaState.isPlaying && mediaState.artwork != null
+                val isMediaBgActive = mediaBgBlurEnabled && mediaPalette != null
 
                 Scaffold(
                     containerColor = if (isMediaBgActive) Color.Transparent else Color.Black,
@@ -415,7 +459,8 @@ fun FraisMainUI(
                                             totalAppCount = uiState.totalAppsCount,
                                             totalFilterCount = uiState.filters.size,
                                             systemAppsCount = uiState.systemAppsCount,
-                                            frozenAppsCount = uiState.frozenAppsCount
+                                            frozenAppsCount = uiState.frozenAppsCount,
+                                            showStatusInfo = (currentScreen == Screen.Home)
                                         )
                                     }
                                 }
@@ -448,58 +493,29 @@ fun FraisMainUI(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clipToBounds(),
-                            beyondViewportPageCount = 0,
-                            userScrollEnabled = true
+                            beyondViewportPageCount = 1,
+                            userScrollEnabled = true,
+                            overscrollEffect = null
                         ) { page ->
                             Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .predictivePageTransition(pagerState, page)
+                                modifier = Modifier.fillMaxSize()
                             ) {
                                 when (screens[page]) {
                                     Screen.Home -> {
-                                        AnimatedContent(
-                                            targetState = homeNavigationMode,
-                                            transitionSpec = {
-                                                if (targetState == HomeNavigationMode.Dialer) {
-                                                    slideInVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> height } + fadeIn(animationSpec = FraisPhysics.FluidSpring) togetherWith
-                                                            slideOutVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> -height } + fadeOut(animationSpec = FraisPhysics.FluidSpring)
-                                                } else {
-                                                    slideInVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> -height } + fadeIn(animationSpec = FraisPhysics.FluidSpring) togetherWith
-                                                            slideOutVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> height } + fadeOut(animationSpec = FraisPhysics.FluidSpring)
-                                                }.using(SizeTransform(clip = false))
-                                            },
-                                            label = "home_dialer_switch"
-                                        ) { mode ->
-                                            if (mode == HomeNavigationMode.Home) {
-                                                HomeScreen(
-                                                    viewModel = homeViewModel
-                                                )
-                                            } else {
-                                                DialerScreen()
-                                            }
+                                        if (homeNavigationMode == HomeNavigationMode.Home) {
+                                            HomeScreen(
+                                                viewModel = homeViewModel
+                                            )
+                                        } else {
+                                            DialerScreen()
                                         }
                                     }
                                     Screen.Games -> GamesLauncherScreen(homeViewModel)
                                     Screen.PrivateSpace -> {
-                                        AnimatedContent(
-                                            targetState = navigationMode,
-                                            transitionSpec = {
-                                                if (targetState == NavigationMode.Widgets) {
-                                                    slideInVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> height } + fadeIn(animationSpec = FraisPhysics.FluidSpring) togetherWith
-                                                            slideOutVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> -height } + fadeOut(animationSpec = FraisPhysics.FluidSpring)
-                                                } else {
-                                                    slideInVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> -height } + fadeIn(animationSpec = FraisPhysics.FluidSpring) togetherWith
-                                                            slideOutVertically(animationSpec = FraisPhysics.FluidIntSpring) { height -> height } + fadeOut(animationSpec = FraisPhysics.FluidSpring)
-                                                }.using(SizeTransform(clip = false))
-                                            },
-                                            label = "mode_switch"
-                                        ) { mode ->
-                                            if (mode == NavigationMode.Private) {
-                                                PrivateSpaceScreen(homeViewModel)
-                                            } else {
-                                                WidgetPage()
-                                            }
+                                        if (navigationMode == NavigationMode.Private) {
+                                            PrivateSpaceScreen(homeViewModel)
+                                        } else {
+                                            WidgetPage()
                                         }
                                     }
                                     else -> {}
@@ -664,9 +680,11 @@ fun FraisMainUI(
 
             @OptIn(ExperimentalMaterial3Api::class)
             if (showNumpadSheet) {
+                val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
                 var enteredNumber by remember { mutableStateOf("") }
                 ModalBottomSheet(
                     onDismissRequest = { showNumpadSheet = false },
+                    sheetState = sheetState,
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
                     containerColor = MaterialTheme.colorScheme.surface
                 ) {
@@ -697,19 +715,14 @@ fun FraisMainUI(
 
             val activeCall by CallManager.activeCall.collectAsState()
             val isInCall = CallManager.isCallingActive || activeCall != null
-            val isRinging = activeCall?.state == android.telecom.Call.STATE_RINGING
             val isExpanded = CallManager.isCallScreenExpanded
 
             if (isInCall && isExpanded) {
                 Box(modifier = Modifier.fillMaxSize().zIndex(100f)) {
-                    if (isRinging) {
-                        InCallOverlay()
-                    } else {
-                        CallInterfaceScreen(
-                            contact = CallManager.outgoingContact,
-                            onEndCall = { CallManager.endCall() }
-                        )
-                    }
+                    CallInterfaceScreen(
+                        contact = CallManager.outgoingContact,
+                        onEndCall = { CallManager.endCall() }
+                    )
                 }
             }
         }
@@ -743,7 +756,7 @@ fun CompactDock(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier
             .liquidGlass(backdrop)
-            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         // Left Button: Settings (Distinct Action)
         Surface(
@@ -751,13 +764,13 @@ fun CompactDock(
             color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f),
             shape = CircleShape,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-            modifier = Modifier.size(44.dp)
+            modifier = Modifier.size(48.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.Default.Settings,
                     contentDescription = "Settings",
-                    modifier = Modifier.size(19.dp),
+                    modifier = Modifier.size(21.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -767,13 +780,13 @@ fun CompactDock(
         Surface(
             color = Color.Transparent,
             shape = CircleShape,
-            modifier = Modifier.height(48.dp)
+            modifier = Modifier.height(56.dp)
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val dockSlots = listOf(Screen.Home, Screen.PrivateSpace, Screen.Games)
+                val dockSlots = listOf(Screen.Games, Screen.PrivateSpace, Screen.Home)
                 val haptics = LocalHapticFeedback.current
                 
                 dockSlots.forEach { slot ->
@@ -811,12 +824,12 @@ fun CompactDock(
                                     detectVerticalDragGestures(
                                         onVerticalDrag = { change, dragAmount ->
                                             change.consume()
-                                            if (dragAmount < -15) { // UP -> Dialer
+                                            if (dragAmount < -10) { // UP -> Dialer
                                                 if (homeNavigationMode != HomeNavigationMode.Dialer) {
                                                     onHomeNavigationModeChange(HomeNavigationMode.Dialer)
                                                 }
                                                 if (!isSelected) onScreenSelect(slot)
-                                            } else if (dragAmount > 15) { // DOWN -> Home
+                                            } else if (dragAmount > 10) { // DOWN -> Home
                                                 if (homeNavigationMode != HomeNavigationMode.Home) {
                                                     onHomeNavigationModeChange(HomeNavigationMode.Home)
                                                 }
@@ -828,12 +841,12 @@ fun CompactDock(
                                     detectVerticalDragGestures(
                                         onVerticalDrag = { change, dragAmount ->
                                             change.consume()
-                                            if (dragAmount < -15) { // UP
+                                            if (dragAmount < -10) { // UP
                                                 if (navigationMode != NavigationMode.Widgets) {
                                                     onNavigationModeChange(NavigationMode.Widgets)
                                                 }
                                                 if (!isSelected) onScreenSelect(slot)
-                                            } else if (dragAmount > 15) { // DOWN
+                                            } else if (dragAmount > 10) { // DOWN
                                                 if (navigationMode != NavigationMode.Private) {
                                                     onNavigationModeChange(NavigationMode.Private)
                                                 }
@@ -870,7 +883,7 @@ fun CompactDock(
                                     }
                                 )
                             }
-                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         AnimatedContent(
@@ -973,7 +986,7 @@ fun CompactDock(
             shape = CircleShape,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
             modifier = Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .pointerInput(orbitApps, isFacesActive) {
                     detectTapGestures(
                         onTap = {
@@ -1022,7 +1035,7 @@ fun CompactDock(
                 Icon(
                     imageVector = if (isFacesActive) Icons.Default.Add else Icons.Default.Search,
                     contentDescription = if (isFacesActive) "Add Widget" else "Search",
-                    modifier = Modifier.size(19.dp),
+                    modifier = Modifier.size(21.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

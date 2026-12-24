@@ -24,24 +24,16 @@ fun AutoMediaGlyphWidget(
     filterAppCount: Int = appCount,
     systemAppsCount: Int = 0,
     frozenAppsCount: Int = 0,
+    showStatusInfo: Boolean = true,
 ) {
     val mediaState by HMedia.mediaState.collectAsState()
     val activeCall by CallManager.activeCall.collectAsState()
     val isInCall = CallManager.isCallingActive || activeCall != null
     val isMediaPlaying = !isInCall && mediaState.hasSession && mediaState.isPlaying
 
-    AnimatedContent(
-        targetState = isMediaPlaying,
-        transitionSpec = {
-            (fadeIn() + slideInVertically { it / 2 }) togetherWith (fadeOut() + slideOutVertically { -it / 2 })
-        },
-        label = "MediaGlyphSwitch",
-        modifier = modifier.fillMaxWidth()
-    ) { playing ->
-        if (playing) {
-            MediaControlWidget()
-        } else {
-            StatusInfoBarWidget()
-        }
+    if (isMediaPlaying) {
+        MediaControlWidget(modifier = modifier.fillMaxWidth())
+    } else if (showStatusInfo) {
+        StatusInfoBarWidget(modifier = modifier.fillMaxWidth())
     }
 }

@@ -11,6 +11,7 @@ import android.telecom.Call
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -24,12 +25,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.FocusRequester
+import com.khaled.frais.utils.isConference
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.text.font.FontFamily
@@ -41,6 +45,8 @@ import androidx.compose.ui.unit.sp
 import com.khaled.frais.models.AudioRoute
 import com.khaled.frais.models.PhoneState
 import com.khaled.frais.services.CallManager
+import com.khaled.frais.ui.components.GlyphEngine
+import com.khaled.frais.ui.components.GlyphMatrix
 import com.khaled.frais.ui.theme.NothingRed
 import com.khaled.frais.utils.getStateCompat
 import kotlinx.coroutines.delay
@@ -69,7 +75,8 @@ fun CallInterfaceScreen(
         AudioRoute.BLUETOOTH -> Icons.Default.BluetoothAudio
         else -> Icons.AutoMirrored.Filled.VolumeUp
     }
-    var isOnHold by remember { mutableStateOf(false) }
+    var isOnHoldState by remember { mutableStateOf(false) }
+    var isMergeActive by remember { mutableStateOf(false) }
     var showKeypadSheet by remember { mutableStateOf(false) }
     var dtmfDigits by remember { mutableStateOf("") }
 
@@ -115,10 +122,16 @@ fun CallInterfaceScreen(
         }
     }
 
+    val isCallHolding = callState == Call.STATE_HOLDING || activeCall?.getStateCompat() == Call.STATE_HOLDING
+    val isHoldActive = isOnHoldState || isCallHolding
+    val isConferenceCall = activeCall?.isConference() == true
+    val isMergedNow = isMergeActive || isConferenceCall
+
     val timeFormatted = String.format("%02d:%02d", secondsElapsed / 60, secondsElapsed % 60)
 
     val statusText = when {
-        isOnHold -> "ON HOLD • $timeFormatted"
+        isHoldActive -> "ON HOLD • $timeFormatted"
+        isMergedNow -> "CONFERENCE CALL • $timeFormatted"
         isAnswered -> "CONNECTED • $timeFormatted"
         isRinging -> "INCOMING CALL"
         activeCall?.getStateCompat() == Call.STATE_DIALING -> "DIALING..."
@@ -254,22 +267,50 @@ fun CallInterfaceScreen(
                         .padding(vertical = 16.dp)
                 ) {
                     // Contact Avatar Badge
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        border = BorderStroke(
-                            2.dp,
-                            if (isRinging) NothingRed else MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                        ),
-                        modifier = Modifier.size(110.dp)
+                    // GlyphMatrix Avatar Centerpiece with Ambient Glow & Concentric Rings
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.size(130.dp)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = (effectiveContact.name.take(1)).uppercase(),
-                                style = MaterialTheme.typography.displayMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                        Box(
+                            modifier = Modifier
+                                .size(110.dp)
+                                .background(
+                                    Brush.radialGradient(
+                                        colors = listOf(
+                                            (if (isRinging) NothingRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.25f),
+                                            Color.Transparent
+                                        )
+                                    ),
+                                    shape = CircleShape
+                                )
+                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, (if (isRinging) NothingRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.3f)),
+                            modifier = Modifier.size(120.dp)
+                        ) {}
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
+                            border = BorderStroke(
+                                1.5.dp,
+                                if (isRinging) NothingRed else MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+                            ),
+                            modifier = Modifier.size(96.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                val initial = effectiveContact.name.take(1).uppercase()
+                                Text(
+                                    text = initial.ifBlank { "?" },
+                                    style = MaterialTheme.typography.displaySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontFamily.Monospace,
+                                    letterSpacing = 2.sp,
+                                    color = if (isRinging) NothingRed else MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                     }
 
@@ -295,10 +336,30 @@ fun CallInterfaceScreen(
 
                     Spacer(Modifier.height(20.dp))
 
+                    val infiniteTransition = rememberInfiniteTransition(label = "StatusPillAnimation")
+                    val dotAlpha by infiniteTransition.animateFloat(
+                        initialValue = 0.3f,
+                        targetValue = 1f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(durationMillis = 750, easing = LinearEasing),
+                            repeatMode = RepeatMode.Reverse
+                        ),
+                        label = "DotAlpha"
+                    )
+                    val pillAlpha by infiniteTransition.animateFloat(
+                        initialValue = 0.1f,
+                        targetValue = 0.25f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(durationMillis = 1200, easing = LinearEasing),
+                            repeatMode = RepeatMode.Reverse
+                        ),
+                        label = "PillAlpha"
+                    )
+
                     // Status Badge Pill
                     Surface(
                         shape = RoundedCornerShape(24.dp),
-                        color = if (isRinging) NothingRed.copy(alpha = 0.15f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                        color = (if (isRinging) NothingRed else MaterialTheme.colorScheme.primary).copy(alpha = pillAlpha),
                         border = BorderStroke(
                             1.dp,
                             if (isRinging) NothingRed.copy(alpha = 0.6f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
@@ -311,7 +372,9 @@ fun CallInterfaceScreen(
                             Surface(
                                 shape = CircleShape,
                                 color = if (isRinging) NothingRed else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(8.dp)
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .alpha(dotAlpha)
                             ) {}
                             Spacer(Modifier.width(10.dp))
                             Text(
@@ -326,21 +389,82 @@ fun CallInterfaceScreen(
 
                     if (phoneState is PhoneState.TwoCalls) {
                         val twoCalls = phoneState as PhoneState.TwoCalls
-                        val onHoldNumber = twoCalls.onHold.details?.handle?.schemeSpecificPart ?: ""
-                        val onHoldName = remember(onHoldNumber) { CallManager.resolveContactName(context, onHoldNumber) }
-                        Spacer(Modifier.height(14.dp))
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-                        ) {
-                            Text(
-                                text = "ON HOLD: $onHoldName",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                            )
+                        val ringingCall = if (twoCalls.active.getStateCompat() == Call.STATE_RINGING) twoCalls.active 
+                                          else if (twoCalls.onHold.getStateCompat() == Call.STATE_RINGING) twoCalls.onHold 
+                                          else null
+
+                        if (ringingCall != null) {
+                            val waitingNumber = ringingCall.details?.handle?.schemeSpecificPart ?: ""
+                            val waitingName = remember(waitingNumber) { CallManager.resolveContactName(context, waitingNumber) }
+
+                            Spacer(Modifier.height(14.dp))
+                            Surface(
+                                shape = RoundedCornerShape(18.dp),
+                                color = NothingRed.copy(alpha = 0.15f),
+                                border = BorderStroke(1.dp, NothingRed.copy(alpha = 0.5f))
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        text = "CALL WAITING: ${waitingName.ifBlank { waitingNumber }}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = NothingRed,
+                                        letterSpacing = 1.sp
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Button(
+                                            onClick = {
+                                                isMergeActive = true
+                                                CallManager.merge()
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF34C759)),
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.height(36.dp)
+                                        ) {
+                                            Icon(Icons.AutoMirrored.Filled.CallMerge, contentDescription = "Merge", modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("ANSWER & MERGE", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                        }
+
+                                        Button(
+                                            onClick = {
+                                                CallManager.reject()
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = NothingRed),
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.height(36.dp)
+                                        ) {
+                                            Icon(Icons.Default.CallEnd, contentDescription = "Decline", modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("DECLINE", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            val onHoldNumber = twoCalls.onHold.details?.handle?.schemeSpecificPart ?: ""
+                            val onHoldName = remember(onHoldNumber) { CallManager.resolveContactName(context, onHoldNumber) }
+                            Spacer(Modifier.height(14.dp))
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (isMergedNow) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                border = BorderStroke(1.dp, if (isMergedNow) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                            ) {
+                                Text(
+                                    text = if (isMergedNow) "CONFERENCE CALL (2 PEOPLE)" else "ON HOLD: $onHoldName",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isMergedNow) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -371,7 +495,16 @@ fun CallInterfaceScreen(
                                 label = audioLabel,
                                 isActive = isSpeakerOn,
                                 onClick = {
-                                    showAudioMenu = true
+                                    if (CallManager.isBluetoothConnected()) {
+                                        showAudioMenu = true
+                                    } else {
+                                        val nextRoute = if (currentRoute == AudioRoute.SPEAKER) {
+                                            android.telecom.CallAudioState.ROUTE_EARPIECE
+                                        } else {
+                                            android.telecom.CallAudioState.ROUTE_SPEAKER
+                                        }
+                                        CallManager.setAudioRoute(nextRoute)
+                                    }
                                 }
                             )
                             if (showAudioMenu) {
@@ -382,11 +515,11 @@ fun CallInterfaceScreen(
                             }
                         }
                         NothingCallControlButton(
-                            icon = if (isOnHold) Icons.Default.PlayArrow else Icons.Default.Pause,
-                            label = if (isOnHold) "RESUME" else "HOLD",
-                            isActive = isOnHold,
+                            icon = if (isHoldActive) Icons.Default.PlayArrow else Icons.Default.Pause,
+                            label = if (isHoldActive) "RESUME" else "HOLD",
+                            isActive = isHoldActive,
                             onClick = {
-                                isOnHold = CallManager.toggleHold()
+                                isOnHoldState = CallManager.toggleHold()
                             }
                         )
                         NothingCallControlButton(
@@ -408,13 +541,19 @@ fun CallInterfaceScreen(
                                 icon = Icons.Default.SwapCalls,
                                 label = "SWAP",
                                 isActive = false,
-                                onClick = { CallManager.swap() }
+                                onClick = {
+                                    isMergeActive = false
+                                    CallManager.swap()
+                                }
                             )
                             NothingCallControlButton(
                                 icon = Icons.AutoMirrored.Filled.CallMerge,
                                 label = "MERGE",
-                                isActive = false,
-                                onClick = { CallManager.merge() }
+                                isActive = isMergedNow,
+                                onClick = {
+                                    isMergeActive = true
+                                    CallManager.merge()
+                                }
                             )
                         }
                     }
@@ -494,8 +633,10 @@ fun CallInterfaceScreen(
 
         // In-Call Dialpad Sheet
         if (showKeypadSheet) {
+            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ModalBottomSheet(
                 onDismissRequest = { showKeypadSheet = false },
+                sheetState = sheetState,
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
@@ -517,12 +658,17 @@ fun CallInterfaceScreen(
                         enteredNumber = dtmfDigits,
                         onDigitClick = { digit ->
                             dtmfDigits += digit
-                            CallManager.keypad(digit.first())
+                            if (digit.isNotEmpty()) {
+                                CallManager.keypad(digit.first())
+                            }
                         },
                         onDeleteClick = {
                             if (dtmfDigits.isNotEmpty()) dtmfDigits = dtmfDigits.dropLast(1)
                         },
                         onCallClick = {
+                            if (dtmfDigits.isNotBlank()) {
+                                CallManager.sendDtmfString(dtmfDigits)
+                            }
                             showKeypadSheet = false
                         }
                     )

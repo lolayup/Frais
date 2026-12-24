@@ -20,7 +20,7 @@ import rikka.shizuku.ShizukuBinderWrapper
 import rikka.shizuku.SystemServiceHelper
 
 object HShizuku {
-    val isRoot get() = Shizuku.getUid() == 0
+    val isRoot get() = RootHelper.isRootAvailable() || runCatching { Shizuku.getUid() == 0 }.getOrDefault(false)
     private val callerPackage get() = if (isRoot) BuildConfig.APPLICATION_ID else "com.android.shell"
 
     internal fun asInterface(className: String, original: IBinder?): Any? {
@@ -40,37 +40,47 @@ object HShizuku {
     }
 
     val lockScreen: Boolean
-        get() = runCatching {
-            val input = asInterface("android.hardware.input.IInputManager", Context.INPUT_SERVICE) ?: return false
-            val inject = input::class.java.getMethod(
-                "injectInputEvent", InputEvent::class.java, Int::class.java
-            )
-            val now = SystemClock.uptimeMillis()
-            inject.invoke(
-                input, KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_POWER, 0), 0
-            )
-            inject.invoke(
-                input, KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_POWER, 0), 0
+        get() {
+            if (RootHelper.isRootAvailable()) {
+                return RootHelper.execute("input keyevent KEYCODE_POWER").first == 0
+            }
+            return runCatching {
+                val input = asInterface("android.hardware.input.IInputManager", Context.INPUT_SERVICE) ?: return false
+                val inject = input::class.java.getMethod(
+                    "injectInputEvent", InputEvent::class.java, Int::class.java
+                )
+                val now = SystemClock.uptimeMillis()
+                inject.invoke(
+                    input, KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_POWER, 0), 0
+                )
+                inject.invoke(
+                    input, KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_POWER, 0), 0
+                )
+                true
+            }.getOrElse {
+                HLog.e(it)
+                false
+            }
+        }
+
+    fun forceStopApp(packageName: String): Boolean {
+        if (RootHelper.isRootAvailable()) {
+            return RootHelper.execute("am force-stop $packageName").first == 0
+        }
+        return runCatching {
+            val am = asInterface("android.app.IActivityManager", Context.ACTIVITY_SERVICE) ?: return false
+            if (HTarget.P) HiddenApiBypass.invoke(
+                am::class.java, am, "forceStopPackage", packageName, HPackages.myUserId
+            ) else am::class.java.getMethod(
+                "forceStopPackage", String::class.java, Int::class.java
+            ).invoke(
+                am, packageName, HPackages.myUserId
             )
             true
         }.getOrElse {
             HLog.e(it)
             false
         }
-
-    fun forceStopApp(packageName: String): Boolean = runCatching {
-        val am = asInterface("android.app.IActivityManager", Context.ACTIVITY_SERVICE) ?: return false
-        if (HTarget.P) HiddenApiBypass.invoke(
-            am::class.java, am, "forceStopPackage", packageName, HPackages.myUserId
-        ) else am::class.java.getMethod(
-            "forceStopPackage", String::class.java, Int::class.java
-        ).invoke(
-            am, packageName, HPackages.myUserId
-        )
-        true
-    }.getOrElse {
-        HLog.e(it)
-        false
     }
 
     fun getRunningServices(max: Int = 100): List<String> = runCatching {
@@ -85,6 +95,11 @@ object HShizuku {
     fun setAppDisabled(packageName: String, disabled: Boolean): Boolean {
         HPackages.getApplicationInfoOrNull(packageName) ?: return false
         if (disabled) forceStopApp(packageName)
+        if (RootHelper.isRootAvailable()) {
+            val cmd = if (disabled) "pm disable $packageName" else "pm enable $packageName"
+            RootHelper.execute(cmd)
+            return HPackages.isAppDisabled(packageName) == disabled
+        }
         runCatching {
             val pm = asInterface("android.content.pm.IPackageManager", "package") ?: return false
             val newState = when {
@@ -358,6 +373,9 @@ object HShizuku {
     }
 
     fun execute(command: String, root: Boolean = isRoot): Pair<Int, String?> = runCatching {
+        if (RootHelper.isRootAvailable()) {
+            return RootHelper.execute(command)
+        }
         if (!root && !ShizukuHelper.isShizukuGranted()) {
             return 1 to "Shizuku permission not granted or service unavailable"
         }
@@ -367,7 +385,13 @@ object HShizuku {
             .run {
                 waitFor() to inputStream.text.ifBlank { errorStream.text }.also { destroy() }
             }
-    }.getOrElse { 1 to (it.message ?: it.stackTraceToString()) }
+    }.getOrElse { 
+        if (RootHelper.isRootAvailable()) {
+            RootHelper.execute(command)
+        } else {
+            1 to (it.message ?: it.stackTraceToString())
+        }
+    }
 
     private val ParcelFileDescriptor.text
         get() = ParcelFileDescriptor.AutoCloseInputStream(this).use { it.bufferedReader().readText() }

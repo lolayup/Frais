@@ -14,13 +14,13 @@ object ShizukuHelper {
 
     fun isShizukuAvailable(): Boolean {
         return runCatching {
-            Shizuku.pingBinder() && Shizuku.getBinder() != null
+            (Shizuku.pingBinder() && Shizuku.getBinder() != null) || RootHelper.isRootAvailable()
         }.getOrDefault(false)
     }
 
     fun isShizukuGranted(): Boolean {
         return runCatching {
-            isShizukuAvailable() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+            RootHelper.isRootAvailable() || (isShizukuAvailable() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED)
         }.getOrDefault(false)
     }
 
