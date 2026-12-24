@@ -1,0 +1,4 @@
+#Fri Dec 25 01:38:40 EET 2026
+base.0=/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex
+path.0=classes.dex
+renamed.0=classes.dex

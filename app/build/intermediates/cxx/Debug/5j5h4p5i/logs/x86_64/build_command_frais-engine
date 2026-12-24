@@ -1,0 +1,5 @@
+#!/bin/sh
+'/home/lola/Android/Sdk/cmake/3.22.1/bin/ninja' \
+  '-C' \
+  '/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/5j5h4p5i/x86_64' \
+  'frais-engine'

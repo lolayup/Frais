@@ -1,0 +1,1 @@
+/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/cxx/RelWithDebInfo/3d1r1q20/obj/x86_64

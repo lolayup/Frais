@@ -1,0 +1,2 @@
+ninja: Entering directory `/home/lola/AndroidStudioProjects/Frais/app/.cxx/RelWithDebInfo/3d1r1q20/x86_64'
+ninja: no work to do.

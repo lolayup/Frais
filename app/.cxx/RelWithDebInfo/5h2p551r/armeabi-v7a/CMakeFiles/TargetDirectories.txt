@@ -1,0 +1,3 @@
+/home/lola/AndroidStudioProjects/Frais/app/.cxx/RelWithDebInfo/5h2p551r/armeabi-v7a/CMakeFiles/frais-engine.dir
+/home/lola/AndroidStudioProjects/Frais/app/.cxx/RelWithDebInfo/5h2p551r/armeabi-v7a/CMakeFiles/edit_cache.dir
+/home/lola/AndroidStudioProjects/Frais/app/.cxx/RelWithDebInfo/5h2p551r/armeabi-v7a/CMakeFiles/rebuild_cache.dir

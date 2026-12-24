@@ -1,0 +1,1090 @@
+-- Merging decision tree log ---
+action#com.khaled.frais.action.LAUNCH
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:168:17-72
+	android:name
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:168:25-70
+action#com.khaled.frais.action.FREEZE
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:169:17-72
+	android:name
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:169:25-70
+action#com.khaled.frais.action.UNFREEZE
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:170:17-74
+	android:name
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:170:25-72
+action#com.khaled.frais.action.FREEZE_CATEGORY
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:171:17-81
+	android:name
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:171:25-79
+action#com.khaled.frais.action.UNFREEZE_CATEGORY
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:172:17-83
+	android:name
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:172:25-81
+action#com.khaled.frais.action.FREEZE_ALL
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:173:17-76
+	android:name
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:173:25-74
+action#com.khaled.frais.action.UNFREEZE_ALL
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:174:17-78
+	android:name
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:174:25-76
+action#com.khaled.frais.action.FREEZE_NON_WHITELISTED
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:175:17-88
+	android:name
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:175:25-86
+action#com.khaled.frais.action.FREEZE_AUTO
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:176:17-77
+	android:name
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:176:25-75
+action#com.khaled.frais.action.LOCK
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:177:17-70
+	android:name
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:177:25-68
+action#com.khaled.frais.action.LOCK_FREEZE
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:178:17-77
+	android:name
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:178:25-75
+provider#androidx.core.content.FileProvider
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:234:9-242:20
+	android:grantUriPermissions
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:238:17-51
+	android:authorities
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:236:17-68
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:237:17-41
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:235:17-66
+manifest
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:2:1-247:12
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:2:1-247:12
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:2:1-247:12
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:2:1-247:12
+MERGED from [androidx.databinding:viewbinding:9.5.1] /home/lola/.gradle/caches/9.7.0/transforms/5708e5baef8cd798d936d79c453b33da/transformed/viewbinding-9.5.1/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.android.material:material:1.13.0] /home/lola/.gradle/caches/9.7.0/transforms/83ed324343927a6e824cc47c51a578c1/transformed/material-1.13.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.appcompat:appcompat-resources:1.7.1] /home/lola/.gradle/caches/9.7.0/transforms/4ced9a84f4edb3006431d5253de0e789/transformed/appcompat-resources-1.7.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.biometric:biometric-ktx:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/006a206b7639fc671f4bc0eb4c596db6/transformed/biometric-ktx-1.2.0-alpha05/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.biometric:biometric:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/4c115dba3b710303a560e4ea285bc85f/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.preference:preference-ktx:1.2.1] /home/lola/.gradle/caches/9.7.0/transforms/8a50e6924ec9fb968a085fa85196f66b/transformed/preference-ktx-1.2.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.preference:preference:1.2.1] /home/lola/.gradle/caches/9.7.0/transforms/073b32e798cceb2abf79449f054e77ca/transformed/preference-1.2.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/lola/.gradle/caches/9.7.0/transforms/a8cb053696999de2805806a9e07ed57a/transformed/constraintlayout-2.1.0/AndroidManifest.xml:2:1-11:12
+MERGED from [androidx.appcompat:appcompat:1.7.1] /home/lola/.gradle/caches/9.7.0/transforms/326626f4a3aebafbe240656d2746ad41/transformed/appcompat-1.7.1/AndroidManifest.xml:2:1-7:12
+MERGED from [me.zhanghai.compose.preference:library:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/89d4bfd4907bb5646ee633713358e5eb/transformed/library-1.1.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.fragment:fragment-ktx:1.3.6] /home/lola/.gradle/caches/9.7.0/transforms/7f2f7ea93664765bc6b6f9418b2fae30/transformed/fragment-ktx-1.3.6/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b98315dbebedf0e0d9fca4cf9473d16b/transformed/viewpager2-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.fragment:fragment:1.5.4] /home/lola/.gradle/caches/9.7.0/transforms/059be26a383437b8b89b5fcd84c6607a/transformed/fragment-1.5.4/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/146978e8a2a46ca4ce301d2f3ef757a9/transformed/drawerlayout-1.1.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/e4b223fd8caac5bf03480979c0567abd/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.slidingpanelayout:slidingpanelayout:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/2336003ec3217f0aa0967157b6f8192d/transformed/slidingpanelayout-1.2.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.navigation:navigation-runtime-android:2.9.6] /home/lola/.gradle/caches/9.7.0/transforms/7963b6701590a4b7383c1375a9e59ecf/transformed/navigation-runtime-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.navigation:navigation-common-android:2.9.6] /home/lola/.gradle/caches/9.7.0/transforms/ad1d94966d5363bcfe297d38e24790df/transformed/navigation-common-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.navigation:navigation-compose-android:2.9.6] /home/lola/.gradle/caches/9.7.0/transforms/b59c8f99d4fa4104b16a449907c9eee4/transformed/navigation-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [io.github.kyant0:backdrop:1.0.6] /home/lola/.gradle/caches/9.7.0/transforms/5dda48dcad6e7cf67c153d28d0b97804/transformed/backdrop-1.0.6/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material3:material3-android:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/03fcac3aee53ba81da5a8ec617f8f36d/transformed/material3/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.material:material-ripple-android:1.10.0] /home/lola/.gradle/caches/9.7.0/transforms/ca313bb00ac01eee9e82167915b9305a/transformed/material-ripple/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-core-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/89f2d92857ca7b8af4f217a873b692c5/transformed/animation-core/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/fcfc8f6e30c8c4eb6a3a0537c1613365/transformed/animation/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/c15cfb3722331f4ce3fabecac7fbc362/transformed/foundation-layout/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/c19e46024d5e0688154322228bdda0e5/transformed/foundation/AndroidManifest.xml:2:1-7:12
+MERGED from [io.github.kyant0:shapes-android:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/e08923a3d66792ca8a61912dfdbdccc6/transformed/shapes/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-unit-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/63ea548153b69cf1d9868c716b5edee7/transformed/ui-unit/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-geometry-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/258d15c27cddd5c8e78736769fd99e27/transformed/ui-geometry/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/d4dc0d3975d7154cad78dd86f89401fb/transformed/ui-tooling-preview/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.ui:ui-util-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/e203b356fea6c9b67a0d7ef2b9dc0d07/transformed/ui-util/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-text-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/5229857117f2bdd8b0efe981d021eb31/transformed/ui-text/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-graphics-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/1db99a14c3c25bc7e81e488aea8486ca/transformed/ui-graphics/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity:1.8.2] /home/lola/.gradle/caches/9.7.0/transforms/e4ccdc28a7c55000f633fd4da1306535/transformed/activity-1.8.2/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.activity:activity-ktx:1.8.2] /home/lola/.gradle/caches/9.7.0/transforms/7ff90864f5cc340fa3910f264d3d79f8/transformed/activity-ktx-1.8.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity-compose:1.8.2] /home/lola/.gradle/caches/9.7.0/transforms/fe5098f5a559ef7bd98ec3dfaa3eca97/transformed/activity-compose-1.8.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-icons-extended-android:1.7.8] /home/lola/.gradle/caches/9.7.0/transforms/c0d8da38bdcb1f4071dbaeebd36031d3/transformed/material-icons-extended-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.8] /home/lola/.gradle/caches/9.7.0/transforms/9c7358fa5b6edd349e449d6eb5397fe2/transformed/material-icons-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-annotation-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/f2540cbc00df21e4e16bcb694f454b08/transformed/runtime-annotation/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-retain-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/2fd9004f96eae8b6e2b8bf16ea6a4e5f/transformed/runtime-retain/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.palette:palette-ktx:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b7725e42d4933126029b22d5583d69b5/transformed/palette-ktx-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.palette:palette:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/740f1cd0fc7aef11397453ac589de88b/transformed/palette-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/205f27bd6e917c00a12809d7f69827be/transformed/legacy-support-core-utils-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.loader:loader:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/a2caa37ec60eac8f4a171efc12efee25/transformed/loader-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.work:work-runtime-ktx:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/36efcea821db225a1a04dd378ff17376/transformed/work-runtime-ktx-2.11.2/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:17:1-83:12
+MERGED from [androidx.emoji2:emoji2-views-helper:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/03500abd586dba4466fe0e909d63e187/transformed/emoji2-views-helper-1.4.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/019f9f4f85434a0d9abe2b75f64bd276/transformed/lifecycle-runtime-ktx/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/7de4822d51749709e651779724005b18/transformed/lifecycle-viewmodel-ktx-2.9.4/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-service:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/4a7bfb19a058bdfb7b45e9fc0d633e79/transformed/lifecycle-service-2.9.4/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/d5deffe5f812b0c3a913c8c18a93cf16/transformed/lifecycle-livedata-core-ktx-2.9.4/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/45da353ac58b837211c59902772fcdd8/transformed/lifecycle-livedata-core-2.9.4/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/3db5e6168cd47c0bad1cbfed61a10801/transformed/lifecycle-livedata-2.9.4/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6ec49b9c7e5a930e1a1e602e0e9d711c/transformed/lifecycle-viewmodel-savedstate-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/18bc7c39e451dd475ad5654067f81dd7/transformed/lifecycle-viewmodel-2.9.4/AndroidManifest.xml:2:1-5:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/4f812ced8db38a9706a72797ae1098d6/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/d6ef12a8172c603227d2e2325c651ceb/transformed/lifecycle-runtime-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/86f3eb00491a7ede7997ed9c4c6610e3/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.savedstate:savedstate-ktx:1.3.3] /home/lola/.gradle/caches/9.7.0/transforms/6f290a777128e064297c3718df31ce28/transformed/savedstate-ktx-1.3.3/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.savedstate:savedstate-android:1.3.3] /home/lola/.gradle/caches/9.7.0/transforms/c6278708e1629f2cf772037c54c473fe/transformed/savedstate-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.savedstate:savedstate-compose-android:1.3.3] /home/lola/.gradle/caches/9.7.0/transforms/f918234a9beb633f09123d376d3039c0/transformed/savedstate-compose/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/7614a13e92718f84c4702aadbdb3043f/transformed/runtime/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/f3e4c048bb901fdc025448b6da65e986/transformed/runtime-saveable/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/fc220882575073902fb2483ed6619e6e/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/eea2aaea5279f0e3ebddb06b7cda4420/transformed/ui/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.transition:transition:1.6.0] /home/lola/.gradle/caches/9.7.0/transforms/b37657275a209d92f0d0a150852dee30/transformed/transition-1.6.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/4f4604910cf203b8ab783e31387b2f56/transformed/dynamicanimation-1.1.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.recyclerview:recyclerview:1.2.1] /home/lola/.gradle/caches/9.7.0/transforms/d0c7aa290b0cb700495e82043e148245/transformed/recyclerview-1.2.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/4a93488afc554fbfbe94fcbba7ed8bc1/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/28ad501b92776eb7c3ce588b9a04965a/transformed/vectordrawable-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b4eec73ab149017ce5415ae060f2f706/transformed/viewpager-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.customview:customview:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/770db77874a57d7ed69fee662718325a/transformed/customview-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.window:window-core-android:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/fbd5eb2e27c3e7ca8c0f6ea49e2c0173/transformed/window-core/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:17:1-31:12
+MERGED from [androidx.autofill:autofill:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/bd3d668501a626fbd58d603851f8f6c4/transformed/autofill-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/lola/.gradle/caches/9.7.0/transforms/9ca99c58803ecfe27676ff151073ee43/transformed/graphics-path-1.0.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:17:1-30:12
+MERGED from [androidx.graphics:graphics-shapes-android:1.0.1] /home/lola/.gradle/caches/9.7.0/transforms/dcc97a1f4977f2aa81c71edafa572408/transformed/graphics-shapes-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/c0489f91bf44b26f0bcbd6f36eb2b4b6/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:17:1-23:12
+MERGED from [androidx.core:core-ktx:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/c98cc2e6757187db4df9d76ef0f43e3d/transformed/core-ktx-1.17.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:17:1-31:12
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/lola/.gradle/caches/9.7.0/transforms/b4f2f9fae6ab4dd30ea894c420c89016/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core-viewtree:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b33e5f263e1b7ba8135933adc8785ea0/transformed/core-viewtree-1.0.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:17:1-55:12
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/6ff9c4c2ca9b875a5f3e7d83e13f5410/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.tracing:tracing:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/9964ea8fbe06727f604442a60d1c1d76/transformed/tracing-1.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.tracing:tracing-ktx:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/57252705a5b9a19ad0ef4f9253958317/transformed/tracing-ktx-1.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/de2b48f3ed16e3ef6c8923ef96265446/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.sqlite:sqlite-framework-android:2.5.0] /home/lola/.gradle/caches/9.7.0/transforms/f89c501556e00124161af8caf427088e/transformed/sqlite-framework-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.sqlite:sqlite-android:2.5.0] /home/lola/.gradle/caches/9.7.0/transforms/f5c566f6d5cd8ec52c7925ed75de733a/transformed/sqlite-release/AndroidManifest.xml:17:1-22:12
+MERGED from [dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:2:1-16:12
+MERGED from [dev.rikka.shizuku:api:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/a1a5ec46bf0bfa2b1da9785bdc2791ef/transformed/api-13.1.5/AndroidManifest.xml:2:1-7:12
+MERGED from [me.zhanghai.android.appiconloader:appiconloader:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/2f2b3d84f428ac2d17695c48272a2036/transformed/appiconloader-1.5.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/4b34a685f9a80929465e9c206940f64b/transformed/cursoradapter-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.cardview:cardview:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/0c2e67f175c1daaff831fe6cba39fa72/transformed/cardview-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [dev.rikka.shizuku:shared:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/5a03cf96032da2a594cd6116eba445ee/transformed/shared-13.1.5/AndroidManifest.xml:2:1-7:12
+MERGED from [me.zhanghai.android.appiconloader:appiconloader-iconloaderlib:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/d55c38e2e682e8c7399fad0b831f9c9b/transformed/appiconloader-iconloaderlib-1.5.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/8c02d67e1c73195ea7f4cb6c8a63c3c3/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/lola/.gradle/caches/9.7.0/transforms/910f82a05798b04b6b21488b0b0d27c6/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.documentfile:documentfile:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/ed267e9aae5f5a27f892c1f40ac98154/transformed/documentfile-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/eb16d596af5c38bad17b832d8fecdebf/transformed/localbroadcastmanager-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.print:print:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/4298700ede69633b09f0faf0819b4c06/transformed/print-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:2:1-17:12
+MERGED from [org.lsposed.hiddenapibypass:hiddenapibypass:6.1] /home/lola/.gradle/caches/9.7.0/transforms/902bde38b97377c0a84d28eb8b87cd74/transformed/hiddenapibypass-6.1/AndroidManifest.xml:2:1-7:12
+MERGED from [dev.rikka.shizuku:aidl:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/89b6be152a236fea4317bfb3f814be32/transformed/aidl-13.1.5/AndroidManifest.xml:2:1-7:12
+	package
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+	xmlns:tools
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:3:11-57
+	android:versionCode
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:2:11-69
+uses-sdk
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:5:5-81
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:5:5-81
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:5:5-81
+MERGED from [androidx.databinding:viewbinding:9.5.1] /home/lola/.gradle/caches/9.7.0/transforms/5708e5baef8cd798d936d79c453b33da/transformed/viewbinding-9.5.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.databinding:viewbinding:9.5.1] /home/lola/.gradle/caches/9.7.0/transforms/5708e5baef8cd798d936d79c453b33da/transformed/viewbinding-9.5.1/AndroidManifest.xml:5:5-44
+MERGED from [com.google.android.material:material:1.13.0] /home/lola/.gradle/caches/9.7.0/transforms/83ed324343927a6e824cc47c51a578c1/transformed/material-1.13.0/AndroidManifest.xml:20:5-44
+MERGED from [com.google.android.material:material:1.13.0] /home/lola/.gradle/caches/9.7.0/transforms/83ed324343927a6e824cc47c51a578c1/transformed/material-1.13.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.7.1] /home/lola/.gradle/caches/9.7.0/transforms/4ced9a84f4edb3006431d5253de0e789/transformed/appcompat-resources-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.7.1] /home/lola/.gradle/caches/9.7.0/transforms/4ced9a84f4edb3006431d5253de0e789/transformed/appcompat-resources-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.biometric:biometric-ktx:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/006a206b7639fc671f4bc0eb4c596db6/transformed/biometric-ktx-1.2.0-alpha05/AndroidManifest.xml:5:5-44
+MERGED from [androidx.biometric:biometric-ktx:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/006a206b7639fc671f4bc0eb4c596db6/transformed/biometric-ktx-1.2.0-alpha05/AndroidManifest.xml:5:5-44
+MERGED from [androidx.biometric:biometric:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/4c115dba3b710303a560e4ea285bc85f/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:20:5-44
+MERGED from [androidx.biometric:biometric:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/4c115dba3b710303a560e4ea285bc85f/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:20:5-44
+MERGED from [androidx.preference:preference-ktx:1.2.1] /home/lola/.gradle/caches/9.7.0/transforms/8a50e6924ec9fb968a085fa85196f66b/transformed/preference-ktx-1.2.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.preference:preference-ktx:1.2.1] /home/lola/.gradle/caches/9.7.0/transforms/8a50e6924ec9fb968a085fa85196f66b/transformed/preference-ktx-1.2.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.preference:preference:1.2.1] /home/lola/.gradle/caches/9.7.0/transforms/073b32e798cceb2abf79449f054e77ca/transformed/preference-1.2.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.preference:preference:1.2.1] /home/lola/.gradle/caches/9.7.0/transforms/073b32e798cceb2abf79449f054e77ca/transformed/preference-1.2.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/lola/.gradle/caches/9.7.0/transforms/a8cb053696999de2805806a9e07ed57a/transformed/constraintlayout-2.1.0/AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/lola/.gradle/caches/9.7.0/transforms/a8cb053696999de2805806a9e07ed57a/transformed/constraintlayout-2.1.0/AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.appcompat:appcompat:1.7.1] /home/lola/.gradle/caches/9.7.0/transforms/326626f4a3aebafbe240656d2746ad41/transformed/appcompat-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat:1.7.1] /home/lola/.gradle/caches/9.7.0/transforms/326626f4a3aebafbe240656d2746ad41/transformed/appcompat-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [me.zhanghai.compose.preference:library:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/89d4bfd4907bb5646ee633713358e5eb/transformed/library-1.1.1/AndroidManifest.xml:20:5-44
+MERGED from [me.zhanghai.compose.preference:library:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/89d4bfd4907bb5646ee633713358e5eb/transformed/library-1.1.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.fragment:fragment-ktx:1.3.6] /home/lola/.gradle/caches/9.7.0/transforms/7f2f7ea93664765bc6b6f9418b2fae30/transformed/fragment-ktx-1.3.6/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.fragment:fragment-ktx:1.3.6] /home/lola/.gradle/caches/9.7.0/transforms/7f2f7ea93664765bc6b6f9418b2fae30/transformed/fragment-ktx-1.3.6/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b98315dbebedf0e0d9fca4cf9473d16b/transformed/viewpager2-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b98315dbebedf0e0d9fca4cf9473d16b/transformed/viewpager2-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.fragment:fragment:1.5.4] /home/lola/.gradle/caches/9.7.0/transforms/059be26a383437b8b89b5fcd84c6607a/transformed/fragment-1.5.4/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.fragment:fragment:1.5.4] /home/lola/.gradle/caches/9.7.0/transforms/059be26a383437b8b89b5fcd84c6607a/transformed/fragment-1.5.4/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/146978e8a2a46ca4ce301d2f3ef757a9/transformed/drawerlayout-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/146978e8a2a46ca4ce301d2f3ef757a9/transformed/drawerlayout-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/e4b223fd8caac5bf03480979c0567abd/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/e4b223fd8caac5bf03480979c0567abd/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.slidingpanelayout:slidingpanelayout:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/2336003ec3217f0aa0967157b6f8192d/transformed/slidingpanelayout-1.2.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.slidingpanelayout:slidingpanelayout:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/2336003ec3217f0aa0967157b6f8192d/transformed/slidingpanelayout-1.2.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.navigation:navigation-runtime-android:2.9.6] /home/lola/.gradle/caches/9.7.0/transforms/7963b6701590a4b7383c1375a9e59ecf/transformed/navigation-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-runtime-android:2.9.6] /home/lola/.gradle/caches/9.7.0/transforms/7963b6701590a4b7383c1375a9e59ecf/transformed/navigation-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-common-android:2.9.6] /home/lola/.gradle/caches/9.7.0/transforms/ad1d94966d5363bcfe297d38e24790df/transformed/navigation-common-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-common-android:2.9.6] /home/lola/.gradle/caches/9.7.0/transforms/ad1d94966d5363bcfe297d38e24790df/transformed/navigation-common-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-compose-android:2.9.6] /home/lola/.gradle/caches/9.7.0/transforms/b59c8f99d4fa4104b16a449907c9eee4/transformed/navigation-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-compose-android:2.9.6] /home/lola/.gradle/caches/9.7.0/transforms/b59c8f99d4fa4104b16a449907c9eee4/transformed/navigation-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [io.github.kyant0:backdrop:1.0.6] /home/lola/.gradle/caches/9.7.0/transforms/5dda48dcad6e7cf67c153d28d0b97804/transformed/backdrop-1.0.6/AndroidManifest.xml:5:5-44
+MERGED from [io.github.kyant0:backdrop:1.0.6] /home/lola/.gradle/caches/9.7.0/transforms/5dda48dcad6e7cf67c153d28d0b97804/transformed/backdrop-1.0.6/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material3:material3-android:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/03fcac3aee53ba81da5a8ec617f8f36d/transformed/material3/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material3:material3-android:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/03fcac3aee53ba81da5a8ec617f8f36d/transformed/material3/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.10.0] /home/lola/.gradle/caches/9.7.0/transforms/ca313bb00ac01eee9e82167915b9305a/transformed/material-ripple/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.10.0] /home/lola/.gradle/caches/9.7.0/transforms/ca313bb00ac01eee9e82167915b9305a/transformed/material-ripple/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/89f2d92857ca7b8af4f217a873b692c5/transformed/animation-core/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/89f2d92857ca7b8af4f217a873b692c5/transformed/animation-core/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/fcfc8f6e30c8c4eb6a3a0537c1613365/transformed/animation/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/fcfc8f6e30c8c4eb6a3a0537c1613365/transformed/animation/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/c15cfb3722331f4ce3fabecac7fbc362/transformed/foundation-layout/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/c15cfb3722331f4ce3fabecac7fbc362/transformed/foundation-layout/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/c19e46024d5e0688154322228bdda0e5/transformed/foundation/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/c19e46024d5e0688154322228bdda0e5/transformed/foundation/AndroidManifest.xml:5:5-44
+MERGED from [io.github.kyant0:shapes-android:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/e08923a3d66792ca8a61912dfdbdccc6/transformed/shapes/AndroidManifest.xml:5:5-44
+MERGED from [io.github.kyant0:shapes-android:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/e08923a3d66792ca8a61912dfdbdccc6/transformed/shapes/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/63ea548153b69cf1d9868c716b5edee7/transformed/ui-unit/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/63ea548153b69cf1d9868c716b5edee7/transformed/ui-unit/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/258d15c27cddd5c8e78736769fd99e27/transformed/ui-geometry/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/258d15c27cddd5c8e78736769fd99e27/transformed/ui-geometry/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/d4dc0d3975d7154cad78dd86f89401fb/transformed/ui-tooling-preview/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/d4dc0d3975d7154cad78dd86f89401fb/transformed/ui-tooling-preview/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/e203b356fea6c9b67a0d7ef2b9dc0d07/transformed/ui-util/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/e203b356fea6c9b67a0d7ef2b9dc0d07/transformed/ui-util/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/5229857117f2bdd8b0efe981d021eb31/transformed/ui-text/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/5229857117f2bdd8b0efe981d021eb31/transformed/ui-text/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/1db99a14c3c25bc7e81e488aea8486ca/transformed/ui-graphics/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/1db99a14c3c25bc7e81e488aea8486ca/transformed/ui-graphics/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity:1.8.2] /home/lola/.gradle/caches/9.7.0/transforms/e4ccdc28a7c55000f633fd4da1306535/transformed/activity-1.8.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity:1.8.2] /home/lola/.gradle/caches/9.7.0/transforms/e4ccdc28a7c55000f633fd4da1306535/transformed/activity-1.8.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity-ktx:1.8.2] /home/lola/.gradle/caches/9.7.0/transforms/7ff90864f5cc340fa3910f264d3d79f8/transformed/activity-ktx-1.8.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.8.2] /home/lola/.gradle/caches/9.7.0/transforms/7ff90864f5cc340fa3910f264d3d79f8/transformed/activity-ktx-1.8.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-compose:1.8.2] /home/lola/.gradle/caches/9.7.0/transforms/fe5098f5a559ef7bd98ec3dfaa3eca97/transformed/activity-compose-1.8.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-compose:1.8.2] /home/lola/.gradle/caches/9.7.0/transforms/fe5098f5a559ef7bd98ec3dfaa3eca97/transformed/activity-compose-1.8.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-extended-android:1.7.8] /home/lola/.gradle/caches/9.7.0/transforms/c0d8da38bdcb1f4071dbaeebd36031d3/transformed/material-icons-extended-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-extended-android:1.7.8] /home/lola/.gradle/caches/9.7.0/transforms/c0d8da38bdcb1f4071dbaeebd36031d3/transformed/material-icons-extended-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.8] /home/lola/.gradle/caches/9.7.0/transforms/9c7358fa5b6edd349e449d6eb5397fe2/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.8] /home/lola/.gradle/caches/9.7.0/transforms/9c7358fa5b6edd349e449d6eb5397fe2/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-annotation-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/f2540cbc00df21e4e16bcb694f454b08/transformed/runtime-annotation/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-annotation-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/f2540cbc00df21e4e16bcb694f454b08/transformed/runtime-annotation/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-retain-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/2fd9004f96eae8b6e2b8bf16ea6a4e5f/transformed/runtime-retain/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-retain-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/2fd9004f96eae8b6e2b8bf16ea6a4e5f/transformed/runtime-retain/AndroidManifest.xml:5:5-44
+MERGED from [androidx.palette:palette-ktx:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b7725e42d4933126029b22d5583d69b5/transformed/palette-ktx-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.palette:palette-ktx:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b7725e42d4933126029b22d5583d69b5/transformed/palette-ktx-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.palette:palette:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/740f1cd0fc7aef11397453ac589de88b/transformed/palette-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.palette:palette:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/740f1cd0fc7aef11397453ac589de88b/transformed/palette-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/205f27bd6e917c00a12809d7f69827be/transformed/legacy-support-core-utils-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/205f27bd6e917c00a12809d7f69827be/transformed/legacy-support-core-utils-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/a2caa37ec60eac8f4a171efc12efee25/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/a2caa37ec60eac8f4a171efc12efee25/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.work:work-runtime-ktx:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/36efcea821db225a1a04dd378ff17376/transformed/work-runtime-ktx-2.11.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.work:work-runtime-ktx:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/36efcea821db225a1a04dd378ff17376/transformed/work-runtime-ktx-2.11.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:21:5-44
+MERGED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:21:5-44
+MERGED from [androidx.emoji2:emoji2-views-helper:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/03500abd586dba4466fe0e909d63e187/transformed/emoji2-views-helper-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2-views-helper:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/03500abd586dba4466fe0e909d63e187/transformed/emoji2-views-helper-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/019f9f4f85434a0d9abe2b75f64bd276/transformed/lifecycle-runtime-ktx/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/019f9f4f85434a0d9abe2b75f64bd276/transformed/lifecycle-runtime-ktx/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/7de4822d51749709e651779724005b18/transformed/lifecycle-viewmodel-ktx-2.9.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/7de4822d51749709e651779724005b18/transformed/lifecycle-viewmodel-ktx-2.9.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-service:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/4a7bfb19a058bdfb7b45e9fc0d633e79/transformed/lifecycle-service-2.9.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-service:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/4a7bfb19a058bdfb7b45e9fc0d633e79/transformed/lifecycle-service-2.9.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/d5deffe5f812b0c3a913c8c18a93cf16/transformed/lifecycle-livedata-core-ktx-2.9.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/d5deffe5f812b0c3a913c8c18a93cf16/transformed/lifecycle-livedata-core-ktx-2.9.4/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/45da353ac58b837211c59902772fcdd8/transformed/lifecycle-livedata-core-2.9.4/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/45da353ac58b837211c59902772fcdd8/transformed/lifecycle-livedata-core-2.9.4/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/3db5e6168cd47c0bad1cbfed61a10801/transformed/lifecycle-livedata-2.9.4/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/3db5e6168cd47c0bad1cbfed61a10801/transformed/lifecycle-livedata-2.9.4/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6ec49b9c7e5a930e1a1e602e0e9d711c/transformed/lifecycle-viewmodel-savedstate-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6ec49b9c7e5a930e1a1e602e0e9d711c/transformed/lifecycle-viewmodel-savedstate-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/18bc7c39e451dd475ad5654067f81dd7/transformed/lifecycle-viewmodel-2.9.4/AndroidManifest.xml:4:5-43
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/18bc7c39e451dd475ad5654067f81dd7/transformed/lifecycle-viewmodel-2.9.4/AndroidManifest.xml:4:5-43
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/4f812ced8db38a9706a72797ae1098d6/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/4f812ced8db38a9706a72797ae1098d6/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/d6ef12a8172c603227d2e2325c651ceb/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/d6ef12a8172c603227d2e2325c651ceb/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/86f3eb00491a7ede7997ed9c4c6610e3/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/86f3eb00491a7ede7997ed9c4c6610e3/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.3.3] /home/lola/.gradle/caches/9.7.0/transforms/6f290a777128e064297c3718df31ce28/transformed/savedstate-ktx-1.3.3/AndroidManifest.xml:5:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.3.3] /home/lola/.gradle/caches/9.7.0/transforms/6f290a777128e064297c3718df31ce28/transformed/savedstate-ktx-1.3.3/AndroidManifest.xml:5:5-44
+MERGED from [androidx.savedstate:savedstate-android:1.3.3] /home/lola/.gradle/caches/9.7.0/transforms/c6278708e1629f2cf772037c54c473fe/transformed/savedstate-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-android:1.3.3] /home/lola/.gradle/caches/9.7.0/transforms/c6278708e1629f2cf772037c54c473fe/transformed/savedstate-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-compose-android:1.3.3] /home/lola/.gradle/caches/9.7.0/transforms/f918234a9beb633f09123d376d3039c0/transformed/savedstate-compose/AndroidManifest.xml:5:5-44
+MERGED from [androidx.savedstate:savedstate-compose-android:1.3.3] /home/lola/.gradle/caches/9.7.0/transforms/f918234a9beb633f09123d376d3039c0/transformed/savedstate-compose/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/7614a13e92718f84c4702aadbdb3043f/transformed/runtime/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/7614a13e92718f84c4702aadbdb3043f/transformed/runtime/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/f3e4c048bb901fdc025448b6da65e986/transformed/runtime-saveable/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/f3e4c048bb901fdc025448b6da65e986/transformed/runtime-saveable/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/fc220882575073902fb2483ed6619e6e/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/fc220882575073902fb2483ed6619e6e/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/eea2aaea5279f0e3ebddb06b7cda4420/transformed/ui/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.10.3] /home/lola/.gradle/caches/9.7.0/transforms/eea2aaea5279f0e3ebddb06b7cda4420/transformed/ui/AndroidManifest.xml:5:5-44
+MERGED from [androidx.transition:transition:1.6.0] /home/lola/.gradle/caches/9.7.0/transforms/b37657275a209d92f0d0a150852dee30/transformed/transition-1.6.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.transition:transition:1.6.0] /home/lola/.gradle/caches/9.7.0/transforms/b37657275a209d92f0d0a150852dee30/transformed/transition-1.6.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/4f4604910cf203b8ab783e31387b2f56/transformed/dynamicanimation-1.1.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/4f4604910cf203b8ab783e31387b2f56/transformed/dynamicanimation-1.1.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.2.1] /home/lola/.gradle/caches/9.7.0/transforms/d0c7aa290b0cb700495e82043e148245/transformed/recyclerview-1.2.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.recyclerview:recyclerview:1.2.1] /home/lola/.gradle/caches/9.7.0/transforms/d0c7aa290b0cb700495e82043e148245/transformed/recyclerview-1.2.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/4a93488afc554fbfbe94fcbba7ed8bc1/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/4a93488afc554fbfbe94fcbba7ed8bc1/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/28ad501b92776eb7c3ce588b9a04965a/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/28ad501b92776eb7c3ce588b9a04965a/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b4eec73ab149017ce5415ae060f2f706/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b4eec73ab149017ce5415ae060f2f706/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/770db77874a57d7ed69fee662718325a/transformed/customview-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.customview:customview:1.1.0] /home/lola/.gradle/caches/9.7.0/transforms/770db77874a57d7ed69fee662718325a/transformed/customview-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.window:window-core-android:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/fbd5eb2e27c3e7ca8c0f6ea49e2c0173/transformed/window-core/AndroidManifest.xml:5:5-44
+MERGED from [androidx.window:window-core-android:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/fbd5eb2e27c3e7ca8c0f6ea49e2c0173/transformed/window-core/AndroidManifest.xml:5:5-44
+MERGED from [androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.autofill:autofill:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/bd3d668501a626fbd58d603851f8f6c4/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.autofill:autofill:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/bd3d668501a626fbd58d603851f8f6c4/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/lola/.gradle/caches/9.7.0/transforms/9ca99c58803ecfe27676ff151073ee43/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/lola/.gradle/caches/9.7.0/transforms/9ca99c58803ecfe27676ff151073ee43/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.graphics:graphics-shapes-android:1.0.1] /home/lola/.gradle/caches/9.7.0/transforms/dcc97a1f4977f2aa81c71edafa572408/transformed/graphics-shapes-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.graphics:graphics-shapes-android:1.0.1] /home/lola/.gradle/caches/9.7.0/transforms/dcc97a1f4977f2aa81c71edafa572408/transformed/graphics-shapes-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/c0489f91bf44b26f0bcbd6f36eb2b4b6/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/c0489f91bf44b26f0bcbd6f36eb2b4b6/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.core:core-ktx:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/c98cc2e6757187db4df9d76ef0f43e3d/transformed/core-ktx-1.17.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/c98cc2e6757187db4df9d76ef0f43e3d/transformed/core-ktx-1.17.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:21:5-44
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:21:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/lola/.gradle/caches/9.7.0/transforms/b4f2f9fae6ab4dd30ea894c420c89016/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/lola/.gradle/caches/9.7.0/transforms/b4f2f9fae6ab4dd30ea894c420c89016/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-viewtree:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b33e5f263e1b7ba8135933adc8785ea0/transformed/core-viewtree-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-viewtree:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/b33e5f263e1b7ba8135933adc8785ea0/transformed/core-viewtree-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/6ff9c4c2ca9b875a5f3e7d83e13f5410/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/6ff9c4c2ca9b875a5f3e7d83e13f5410/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.tracing:tracing:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/9964ea8fbe06727f604442a60d1c1d76/transformed/tracing-1.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/9964ea8fbe06727f604442a60d1c1d76/transformed/tracing-1.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing-ktx:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/57252705a5b9a19ad0ef4f9253958317/transformed/tracing-ktx-1.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing-ktx:1.2.0] /home/lola/.gradle/caches/9.7.0/transforms/57252705a5b9a19ad0ef4f9253958317/transformed/tracing-ktx-1.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/de2b48f3ed16e3ef6c8923ef96265446/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/de2b48f3ed16e3ef6c8923ef96265446/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.sqlite:sqlite-framework-android:2.5.0] /home/lola/.gradle/caches/9.7.0/transforms/f89c501556e00124161af8caf427088e/transformed/sqlite-framework-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-framework-android:2.5.0] /home/lola/.gradle/caches/9.7.0/transforms/f89c501556e00124161af8caf427088e/transformed/sqlite-framework-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-android:2.5.0] /home/lola/.gradle/caches/9.7.0/transforms/f5c566f6d5cd8ec52c7925ed75de733a/transformed/sqlite-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-android:2.5.0] /home/lola/.gradle/caches/9.7.0/transforms/f5c566f6d5cd8ec52c7925ed75de733a/transformed/sqlite-release/AndroidManifest.xml:20:5-44
+MERGED from [dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:6:5-44
+MERGED from [dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:6:5-44
+MERGED from [dev.rikka.shizuku:api:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/a1a5ec46bf0bfa2b1da9785bdc2791ef/transformed/api-13.1.5/AndroidManifest.xml:5:5-44
+MERGED from [dev.rikka.shizuku:api:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/a1a5ec46bf0bfa2b1da9785bdc2791ef/transformed/api-13.1.5/AndroidManifest.xml:5:5-44
+MERGED from [me.zhanghai.android.appiconloader:appiconloader:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/2f2b3d84f428ac2d17695c48272a2036/transformed/appiconloader-1.5.0/AndroidManifest.xml:20:5-22:41
+MERGED from [me.zhanghai.android.appiconloader:appiconloader:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/2f2b3d84f428ac2d17695c48272a2036/transformed/appiconloader-1.5.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/4b34a685f9a80929465e9c206940f64b/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/4b34a685f9a80929465e9c206940f64b/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cardview:cardview:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/0c2e67f175c1daaff831fe6cba39fa72/transformed/cardview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cardview:cardview:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/0c2e67f175c1daaff831fe6cba39fa72/transformed/cardview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [dev.rikka.shizuku:shared:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/5a03cf96032da2a594cd6116eba445ee/transformed/shared-13.1.5/AndroidManifest.xml:5:5-44
+MERGED from [dev.rikka.shizuku:shared:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/5a03cf96032da2a594cd6116eba445ee/transformed/shared-13.1.5/AndroidManifest.xml:5:5-44
+MERGED from [me.zhanghai.android.appiconloader:appiconloader-iconloaderlib:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/d55c38e2e682e8c7399fad0b831f9c9b/transformed/appiconloader-iconloaderlib-1.5.0/AndroidManifest.xml:20:5-22:41
+MERGED from [me.zhanghai.android.appiconloader:appiconloader-iconloaderlib:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/d55c38e2e682e8c7399fad0b831f9c9b/transformed/appiconloader-iconloaderlib-1.5.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/8c02d67e1c73195ea7f4cb6c8a63c3c3/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/8c02d67e1c73195ea7f4cb6c8a63c3c3/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/lola/.gradle/caches/9.7.0/transforms/910f82a05798b04b6b21488b0b0d27c6/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/lola/.gradle/caches/9.7.0/transforms/910f82a05798b04b6b21488b0b0d27c6/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.documentfile:documentfile:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/ed267e9aae5f5a27f892c1f40ac98154/transformed/documentfile-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.documentfile:documentfile:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/ed267e9aae5f5a27f892c1f40ac98154/transformed/documentfile-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/eb16d596af5c38bad17b832d8fecdebf/transformed/localbroadcastmanager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/eb16d596af5c38bad17b832d8fecdebf/transformed/localbroadcastmanager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.print:print:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/4298700ede69633b09f0faf0819b4c06/transformed/print-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.print:print:1.0.0] /home/lola/.gradle/caches/9.7.0/transforms/4298700ede69633b09f0faf0819b4c06/transformed/print-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:5:5-44
+MERGED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:5:5-44
+MERGED from [org.lsposed.hiddenapibypass:hiddenapibypass:6.1] /home/lola/.gradle/caches/9.7.0/transforms/902bde38b97377c0a84d28eb8b87cd74/transformed/hiddenapibypass-6.1/AndroidManifest.xml:5:5-73
+MERGED from [org.lsposed.hiddenapibypass:hiddenapibypass:6.1] /home/lola/.gradle/caches/9.7.0/transforms/902bde38b97377c0a84d28eb8b87cd74/transformed/hiddenapibypass-6.1/AndroidManifest.xml:5:5-73
+MERGED from [dev.rikka.shizuku:aidl:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/89b6be152a236fea4317bfb3f814be32/transformed/aidl-13.1.5/AndroidManifest.xml:5:5-44
+MERGED from [dev.rikka.shizuku:aidl:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/89b6be152a236fea4317bfb3f814be32/transformed/aidl-13.1.5/AndroidManifest.xml:5:5-44
+	tools:overrideLibrary
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:5:15-79
+	android:targetSdkVersion
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+uses-permission#com.android.launcher.permission.INSTALL_SHORTCUT
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:7:5-9:41
+	android:maxSdkVersion
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:9:13-39
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:8:13-76
+uses-permission#android.permission.QUERY_ALL_PACKAGES
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:11:5-13:56
+	tools:ignore
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:13:13-54
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:12:13-65
+uses-permission#android.permission.REQUEST_DELETE_PACKAGES
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:14:5-81
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:14:22-79
+uses-permission#android.permission.FOREGROUND_SERVICE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:15:5-76
+MERGED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:26:5-77
+MERGED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:26:5-77
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:15:22-74
+uses-permission#android.permission.FOREGROUND_SERVICE_SPECIAL_USE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:16:5-88
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:16:22-86
+uses-permission#android.permission.PACKAGE_USAGE_STATS
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:17:5-19:50
+	tools:ignore
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:19:13-48
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:18:13-66
+uses-permission#android.permission.FORCE_STOP_PACKAGES
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:20:5-22:50
+	tools:ignore
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:22:13-48
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:21:13-66
+uses-permission#android.permission.CHANGE_COMPONENT_ENABLED_STATE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:23:5-25:50
+	tools:ignore
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:25:13-48
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:24:13-77
+uses-permission#android.permission.MANAGE_APP_OPS_MODES
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:26:5-28:50
+	tools:ignore
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:28:13-48
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:27:13-67
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:29:5-76
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:29:22-74
+uses-permission#android.permission.READ_CONTACTS
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:30:5-71
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:30:22-69
+uses-permission#android.permission.WRITE_CONTACTS
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:31:5-72
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:31:22-70
+uses-permission#android.permission.CALL_PHONE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:32:5-68
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:32:22-66
+uses-permission#android.permission.WAKE_LOCK
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:33:5-67
+MERGED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:23:5-68
+MERGED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:23:5-68
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:33:22-65
+uses-permission#android.permission.BIND_INCALL_SERVICE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:34:5-113
+	tools:ignore
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:34:76-111
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:34:22-75
+uses-permission#android.permission.ANSWER_PHONE_CALLS
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:35:5-76
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:35:22-74
+uses-permission#android.permission.READ_PHONE_STATE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:36:5-74
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:36:22-72
+uses-permission#android.permission.BLUETOOTH
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:37:5-95
+	android:maxSdkVersion
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:37:66-92
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:37:22-65
+uses-permission#android.permission.BLUETOOTH_CONNECT
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:38:5-76
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:38:22-73
+uses-permission#android.permission.BIND_APPWIDGET
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:39:5-108
+	tools:ignore
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:39:71-106
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:39:22-70
+uses-permission#android.permission.READ_EXTERNAL_STORAGE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:40:5-107
+	android:maxSdkVersion
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:40:78-104
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:40:22-77
+uses-permission#android.permission.WRITE_EXTERNAL_STORAGE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:41:5-108
+	android:maxSdkVersion
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:41:79-105
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:41:22-78
+uses-permission#android.permission.MANAGE_EXTERNAL_STORAGE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:42:5-111
+	tools:ignore
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:42:80-108
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:42:22-79
+uses-permission#com.oasisfeng.island.permission.FREEZE_PACKAGE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:43:5-85
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:43:22-83
+uses-permission#com.oasisfeng.island.permission.SUSPEND_PACKAGE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:44:5-86
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:44:22-84
+uses-permission#android.permission.READ_CALL_LOG
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:45:5-71
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:45:22-69
+uses-permission#android.permission.WRITE_CALL_LOG
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:46:5-72
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:46:22-70
+uses-permission#android.permission.MODIFY_AUDIO_SETTINGS
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:47:5-79
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:47:22-77
+uses-permission#android.permission.SYSTEM_ALERT_WINDOW
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:48:5-77
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:48:22-75
+uses-permission#android.permission.VIBRATE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:49:5-65
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:49:22-63
+uses-feature#android.hardware.telephony
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:50:5-88
+	android:required
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:50:61-85
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:50:19-60
+queries
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:52:5-64:15
+MERGED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:9:5-15:15
+MERGED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:9:5-15:15
+intent#action:name:android.intent.action.DIAL
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:53:9-55:18
+action#android.intent.action.DIAL
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:54:13-64
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:54:21-62
+intent#action:name:android.intent.action.DIAL+data:scheme:tel
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:56:9-59:18
+data
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:13-41
+	android:scheme
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:19-39
+intent#action:name:android.intent.action.CALL+data:scheme:tel
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:60:9-63:18
+action#android.intent.action.CALL
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:61:13-64
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:61:21-62
+application
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:66:5-245:19
+INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:66:5-245:19
+MERGED from [com.google.android.material:material:1.13.0] /home/lola/.gradle/caches/9.7.0/transforms/83ed324343927a6e824cc47c51a578c1/transformed/material-1.13.0/AndroidManifest.xml:22:5-20
+MERGED from [com.google.android.material:material:1.13.0] /home/lola/.gradle/caches/9.7.0/transforms/83ed324343927a6e824cc47c51a578c1/transformed/material-1.13.0/AndroidManifest.xml:22:5-20
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/lola/.gradle/caches/9.7.0/transforms/a8cb053696999de2805806a9e07ed57a/transformed/constraintlayout-2.1.0/AndroidManifest.xml:9:5-20
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/lola/.gradle/caches/9.7.0/transforms/a8cb053696999de2805806a9e07ed57a/transformed/constraintlayout-2.1.0/AndroidManifest.xml:9:5-20
+MERGED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:28:5-81:19
+MERGED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:28:5-81:19
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:22:5-29:19
+MERGED from [androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:22:5-29:19
+MERGED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:28:5-89
+MERGED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:28:5-89
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/6ff9c4c2ca9b875a5f3e7d83e13f5410/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/6ff9c4c2ca9b875a5f3e7d83e13f5410/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/de2b48f3ed16e3ef6c8923ef96265446/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/de2b48f3ed16e3ef6c8923ef96265446/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:10:5-14:19
+MERGED from [dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:10:5-14:19
+	android:extractNativeLibs
+		INJECTED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:28:18-86
+	android:supportsRtl
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:72:13-39
+	android:label
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:71:13-45
+	tools:ignore
+		ADDED from [dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:10:18-69
+	tools:targetApi
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:74:13-39
+	android:icon
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:70:13-47
+	android:allowBackup
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:68:13-39
+	android:theme
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:73:13-47
+	android:enableOnBackInvokedCallback
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:69:13-55
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:67:13-37
+activity#com.khaled.frais.ui.main.MainActivity
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:75:9-109:20
+	android:excludeFromRecents
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:79:17-50
+	android:launchMode
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:78:17-48
+	android:windowSoftInputMode
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:84:17-56
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:77:17-40
+	android:resumeWhilePausing
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:82:17-50
+	android:configChanges
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:83:17-137
+	android:directBootAware
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:81:17-47
+	android:taskAffinity
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:80:17-40
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:76:17-53
+intent-filter#action:name:android.intent.action.DIAL+category:name:android.intent.category.DEFAULT
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:85:13-88:29
+category#android.intent.category.DEFAULT
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:17-75
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:27-73
+intent-filter#action:name:android.intent.action.DIAL+category:name:android.intent.category.BROWSABLE+category:name:android.intent.category.DEFAULT+data:scheme:tel+data:scheme:voicemail
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:89:13-95:29
+category#android.intent.category.BROWSABLE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:92:17-77
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:92:27-75
+intent-filter#action:name:android.intent.action.VIEW+category:name:android.intent.category.BROWSABLE+category:name:android.intent.category.DEFAULT+data:scheme:tel+data:scheme:voicemail
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:96:13-102:29
+action#android.intent.action.VIEW
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:97:17-68
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:97:25-66
+intent-filter#action:name:android.intent.action.CALL+category:name:android.intent.category.DEFAULT+data:scheme:tel+data:scheme:voicemail
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:103:13-108:29
+activity-alias#com.khaled.frais.ui.main.MainActivitySleep
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:111:9-129:26
+	android:enabled
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:113:17-39
+	android:label
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:116:17-49
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:114:17-40
+	android:targetActivity
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:117:17-63
+	android:icon
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:115:17-57
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:112:17-58
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.DEFAULT+category:name:android.intent.category.HOME+category:name:android.intent.category.LAUNCHER
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:118:13-123:29
+action#android.intent.action.MAIN
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:119:17-68
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:119:25-66
+category#android.intent.category.HOME
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:120:17-72
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:120:27-70
+category#android.intent.category.LAUNCHER
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:122:17-76
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:122:27-74
+intent-filter#action:name:android.intent.action.ASSIST+action:name:android.service.quicksettings.action.QS_TILE_PREFERENCES+category:name:android.intent.category.DEFAULT
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:124:13-128:29
+action#android.intent.action.ASSIST
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:125:17-70
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:125:25-68
+action#android.service.quicksettings.action.QS_TILE_PREFERENCES
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:126:17-98
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:126:25-96
+activity-alias#com.khaled.frais.ui.main.MainActivityAwake
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:131:9-144:26
+	android:enabled
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:133:17-40
+	android:label
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:136:17-49
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:134:17-40
+	android:targetActivity
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:137:17-63
+	android:icon
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:135:17-57
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:132:17-58
+activity-alias#com.khaled.frais.ui.main.MainActivitySecured
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:146:9-159:26
+	android:enabled
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:148:17-40
+	android:label
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:151:17-49
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:149:17-40
+	android:targetActivity
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:152:17-63
+	android:icon
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:150:17-59
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:147:17-60
+activity#com.khaled.frais.ui.api.ApiActivity
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:160:9-188:20
+	android:excludeFromRecents
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:162:17-50
+	android:launchMode
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:164:17-52
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:163:17-40
+	android:theme
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:165:17-63
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:161:17-51
+intent-filter#action:name:android.intent.action.SHOW_APP_INFO+action:name:com.khaled.frais.action.FREEZE+action:name:com.khaled.frais.action.FREEZE_ALL+action:name:com.khaled.frais.action.FREEZE_AUTO+action:name:com.khaled.frais.action.FREEZE_CATEGORY+action:name:com.khaled.frais.action.FREEZE_NON_WHITELISTED+action:name:com.khaled.frais.action.LAUNCH+action:name:com.khaled.frais.action.LOCK+action:name:com.khaled.frais.action.LOCK_FREEZE+action:name:com.khaled.frais.action.UNFREEZE+action:name:com.khaled.frais.action.UNFREEZE_ALL+action:name:com.khaled.frais.action.UNFREEZE_CATEGORY+category:name:android.intent.category.DEFAULT
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:166:13-181:29
+action#android.intent.action.SHOW_APP_INFO
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:167:17-77
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:167:25-75
+intent-filter#action:name:android.intent.action.VIEW+category:name:android.intent.category.DEFAULT+data:scheme:frais
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:183:13-187:29
+provider#rikka.shizuku.ShizukuProvider
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:190:9-194:47
+	android:authorities
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:192:17-63
+	android:multiprocess
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:194:17-45
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:193:17-40
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:191:17-61
+service#com.khaled.frais.services.QSTileService
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:196:9-205:19
+	android:label
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:200:17-52
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:198:17-40
+	android:permission
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:201:17-81
+	android:icon
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:199:17-57
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:197:17-55
+intent-filter#action:name:android.service.quicksettings.action.QS_TILE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:202:13-204:29
+action#android.service.quicksettings.action.QS_TILE
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:203:17-86
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:203:25-84
+service#com.khaled.frais.services.FraisInCallService
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:207:9-220:19
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:210:17-40
+	android:permission
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:209:17-76
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:208:17-60
+meta-data#android.telecom.IN_CALL_SERVICE_UI
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:211:13-213:43
+	android:value
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:213:21-41
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:212:21-70
+meta-data#android.telecom.IN_CALL_SERVICE_RINGING
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:214:13-216:43
+	android:value
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:216:21-41
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:215:21-75
+intent-filter#action:name:android.telecom.InCallService
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:217:13-219:29
+action#android.telecom.InCallService
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:218:17-71
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:218:25-69
+receiver#com.khaled.frais.services.CallActionReceiver
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:222:9-89
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:222:63-87
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:222:19-62
+service#com.khaled.frais.services.FraisNotificationListener
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:224:9-232:19
+	android:label
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:227:17-49
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:226:17-40
+	android:permission
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:228:17-91
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:225:17-67
+intent-filter#action:name:android.service.notification.NotificationListenerService
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:229:13-231:29
+action#android.service.notification.NotificationListenerService
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:230:17-99
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:230:25-96
+receiver#com.khaled.frais.receivers.FreezeReceiver
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:244:9-86
+	android:exported
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:244:60-84
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:244:19-59
+meta-data#android.support.FILE_PROVIDER_PATHS
+ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:239:13-241:57
+	android:resource
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:241:21-55
+	android:name
+		ADDED from /home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:240:21-71
+uses-permission#android.permission.USE_BIOMETRIC
+ADDED from [androidx.biometric:biometric:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/4c115dba3b710303a560e4ea285bc85f/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:22:5-72
+	android:name
+		ADDED from [androidx.biometric:biometric:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/4c115dba3b710303a560e4ea285bc85f/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:22:22-69
+uses-permission#android.permission.USE_FINGERPRINT
+ADDED from [androidx.biometric:biometric:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/4c115dba3b710303a560e4ea285bc85f/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:25:5-74
+	android:name
+		ADDED from [androidx.biometric:biometric:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/4c115dba3b710303a560e4ea285bc85f/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:25:22-71
+uses-permission#android.permission.ACCESS_NETWORK_STATE
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:24:5-79
+	android:name
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:24:22-76
+uses-permission#android.permission.RECEIVE_BOOT_COMPLETED
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:25:5-81
+	android:name
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:25:22-78
+provider#androidx.startup.InitializationProvider
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:29:9-37:20
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/6ff9c4c2ca9b875a5f3e7d83e13f5410/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/lola/.gradle/caches/9.7.0/transforms/6ff9c4c2ca9b875a5f3e7d83e13f5410/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+	tools:node
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:33:13-31
+	android:authorities
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:31:13-68
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:32:13-37
+	android:name
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:30:13-67
+meta-data#androidx.work.WorkManagerInitializer
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:34:13-36:52
+	android:value
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:36:17-49
+	android:name
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:35:17-68
+service#androidx.work.impl.background.systemjob.SystemJobService
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:39:9-45:35
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:42:13-70
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:43:13-36
+	android:permission
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:44:13-69
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:45:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:41:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:40:13-84
+service#androidx.work.impl.foreground.SystemForegroundService
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:46:9-52:35
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:49:13-77
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:50:13-37
+	tools:ignore
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:51:13-60
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:52:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:48:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:47:13-81
+receiver#androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:54:9-59:35
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:57:13-35
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:58:13-37
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:59:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:56:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:55:13-88
+receiver#androidx.work.impl.background.systemalarm.RescheduleReceiver
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:60:9-69:20
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:63:13-36
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:64:13-37
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:65:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:62:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:61:13-88
+intent-filter#action:name:android.intent.action.BOOT_COMPLETED
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:66:13-68:29
+action#android.intent.action.BOOT_COMPLETED
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:67:17-79
+	android:name
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:67:25-76
+receiver#androidx.work.impl.diagnostics.DiagnosticsReceiver
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:70:9-80:20
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:73:13-35
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:74:13-36
+	android:permission
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:75:13-57
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:76:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:72:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:71:13-78
+intent-filter#action:name:androidx.work.diagnostics.REQUEST_DIAGNOSTICS
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:77:13-79:29
+action#androidx.work.diagnostics.REQUEST_DIAGNOSTICS
+ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:78:17-88
+	android:name
+		ADDED from [androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:78:25-85
+meta-data#androidx.emoji2.text.EmojiCompatInitializer
+ADDED from [androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+meta-data#androidx.lifecycle.ProcessLifecycleInitializer
+ADDED from [androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:30:17-78
+uses-library#androidx.window.extensions
+ADDED from [androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:23:9-25:40
+	android:required
+		ADDED from [androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:25:13-37
+	android:name
+		ADDED from [androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:24:13-54
+uses-library#androidx.window.sidecar
+ADDED from [androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:26:9-28:40
+	android:required
+		ADDED from [androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:28:13-37
+	android:name
+		ADDED from [androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:27:13-51
+permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:23:9-81
+permission#com.khaled.frais.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:23:9-81
+uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:26:22-94
+uses-permission#com.khaled.frais.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:26:22-94
+service#androidx.room.MultiInstanceInvalidationService
+ADDED from [androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:24:9-28:63
+	android:exported
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:27:13-37
+	tools:ignore
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:28:13-60
+	android:directBootAware
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:26:13-43
+	android:name
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:25:13-74
+meta-data#androidx.profileinstaller.ProfileInstallerInitializer
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+receiver#androidx.profileinstaller.ProfileInstallReceiver
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+	android:enabled
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+	android:exported
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+	android:permission
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+	android:directBootAware
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+intent-filter#action:name:androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+action#androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+intent-filter#action:name:androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+action#androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+intent-filter#action:name:androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+action#androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+intent-filter#action:name:androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+action#androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+uses-permission#moe.shizuku.manager.permission.API_V23
+ADDED from [dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:8:5-78
+	android:name
+		ADDED from [dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:8:22-75
+meta-data#moe.shizuku.client.V3_SUPPORT
+ADDED from [dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:11:9-13:36
+	android:value
+		ADDED from [dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:13:13-33
+	android:name
+		ADDED from [dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:12:13-57
+uses-permission#com.rosan.dhizuku.permission.API
+ADDED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:7:5-72
+	android:name
+		ADDED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:7:22-69
+provider#com.rosan.dhizuku.server.provider
+ADDED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:10:9-77
+	android:authorities
+		ADDED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:10:19-74
+intent#action:name:com.rosan.dhizuku.server.provider
+ADDED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:12:9-14:18
+action#com.rosan.dhizuku.server.provider
+ADDED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:13:13-72
+	android:name
+		ADDED from [io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:13:21-69

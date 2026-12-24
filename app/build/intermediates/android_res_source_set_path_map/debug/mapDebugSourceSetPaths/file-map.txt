@@ -1,0 +1,9 @@
+com.khaled.frais.app-pngs-0 /home/lola/AndroidStudioProjects/Frais/app/build/generated/res/pngs/debug
+com.khaled.frais.app-updated_navigation_xml-1 /home/lola/AndroidStudioProjects/Frais/app/build/generated/updated_navigation_xml/debug
+com.khaled.frais.app-debug-2 /home/lola/AndroidStudioProjects/Frais/app/build/intermediates/generated_locale_config_incremental_dir/debug/generateDebugLocaleConfig
+com.khaled.frais.app-packageDebugResources-3 /home/lola/AndroidStudioProjects/Frais/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.khaled.frais.app-packageDebugResources-4 /home/lola/AndroidStudioProjects/Frais/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.khaled.frais.app-debug-5 /home/lola/AndroidStudioProjects/Frais/app/build/intermediates/merged_res/debug/mergeDebugResources
+com.khaled.frais.app-debug-6 /home/lola/AndroidStudioProjects/Frais/app/src/debug/res
+com.khaled.frais.app-main-7 /home/lola/AndroidStudioProjects/Frais/app/src/main/res
+gradleHome-0 /home/lola/.gradle

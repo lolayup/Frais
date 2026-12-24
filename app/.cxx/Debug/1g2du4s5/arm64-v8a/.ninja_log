@@ -1,0 +1,6 @@
+# ninja log v5
+1	985	1795257679633876695	CMakeFiles/frais-engine.dir/core/FuzzySearch.cpp.o	f92819f41a52925b
+1	1166	1795257679813011338	CMakeFiles/frais-engine.dir/core/AppClassifier.cpp.o	ce74b558facb9bb7
+0	1207	1795257679853876687	CMakeFiles/frais-engine.dir/jni/frais-engine.cpp.o	43d6abba2ee8a702
+2	1305	1795257679950876684	CMakeFiles/frais-engine.dir/core/AppGrouper.cpp.o	b88d548dc2d8650
+1305	1379	1795257680025876682	/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/cxx/Debug/1g2du4s5/obj/arm64-v8a/libfrais-engine.so	fae5a6365c37c9ec

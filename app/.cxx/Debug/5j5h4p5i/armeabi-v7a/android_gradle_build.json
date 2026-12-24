@@ -1,0 +1,38 @@
+{
+  "buildFiles": [
+    "/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/home/lola/Android/Sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/5j5h4p5i/armeabi-v7a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/home/lola/Android/Sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/5j5h4p5i/armeabi-v7a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "frais-engine::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "armeabi-v7a",
+      "artifactName": "frais-engine",
+      "output": "/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/cxx/Debug/5j5h4p5i/obj/armeabi-v7a/libfrais-engine.so",
+      "runtimeFiles": []
+    }
+  },
+  "toolchains": {
+    "toolchain": {
+      "cCompilerExecutable": "/home/lola/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang.lld",
+      "cppCompilerExecutable": "/home/lola/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++.lld"
+    }
+  },
+  "cFileExtensions": [],
+  "cppFileExtensions": [
+    "cpp"
+  ]
+}

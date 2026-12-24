@@ -1,0 +1,17 @@
+[
+{
+  "message": "Start JSON generation. Platform version: 23 min SDK version: armeabi-v7a",
+  "file": "/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/CMakeLists.txt",
+  "tag": "debug|armeabi-v7a"
+},
+{
+  "message": "JSON \u0027/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/5j5h4p5i/armeabi-v7a/android_gradle_build.json\u0027 was up-to-date",
+  "file": "/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/CMakeLists.txt",
+  "tag": "debug|armeabi-v7a"
+},
+{
+  "message": "JSON generation completed without problems",
+  "file": "/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/CMakeLists.txt",
+  "tag": "debug|armeabi-v7a"
+}
+]

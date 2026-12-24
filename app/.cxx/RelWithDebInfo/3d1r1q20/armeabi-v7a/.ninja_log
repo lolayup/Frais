@@ -1,0 +1,19 @@
+# ninja log v5
+1181	1197	1793891812283585310	/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/cxx/RelWithDebInfo/3d1r1q20/obj/armeabi-v7a/libfrais-engine.so	373efa19369b659e
+2	1181	1793891812259585288	CMakeFiles/frais-engine.dir/core/AppClassifier.cpp.o	4567a9252bbb2e7a
+1	658	1793891811741584812	CMakeFiles/frais-engine.dir/jni/frais-engine.cpp.o	c39be015c9d29175
+0	2	0	clean	8fdf8313c36a7af7
+2	579	1793891811660584737	CMakeFiles/frais-engine.dir/core/FuzzySearch.cpp.o	921f4c139e998c11
+3	723	1793891811806584872	CMakeFiles/frais-engine.dir/core/AppGrouper.cpp.o	4db9575c4962c20b
+0	2	0	clean	8fdf8313c36a7af7
+2	469	1794040237833465266	CMakeFiles/frais-engine.dir/core/FuzzySearch.cpp.o	921f4c139e998c11
+2	754	1794040238117463011	CMakeFiles/frais-engine.dir/jni/frais-engine.cpp.o	c39be015c9d29175
+3	867	1794040238227462139	CMakeFiles/frais-engine.dir/core/AppGrouper.cpp.o	4db9575c4962c20b
+2	1177	1794040238537459681	CMakeFiles/frais-engine.dir/core/AppClassifier.cpp.o	4567a9252bbb2e7a
+1177	1197	1794040238564459467	/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/cxx/RelWithDebInfo/3d1r1q20/obj/armeabi-v7a/libfrais-engine.so	373efa19369b659e
+0	1	0	clean	8fdf8313c36a7af7
+2	563	1794041219531674899	CMakeFiles/frais-engine.dir/core/FuzzySearch.cpp.o	921f4c139e998c11
+1	788	1794041219754674875	CMakeFiles/frais-engine.dir/jni/frais-engine.cpp.o	c39be015c9d29175
+3	1012	1794041219980674850	CMakeFiles/frais-engine.dir/core/AppGrouper.cpp.o	4db9575c4962c20b
+2	1229	1794041220192674828	CMakeFiles/frais-engine.dir/core/AppClassifier.cpp.o	4567a9252bbb2e7a
+1229	1247	1794041220218674825	/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/cxx/RelWithDebInfo/3d1r1q20/obj/armeabi-v7a/libfrais-engine.so	373efa19369b659e

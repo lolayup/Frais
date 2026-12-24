@@ -1,0 +1,22 @@
+[
+{
+  "directory": "/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/5j5h4p5i/armeabi-v7a",
+  "command": "/home/lola/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi23 --sysroot=/home/lola/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dfrais_engine_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -fno-limit-debug-info  -fPIC -o CMakeFiles/frais-engine.dir/jni/frais-engine.cpp.o -c /home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/jni/frais-engine.cpp",
+  "file": "/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/jni/frais-engine.cpp"
+},
+{
+  "directory": "/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/5j5h4p5i/armeabi-v7a",
+  "command": "/home/lola/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi23 --sysroot=/home/lola/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dfrais_engine_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -fno-limit-debug-info  -fPIC -o CMakeFiles/frais-engine.dir/core/FuzzySearch.cpp.o -c /home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/core/FuzzySearch.cpp",
+  "file": "/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/core/FuzzySearch.cpp"
+},
+{
+  "directory": "/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/5j5h4p5i/armeabi-v7a",
+  "command": "/home/lola/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi23 --sysroot=/home/lola/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dfrais_engine_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -fno-limit-debug-info  -fPIC -o CMakeFiles/frais-engine.dir/core/AppClassifier.cpp.o -c /home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/core/AppClassifier.cpp",
+  "file": "/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/core/AppClassifier.cpp"
+},
+{
+  "directory": "/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/5j5h4p5i/armeabi-v7a",
+  "command": "/home/lola/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi23 --sysroot=/home/lola/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dfrais_engine_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -fno-limit-debug-info  -fPIC -o CMakeFiles/frais-engine.dir/core/AppGrouper.cpp.o -c /home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/core/AppGrouper.cpp",
+  "file": "/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/core/AppGrouper.cpp"
+}
+]

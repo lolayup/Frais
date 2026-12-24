@@ -1,0 +1,764 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.khaled.frais"
+4    android:versionCode="17"
+5    android:versionName="3.0.0 beta" >
+6
+7    <uses-sdk
+7-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:5:5-81
+8        android:minSdkVersion="23"
+8-->INJECTED
+9        android:targetSdkVersion="37" />
+9-->INJECTED
+10
+11    <uses-permission
+11-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:7:5-9:41
+12        android:name="com.android.launcher.permission.INSTALL_SHORTCUT"
+12-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:8:13-76
+13        android:maxSdkVersion="25" />
+13-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:9:13-39
+14    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+14-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:11:5-13:56
+14-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:12:13-65
+15    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+15-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:14:5-81
+15-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:14:22-79
+16    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+16-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:15:5-76
+16-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:15:22-74
+17    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+17-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:16:5-88
+17-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:16:22-86
+18    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+18-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:17:5-19:50
+18-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:18:13-66
+19    <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
+19-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:20:5-22:50
+19-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:21:13-66
+20    <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
+20-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:23:5-25:50
+20-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:24:13-77
+21    <uses-permission android:name="android.permission.MANAGE_APP_OPS_MODES" />
+21-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:26:5-28:50
+21-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:27:13-67
+22    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+22-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:29:5-76
+22-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:29:22-74
+23    <uses-permission android:name="android.permission.READ_CONTACTS" />
+23-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:30:5-71
+23-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:30:22-69
+24    <uses-permission android:name="android.permission.WRITE_CONTACTS" />
+24-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:31:5-72
+24-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:31:22-70
+25    <uses-permission android:name="android.permission.CALL_PHONE" />
+25-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:32:5-68
+25-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:32:22-66
+26    <uses-permission android:name="android.permission.WAKE_LOCK" />
+26-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:33:5-67
+26-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:33:22-65
+27    <uses-permission android:name="android.permission.BIND_INCALL_SERVICE" />
+27-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:34:5-113
+27-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:34:22-75
+28    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+28-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:35:5-76
+28-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:35:22-74
+29    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+29-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:36:5-74
+29-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:36:22-72
+30    <uses-permission
+30-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:37:5-95
+31        android:name="android.permission.BLUETOOTH"
+31-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:37:22-65
+32        android:maxSdkVersion="30" />
+32-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:37:66-92
+33    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+33-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:38:5-76
+33-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:38:22-73
+34    <uses-permission android:name="android.permission.BIND_APPWIDGET" />
+34-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:39:5-108
+34-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:39:22-70
+35    <uses-permission
+35-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:40:5-107
+36        android:name="android.permission.READ_EXTERNAL_STORAGE"
+36-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:40:22-77
+37        android:maxSdkVersion="32" />
+37-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:40:78-104
+38    <uses-permission
+38-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:41:5-108
+39        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+39-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:41:22-78
+40        android:maxSdkVersion="28" />
+40-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:41:79-105
+41    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+41-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:42:5-111
+41-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:42:22-79
+42    <uses-permission android:name="com.oasisfeng.island.permission.FREEZE_PACKAGE" />
+42-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:43:5-85
+42-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:43:22-83
+43    <uses-permission android:name="com.oasisfeng.island.permission.SUSPEND_PACKAGE" />
+43-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:44:5-86
+43-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:44:22-84
+44    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+44-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:45:5-71
+44-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:45:22-69
+45    <uses-permission android:name="android.permission.WRITE_CALL_LOG" />
+45-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:46:5-72
+45-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:46:22-70
+46    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+46-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:47:5-79
+46-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:47:22-77
+47    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+47-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:48:5-77
+47-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:48:22-75
+48    <uses-permission android:name="android.permission.VIBRATE" />
+48-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:49:5-65
+48-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:49:22-63
+49
+50    <uses-feature
+50-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:50:5-88
+51        android:name="android.hardware.telephony"
+51-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:50:19-60
+52        android:required="false" />
+52-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:50:61-85
+53
+54    <queries>
+54-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:52:5-64:15
+55        <intent>
+55-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:53:9-55:18
+56            <action android:name="android.intent.action.DIAL" />
+56-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:54:13-64
+56-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:54:21-62
+57        </intent>
+58        <intent>
+58-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:56:9-59:18
+59            <action android:name="android.intent.action.DIAL" />
+59-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:54:13-64
+59-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:54:21-62
+60
+61            <data android:scheme="tel" />
+61-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:13-41
+61-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:19-39
+62        </intent>
+63        <intent>
+63-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:60:9-63:18
+64            <action android:name="android.intent.action.CALL" />
+64-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:61:13-64
+64-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:61:21-62
+65
+66            <data android:scheme="tel" />
+66-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:13-41
+66-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:19-39
+67        </intent>
+68
+69        <provider android:authorities="com.rosan.dhizuku.server.provider" />
+69-->[io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:10:9-77
+69-->[io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:10:19-74
+70
+71        <intent>
+71-->[io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:12:9-14:18
+72            <action android:name="com.rosan.dhizuku.server.provider" />
+72-->[io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:13:13-72
+72-->[io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:13:21-69
+73        </intent>
+74    </queries>
+75
+76    <uses-permission android:name="android.permission.USE_BIOMETRIC" /> <!-- suppress DeprecatedClassUsageInspection -->
+76-->[androidx.biometric:biometric:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/4c115dba3b710303a560e4ea285bc85f/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:22:5-72
+76-->[androidx.biometric:biometric:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/4c115dba3b710303a560e4ea285bc85f/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:22:22-69
+77    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+77-->[androidx.biometric:biometric:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/4c115dba3b710303a560e4ea285bc85f/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:25:5-74
+77-->[androidx.biometric:biometric:1.2.0-alpha05] /home/lola/.gradle/caches/9.7.0/transforms/4c115dba3b710303a560e4ea285bc85f/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:25:22-71
+78    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+78-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:24:5-79
+78-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:24:22-76
+79    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+79-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:25:5-81
+79-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:25:22-78
+80
+81    <permission
+81-->[androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:22:5-24:47
+82        android:name="com.khaled.frais.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+82-->[androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:23:9-81
+83        android:protectionLevel="signature" />
+83-->[androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:24:9-44
+84
+85    <uses-permission android:name="com.khaled.frais.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+85-->[androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:26:5-97
+85-->[androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:26:22-94
+86    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+86-->[dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:8:5-78
+86-->[dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:8:22-75
+87    <uses-permission android:name="com.rosan.dhizuku.permission.API" />
+87-->[io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:7:5-72
+87-->[io.github.iamr0s:Dhizuku-API:2.5.4] /home/lola/.gradle/caches/9.7.0/transforms/1726bbf706522363a7e3a7207cbbfb54/transformed/Dhizuku-API-2.5.4/AndroidManifest.xml:7:22-69
+88
+89    <application
+89-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:66:5-245:19
+90        android:name="com.khaled.frais.FraisApp"
+90-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:67:13-37
+91        android:allowBackup="true"
+91-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:68:13-39
+92        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+92-->[androidx.core:core:1.17.0] /home/lola/.gradle/caches/9.7.0/transforms/694c2212fa754f8f6171949db635bd45/transformed/core-1.17.0/AndroidManifest.xml:28:18-86
+93        android:enableOnBackInvokedCallback="true"
+93-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:69:13-55
+94        android:extractNativeLibs="false"
+94-->INJECTED
+95        android:icon="@mipmap/ic_launcher"
+95-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:70:13-47
+96        android:label="@string/app_name"
+96-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:71:13-45
+97        android:localeConfig="@xml/_generated_res_locale_config"
+98        android:supportsRtl="true"
+98-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:72:13-39
+99        android:theme="@style/Theme.Frais" >
+99-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:73:13-47
+100        <activity
+100-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:75:9-109:20
+101            android:name="com.khaled.frais.ui.main.MainActivity"
+101-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:76:17-53
+102            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|navigation|keyboardHidden|keyboard"
+102-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:83:17-137
+103            android:directBootAware="true"
+103-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:81:17-47
+104            android:excludeFromRecents="true"
+104-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:79:17-50
+105            android:exported="true"
+105-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:77:17-40
+106            android:launchMode="singleTask"
+106-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:78:17-48
+107            android:resumeWhilePausing="true"
+107-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:82:17-50
+108            android:taskAffinity=""
+108-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:80:17-40
+109            android:windowSoftInputMode="adjustPan" >
+109-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:84:17-56
+110            <intent-filter>
+110-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:85:13-88:29
+111                <action android:name="android.intent.action.DIAL" />
+111-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:54:13-64
+111-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:54:21-62
+112
+113                <category android:name="android.intent.category.DEFAULT" />
+113-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:17-75
+113-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:27-73
+114            </intent-filter>
+115            <intent-filter>
+115-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:89:13-95:29
+116                <action android:name="android.intent.action.DIAL" />
+116-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:54:13-64
+116-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:54:21-62
+117
+118                <category android:name="android.intent.category.DEFAULT" />
+118-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:17-75
+118-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:27-73
+119                <category android:name="android.intent.category.BROWSABLE" />
+119-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:92:17-77
+119-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:92:27-75
+120
+121                <data android:scheme="tel" />
+121-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:13-41
+121-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:19-39
+122                <data android:scheme="voicemail" />
+122-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:13-41
+122-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:19-39
+123            </intent-filter>
+124            <intent-filter>
+124-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:96:13-102:29
+125                <action android:name="android.intent.action.VIEW" />
+125-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:97:17-68
+125-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:97:25-66
+126
+127                <category android:name="android.intent.category.DEFAULT" />
+127-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:17-75
+127-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:27-73
+128                <category android:name="android.intent.category.BROWSABLE" />
+128-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:92:17-77
+128-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:92:27-75
+129
+130                <data android:scheme="tel" />
+130-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:13-41
+130-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:19-39
+131                <data android:scheme="voicemail" />
+131-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:13-41
+131-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:19-39
+132            </intent-filter>
+133            <intent-filter>
+133-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:103:13-108:29
+134                <action android:name="android.intent.action.CALL" />
+134-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:61:13-64
+134-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:61:21-62
+135
+136                <category android:name="android.intent.category.DEFAULT" />
+136-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:17-75
+136-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:27-73
+137
+138                <data android:scheme="tel" />
+138-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:13-41
+138-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:19-39
+139                <data android:scheme="voicemail" />
+139-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:13-41
+139-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:19-39
+140            </intent-filter>
+141        </activity>
+142
+143        <activity-alias
+143-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:146:9-159:26
+144            android:name="com.khaled.frais.ui.main.MainActivitySecured"
+144-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:147:17-60
+145            android:enabled="false"
+145-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:148:17-40
+146            android:exported="true"
+146-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:149:17-40
+147            android:icon="@mipmap/ic_launcher_secured"
+147-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:150:17-59
+148            android:label="@string/app_name"
+148-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:151:17-49
+149            android:targetActivity="com.khaled.frais.ui.main.MainActivity" >
+149-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:152:17-63
+150            <intent-filter>
+150-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:118:13-123:29
+151                <action android:name="android.intent.action.MAIN" />
+151-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:119:17-68
+151-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:119:25-66
+152
+153                <category android:name="android.intent.category.HOME" />
+153-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:120:17-72
+153-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:120:27-70
+154                <category android:name="android.intent.category.DEFAULT" />
+154-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:17-75
+154-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:27-73
+155                <category android:name="android.intent.category.LAUNCHER" />
+155-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:122:17-76
+155-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:122:27-74
+156            </intent-filter>
+157        </activity-alias>
+158        <activity-alias
+158-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:131:9-144:26
+159            android:name="com.khaled.frais.ui.main.MainActivityAwake"
+159-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:132:17-58
+160            android:enabled="false"
+160-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:133:17-40
+161            android:exported="true"
+161-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:134:17-40
+162            android:icon="@mipmap/ic_launcher_awake"
+162-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:135:17-57
+163            android:label="@string/app_name"
+163-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:136:17-49
+164            android:targetActivity="com.khaled.frais.ui.main.MainActivity" >
+164-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:137:17-63
+165            <intent-filter>
+165-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:118:13-123:29
+166                <action android:name="android.intent.action.MAIN" />
+166-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:119:17-68
+166-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:119:25-66
+167
+168                <category android:name="android.intent.category.HOME" />
+168-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:120:17-72
+168-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:120:27-70
+169                <category android:name="android.intent.category.DEFAULT" />
+169-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:17-75
+169-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:27-73
+170                <category android:name="android.intent.category.LAUNCHER" />
+170-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:122:17-76
+170-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:122:27-74
+171            </intent-filter>
+172        </activity-alias>
+173        <activity-alias
+173-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:111:9-129:26
+174            android:name="com.khaled.frais.ui.main.MainActivitySleep"
+174-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:112:17-58
+175            android:enabled="true"
+175-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:113:17-39
+176            android:exported="true"
+176-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:114:17-40
+177            android:icon="@mipmap/ic_launcher_sleep"
+177-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:115:17-57
+178            android:label="@string/app_name"
+178-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:116:17-49
+179            android:targetActivity="com.khaled.frais.ui.main.MainActivity" >
+179-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:117:17-63
+180            <intent-filter>
+180-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:118:13-123:29
+181                <action android:name="android.intent.action.MAIN" />
+181-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:119:17-68
+181-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:119:25-66
+182
+183                <category android:name="android.intent.category.HOME" />
+183-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:120:17-72
+183-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:120:27-70
+184                <category android:name="android.intent.category.DEFAULT" />
+184-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:17-75
+184-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:27-73
+185                <category android:name="android.intent.category.LAUNCHER" />
+185-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:122:17-76
+185-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:122:27-74
+186            </intent-filter>
+187            <intent-filter>
+187-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:124:13-128:29
+188                <action android:name="android.intent.action.ASSIST" />
+188-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:125:17-70
+188-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:125:25-68
+189                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+189-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:126:17-98
+189-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:126:25-96
+190
+191                <category android:name="android.intent.category.DEFAULT" />
+191-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:17-75
+191-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:27-73
+192            </intent-filter>
+193        </activity-alias>
+194
+195        <activity
+195-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:160:9-188:20
+196            android:name="com.khaled.frais.ui.api.ApiActivity"
+196-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:161:17-51
+197            android:excludeFromRecents="true"
+197-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:162:17-50
+198            android:exported="true"
+198-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:163:17-40
+199            android:launchMode="singleInstance"
+199-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:164:17-52
+200            android:theme="@style/Theme.Frais.Translucent" >
+200-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:165:17-63
+201            <intent-filter>
+201-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:166:13-181:29
+202                <action android:name="android.intent.action.SHOW_APP_INFO" />
+202-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:167:17-77
+202-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:167:25-75
+203                <action android:name="com.khaled.frais.action.LAUNCH" />
+203-->INJECTED
+203-->INJECTED
+204                <action android:name="com.khaled.frais.action.FREEZE" />
+204-->INJECTED
+204-->INJECTED
+205                <action android:name="com.khaled.frais.action.UNFREEZE" />
+205-->INJECTED
+205-->INJECTED
+206                <action android:name="com.khaled.frais.action.FREEZE_CATEGORY" />
+206-->INJECTED
+206-->INJECTED
+207                <action android:name="com.khaled.frais.action.UNFREEZE_CATEGORY" />
+207-->INJECTED
+207-->INJECTED
+208                <action android:name="com.khaled.frais.action.FREEZE_ALL" />
+208-->INJECTED
+208-->INJECTED
+209                <action android:name="com.khaled.frais.action.UNFREEZE_ALL" />
+209-->INJECTED
+209-->INJECTED
+210                <action android:name="com.khaled.frais.action.FREEZE_NON_WHITELISTED" />
+210-->INJECTED
+210-->INJECTED
+211                <action android:name="com.khaled.frais.action.FREEZE_AUTO" />
+211-->INJECTED
+211-->INJECTED
+212                <action android:name="com.khaled.frais.action.LOCK" />
+212-->INJECTED
+212-->INJECTED
+213                <action android:name="com.khaled.frais.action.LOCK_FREEZE" />
+213-->INJECTED
+213-->INJECTED
+214
+215                <category android:name="android.intent.category.DEFAULT" />
+215-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:17-75
+215-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:27-73
+216            </intent-filter>
+217            <intent-filter>
+217-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:183:13-187:29
+218                <action android:name="android.intent.action.VIEW" />
+218-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:97:17-68
+218-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:97:25-66
+219
+220                <category android:name="android.intent.category.DEFAULT" />
+220-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:17-75
+220-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:87:27-73
+221
+222                <data android:scheme="frais" />
+222-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:13-41
+222-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:58:19-39
+223            </intent-filter>
+224        </activity>
+225
+226        <provider
+226-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:190:9-194:47
+227            android:name="rikka.shizuku.ShizukuProvider"
+227-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:191:17-61
+228            android:authorities="com.khaled.frais.shizuku"
+228-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:192:17-63
+229            android:exported="true"
+229-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:193:17-40
+230            android:multiprocess="false" />
+230-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:194:17-45
+231
+232        <service
+232-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:196:9-205:19
+233            android:name="com.khaled.frais.services.QSTileService"
+233-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:197:17-55
+234            android:exported="true"
+234-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:198:17-40
+235            android:icon="@drawable/ic_round_frozen"
+235-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:199:17-57
+236            android:label="@string/tile_action"
+236-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:200:17-52
+237            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+237-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:201:17-81
+238            <intent-filter>
+238-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:202:13-204:29
+239                <action android:name="android.service.quicksettings.action.QS_TILE" />
+239-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:203:17-86
+239-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:203:25-84
+240            </intent-filter>
+241        </service>
+242        <service
+242-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:207:9-220:19
+243            android:name="com.khaled.frais.services.FraisInCallService"
+243-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:208:17-60
+244            android:exported="true"
+244-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:210:17-40
+245            android:permission="android.permission.BIND_INCALL_SERVICE" >
+245-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:209:17-76
+246            <meta-data
+246-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:211:13-213:43
+247                android:name="android.telecom.IN_CALL_SERVICE_UI"
+247-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:212:21-70
+248                android:value="true" />
+248-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:213:21-41
+249            <meta-data
+249-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:214:13-216:43
+250                android:name="android.telecom.IN_CALL_SERVICE_RINGING"
+250-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:215:21-75
+251                android:value="true" />
+251-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:216:21-41
+252
+253            <intent-filter>
+253-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:217:13-219:29
+254                <action android:name="android.telecom.InCallService" />
+254-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:218:17-71
+254-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:218:25-69
+255            </intent-filter>
+256        </service>
+257
+258        <receiver
+258-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:222:9-89
+259            android:name="com.khaled.frais.services.CallActionReceiver"
+259-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:222:19-62
+260            android:exported="false" />
+260-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:222:63-87
+261
+262        <service
+262-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:224:9-232:19
+263            android:name="com.khaled.frais.services.FraisNotificationListener"
+263-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:225:17-67
+264            android:exported="true"
+264-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:226:17-40
+265            android:label="@string/app_name"
+265-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:227:17-49
+266            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" >
+266-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:228:17-91
+267            <intent-filter>
+267-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:229:13-231:29
+268                <action android:name="android.service.notification.NotificationListenerService" />
+268-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:230:17-99
+268-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:230:25-96
+269            </intent-filter>
+270        </service>
+271
+272        <provider
+272-->INJECTED
+273            android:name="androidx.core.content.FileProvider"
+273-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:235:17-66
+274            android:authorities="com.khaled.frais.fileprovider"
+274-->INJECTED
+275            android:exported="false"
+275-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:237:17-41
+276            android:grantUriPermissions="true" >
+276-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:238:17-51
+277            <meta-data
+277-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:239:13-241:57
+278                android:name="android.support.FILE_PROVIDER_PATHS"
+278-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:240:21-71
+279                android:resource="@xml/file_paths" />
+279-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:241:21-55
+280        </provider>
+281
+282        <receiver
+282-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:244:9-86
+283            android:name="com.khaled.frais.receivers.FreezeReceiver"
+283-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:244:19-59
+284            android:exported="false" />
+284-->/home/lola/AndroidStudioProjects/Frais/app/src/main/AndroidManifest.xml:244:60-84
+285
+286        <provider
+286-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:29:9-37:20
+287            android:name="androidx.startup.InitializationProvider"
+287-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:30:13-67
+288            android:authorities="com.khaled.frais.androidx-startup"
+288-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:31:13-68
+289            android:exported="false" >
+289-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:32:13-37
+290            <meta-data
+290-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:34:13-36:52
+291                android:name="androidx.work.WorkManagerInitializer"
+291-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:35:17-68
+292                android:value="androidx.startup" />
+292-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:36:17-49
+293            <meta-data
+293-->[androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+294                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+294-->[androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+295                android:value="androidx.startup" />
+295-->[androidx.emoji2:emoji2:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/b9ab25cf0ac16641b94025f1c21ed115/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+296            <meta-data
+296-->[androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:29:13-31:52
+297                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+297-->[androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:30:17-78
+298                android:value="androidx.startup" />
+298-->[androidx.lifecycle:lifecycle-process:2.9.4] /home/lola/.gradle/caches/9.7.0/transforms/6a265ccc1eb886ab5569ae7f044f2c2e/transformed/lifecycle-process-2.9.4/AndroidManifest.xml:31:17-49
+299            <meta-data
+299-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+300                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+300-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+301                android:value="androidx.startup" />
+301-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+302        </provider>
+303
+304        <service
+304-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:39:9-45:35
+305            android:name="androidx.work.impl.background.systemjob.SystemJobService"
+305-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:40:13-84
+306            android:directBootAware="false"
+306-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:41:13-44
+307            android:enabled="@bool/enable_system_job_service_default"
+307-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:42:13-70
+308            android:exported="true"
+308-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:43:13-36
+309            android:permission="android.permission.BIND_JOB_SERVICE" />
+309-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:44:13-69
+310        <service
+310-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:46:9-52:35
+311            android:name="androidx.work.impl.foreground.SystemForegroundService"
+311-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:47:13-81
+312            android:directBootAware="false"
+312-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:48:13-44
+313            android:enabled="@bool/enable_system_foreground_service_default"
+313-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:49:13-77
+314            android:exported="false" />
+314-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:50:13-37
+315
+316        <receiver
+316-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:54:9-59:35
+317            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+317-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:55:13-88
+318            android:directBootAware="false"
+318-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:56:13-44
+319            android:enabled="true"
+319-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:57:13-35
+320            android:exported="false" />
+320-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:58:13-37
+321        <receiver
+321-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:60:9-69:20
+322            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
+322-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:61:13-88
+323            android:directBootAware="false"
+323-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:62:13-44
+324            android:enabled="false"
+324-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:63:13-36
+325            android:exported="false" >
+325-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:64:13-37
+326            <intent-filter>
+326-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:66:13-68:29
+327                <action android:name="android.intent.action.BOOT_COMPLETED" />
+327-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:67:17-79
+327-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:67:25-76
+328            </intent-filter>
+329        </receiver>
+330        <receiver
+330-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:70:9-80:20
+331            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+331-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:71:13-78
+332            android:directBootAware="false"
+332-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:72:13-44
+333            android:enabled="true"
+333-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:73:13-35
+334            android:exported="true"
+334-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:74:13-36
+335            android:permission="android.permission.DUMP" >
+335-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:75:13-57
+336            <intent-filter>
+336-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:77:13-79:29
+337                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
+337-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:78:17-88
+337-->[androidx.work:work-runtime:2.11.2] /home/lola/.gradle/caches/9.7.0/transforms/b0c8150ab3ea83277cc9a5b2353f928e/transformed/work-runtime-2.11.2/AndroidManifest.xml:78:25-85
+338            </intent-filter>
+339        </receiver>
+340
+341        <uses-library
+341-->[androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:23:9-25:40
+342            android:name="androidx.window.extensions"
+342-->[androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:24:13-54
+343            android:required="false" />
+343-->[androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:25:13-37
+344        <uses-library
+344-->[androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:26:9-28:40
+345            android:name="androidx.window.sidecar"
+345-->[androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:27:13-51
+346            android:required="false" />
+346-->[androidx.window:window:1.5.0] /home/lola/.gradle/caches/9.7.0/transforms/0f3d92e18974e098df025ba4c4f51a2a/transformed/window-1.5.0/AndroidManifest.xml:28:13-37
+347
+348        <service
+348-->[androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:24:9-28:63
+349            android:name="androidx.room.MultiInstanceInvalidationService"
+349-->[androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:25:13-74
+350            android:directBootAware="true"
+350-->[androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:26:13-43
+351            android:exported="false" />
+351-->[androidx.room:room-runtime-android:2.7.0] /home/lola/.gradle/caches/9.7.0/transforms/c2cc92a34db4b63e6f1b5142c28ea10f/transformed/room-runtime-release/AndroidManifest.xml:27:13-37
+352
+353        <receiver
+353-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+354            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+354-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+355            android:directBootAware="false"
+355-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+356            android:enabled="true"
+356-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+357            android:exported="true"
+357-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+358            android:permission="android.permission.DUMP" >
+358-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+359            <intent-filter>
+359-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+360                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+360-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+360-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+361            </intent-filter>
+362            <intent-filter>
+362-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+363                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+363-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+363-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+364            </intent-filter>
+365            <intent-filter>
+365-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+366                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+366-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+366-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+367            </intent-filter>
+368            <intent-filter>
+368-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+369                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+369-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+369-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/lola/.gradle/caches/9.7.0/transforms/eb212c89872a2b41ca5766804034874f/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+370            </intent-filter>
+371        </receiver>
+372
+373        <meta-data
+373-->[dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:11:9-13:36
+374            android:name="moe.shizuku.client.V3_SUPPORT"
+374-->[dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:12:13-57
+375            android:value="true" />
+375-->[dev.rikka.shizuku:provider:13.1.5] /home/lola/.gradle/caches/9.7.0/transforms/3362ce8dfef64e8a5baae2cf0291f387/transformed/provider-13.1.5/AndroidManifest.xml:13:13-33
+376    </application>
+377
+378</manifest>

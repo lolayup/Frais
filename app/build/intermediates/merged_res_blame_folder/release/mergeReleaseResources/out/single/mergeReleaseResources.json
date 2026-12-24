@@ -1,0 +1,162 @@
+[
+    {
+        "merged": "com.khaled.frais.app-release-70:/drawable_ic_launcher_foreground_secured.xml.flat",
+        "source": "com.khaled.frais.app-main-71:/drawable/ic_launcher_foreground_secured.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/xml-v35__generated_res_locale_config.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-localeConfig-65:/xml-v35/_generated_res_locale_config.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_round_frozen_shortcut.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_round_frozen_shortcut.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_baseline_info.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_baseline_info.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_baseline_settings.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_baseline_settings.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_launcher_foreground_secured.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_launcher_foreground_secured.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_outline_lock.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_outline_lock.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_baseline_android.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_baseline_android.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/xml__generated_res_locale_config.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-localeConfig-65:/xml/_generated_res_locale_config.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/xml_file_paths.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/xml/file_paths.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_outline_info.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_outline_info.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_launcher_monochrome.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_launcher_monochrome.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_outline_settings.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_outline_settings.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_settings_selector.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_settings_selector.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_outline_sort.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_outline_sort.xml"
+    },
+    {
+        "merged": "com.khaled.frais.app-release-70:/drawable_ic_launcher_monochrome.xml.flat",
+        "source": "com.khaled.frais.app-main-71:/drawable/ic_launcher_monochrome.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_outline_lock_shortcut.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_outline_lock_shortcut.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_launcher_background.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_launcher_background.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_info_selector.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_info_selector.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_round_unfrozen_shortcut.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_round_unfrozen_shortcut.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_outline_help.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_outline_help.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_launcher_foreground_awake.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_launcher_foreground_awake.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_round_unfrozen.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_round_unfrozen.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_outline_search.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_outline_search.xml"
+    },
+    {
+        "merged": "com.khaled.frais.app-release-70:/drawable_ic_launcher_foreground_awake.xml.flat",
+        "source": "com.khaled.frais.app-main-71:/drawable/ic_launcher_foreground_awake.xml"
+    },
+    {
+        "merged": "com.khaled.frais.app-release-70:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.khaled.frais.app-main-71:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/mipmap-anydpi-v26_ic_launcher_secured.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/mipmap-anydpi-v26/ic_launcher_secured.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_outline_filter.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_outline_filter.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_round_frozen.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_round_frozen.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_baseline_terminal.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_baseline_terminal.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_launcher_foreground_sleep.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_launcher_foreground_sleep.xml"
+    },
+    {
+        "merged": "com.khaled.frais.app-release-70:/drawable_ic_launcher_foreground_sleep.xml.flat",
+        "source": "com.khaled.frais.app-main-71:/drawable/ic_launcher_foreground_sleep.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/mipmap-anydpi-v26_ic_launcher_awake.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/mipmap-anydpi-v26/ic_launcher_awake.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/raw_licenses.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/raw/licenses"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/mipmap-anydpi-v26_ic_launcher_sleep.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/mipmap-anydpi-v26/ic_launcher_sleep.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_outline_remove_owner.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_outline_remove_owner.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/xml_device_admin.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/xml/device_admin.xml"
+    },
+    {
+        "merged": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-release-70:/drawable_ic_outline_select_all.xml.flat",
+        "source": "/home/lola/.gradle/daemon/9.7.0/com.khaled.frais.app-main-71:/drawable/ic_outline_select_all.xml"
+    }
+]

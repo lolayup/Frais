@@ -1,0 +1,17 @@
+[
+{
+  "message": "Start JSON generation. Platform version: 23 min SDK version: x86_64",
+  "file": "/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/CMakeLists.txt",
+  "tag": "release|x86_64"
+},
+{
+  "message": "JSON \u0027/home/lola/AndroidStudioProjects/Frais/app/.cxx/RelWithDebInfo/3d1r1q20/x86_64/android_gradle_build.json\u0027 was up-to-date",
+  "file": "/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/CMakeLists.txt",
+  "tag": "release|x86_64"
+},
+{
+  "message": "JSON generation completed without problems",
+  "file": "/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/CMakeLists.txt",
+  "tag": "release|x86_64"
+}
+]

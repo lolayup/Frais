@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.khaled.frais.app-mergeDebugResources-70:/values-v16/values-v16.xml",
+            "map": [
+                {
+                    "source": "/home/lola/.gradle/caches/9.7.0/transforms/326626f4a3aebafbe240656d2746ad41/transformed/appcompat-1.7.1/res/values-v16/values-v16.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "5",
+                        "endColumns": "12",
+                        "endOffsets": "223"
+                    }
+                }
+            ]
+        }
+    ]
+}

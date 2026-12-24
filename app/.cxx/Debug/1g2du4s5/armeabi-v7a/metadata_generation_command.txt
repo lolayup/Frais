@@ -1,0 +1,19 @@
+                        -H/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp
+-DCMAKE_SYSTEM_NAME=Android
+-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+-DCMAKE_SYSTEM_VERSION=23
+-DANDROID_PLATFORM=android-23
+-DANDROID_ABI=armeabi-v7a
+-DCMAKE_ANDROID_ARCH_ABI=armeabi-v7a
+-DANDROID_NDK=/home/lola/Android/Sdk/ndk/28.2.13676358
+-DCMAKE_ANDROID_NDK=/home/lola/Android/Sdk/ndk/28.2.13676358
+-DCMAKE_TOOLCHAIN_FILE=/home/lola/Android/Sdk/ndk/28.2.13676358/build/cmake/android.toolchain.cmake
+-DCMAKE_MAKE_PROGRAM=/home/lola/Android/Sdk/cmake/3.22.1/bin/ninja
+-DCMAKE_CXX_FLAGS=-std=c++17
+-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/cxx/Debug/1g2du4s5/obj/armeabi-v7a
+-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/cxx/Debug/1g2du4s5/obj/armeabi-v7a
+-DCMAKE_BUILD_TYPE=Debug
+-B/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/1g2du4s5/armeabi-v7a
+-GNinja
+                        Build command args: []
+                        Version: 2
