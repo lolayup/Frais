@@ -1,3 +1,0 @@
-/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/5j5h4p5i/x86_64/CMakeFiles/frais-engine.dir
-/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/5j5h4p5i/x86_64/CMakeFiles/edit_cache.dir
-/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/5j5h4p5i/x86_64/CMakeFiles/rebuild_cache.dir

@@ -1,1 +1,0 @@
-/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/cxx/Debug/5j5h4p5i/obj/x86_64

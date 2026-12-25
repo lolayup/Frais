@@ -1,1 +1,0 @@
-/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/cxx/RelWithDebInfo/5h2p551r/obj/arm64-v8a

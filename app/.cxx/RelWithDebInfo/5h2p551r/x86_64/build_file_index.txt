@@ -1,1 +1,0 @@
-/home/lola/AndroidStudioProjects/Frais/app/src/main/cpp/CMakeLists.txt

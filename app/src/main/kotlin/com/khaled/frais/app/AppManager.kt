@@ -1,0 +1,127 @@
+package com.khaled.frais.app
+
+import android.content.Context
+import android.content.Intent
+import com.khaled.frais.BuildConfig
+import com.khaled.frais.utils.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import androidx.core.content.FileProvider
+
+object AppManager {
+    val lockScreen: Boolean
+        get() = when {
+            FraisData.workingMode.startsWith(FraisData.DHIZUKU) -> HDhizuku.lockScreen
+            FraisData.workingMode.startsWith(FraisData.SHIZUKU) -> HShizuku.lockScreen
+            else -> false
+        }
+
+    fun checkService(): Boolean = when {
+        FraisData.workingMode.startsWith(FraisData.DHIZUKU) ->
+            com.rosan.dhizuku.api.Dhizuku.init(com.khaled.frais.FraisApp.app) && com.rosan.dhizuku.api.Dhizuku.isPermissionGranted()
+        FraisData.workingMode.startsWith(FraisData.SHIZUKU) ->
+            ShizukuHelper.isShizukuGranted() || RootHelper.isRootAvailable()
+        else -> false
+    }
+
+    fun requestShizukuPermission(requestCode: Int = 1001) {
+        ShizukuHelper.requestPermissionSafely(requestCode)
+    }
+
+    fun isAppFrozen(packageName: String): Boolean = HPackages.isAppDisabled(packageName)
+
+    fun setListFrozen(frozen: Boolean, vararg appInfo: AppInfo): String? {
+        val excludeMe = appInfo.filter {
+            it.packageName != BuildConfig.APPLICATION_ID &&
+            (!frozen || !it.whitelisted)
+        }
+        var i = 0
+        var denied = false
+        var name = String()
+        excludeMe.forEach {
+            if (setAppFrozen(it.packageName, frozen)) {
+                i++
+                name = it.name.toString()
+            } else if (it.applicationInfo != null) {
+                denied = true
+            }
+        }
+        return if (denied && i == 0) null else if (i == 1) name else i.toString()
+    }
+
+    fun setAppFrozen(packageName: String, frozen: Boolean): Boolean {
+        if (packageName == BuildConfig.APPLICATION_ID) return false
+
+        return when {
+            FraisData.workingMode.startsWith(FraisData.DHIZUKU) -> HDhizuku.setAppHidden(packageName, frozen)
+            FraisData.workingMode.startsWith(FraisData.SHIZUKU) || RootHelper.isRootAvailable() -> HShizuku.setAppDisabled(packageName, frozen)
+            else -> false
+        }
+    }
+
+    fun uninstallApp(packageName: String): Boolean {
+        when {
+            FraisData.workingMode.startsWith(FraisData.DHIZUKU) ->
+                if (HDhizuku.uninstallApp(packageName)) return true
+
+            FraisData.workingMode.startsWith(FraisData.SHIZUKU) ->
+                if (HShizuku.uninstallApp(packageName)) return true
+        }
+        HUI.startActivity(Intent.ACTION_DELETE, HPackages.packageUri(packageName))
+        return false
+    }
+
+    suspend fun reinstallApp(packageName: String): Boolean = withContext(Dispatchers.IO) {
+        when {
+            FraisData.workingMode.startsWith(FraisData.SHIZUKU) -> HShizuku.reinstallApp(packageName)
+            else -> false
+        }
+    }
+
+    suspend fun reinstallAppFallback(packageName: String, context: Context): Boolean = withContext(Dispatchers.IO) {
+        val appInfo = HPackages.getApplicationInfoOrNull(packageName) ?: return@withContext false
+        val sourceFile = File(appInfo.sourceDir)
+        if (!sourceFile.exists()) return@withContext false
+
+        val cacheFile = File(context.cacheDir, "${packageName}.apk")
+
+        runCatching {
+            FileInputStream(sourceFile).use { input ->
+                FileOutputStream(cacheFile).use { output ->
+                    input.channel.transferTo(0, input.channel.size(), output.channel)
+                }
+            }
+
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                cacheFile
+            )
+
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+
+            context.startActivity(intent)
+            true
+        }.getOrElse {
+            HLog.e(it)
+            false
+        }
+    }
+
+    fun setHideFromLauncher(packageName: String, hide: Boolean) {
+
+    }
+
+    suspend fun execute(command: String): Pair<Int, String?> = withContext(Dispatchers.IO) {
+        when {
+            FraisData.workingMode.startsWith(FraisData.SHIZUKU) -> HShizuku.execute(command)
+            else -> 0 to null
+        }
+    }
+}

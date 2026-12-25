@@ -1,0 +1,28 @@
+# Gradle
+.gradle/
+.kotlin/
+
+# Build outputs
+**/build/
+build/
+
+# Android NDK / CMake
+.cxx/
+**/.cxx/
+.externalNativeBuild/
+**/.externalNativeBuild/
+
+# Local machine configuration
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# Generated artifacts
+captures/
+*.apk
+*.aab
+
+# OS
+.DS_Store

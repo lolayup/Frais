@@ -1,2 +1,0 @@
-ninja: Entering directory `/home/lola/AndroidStudioProjects/Frais/app/.cxx/Debug/1g2du4s5/armeabi-v7a'
-ninja: no work to do.

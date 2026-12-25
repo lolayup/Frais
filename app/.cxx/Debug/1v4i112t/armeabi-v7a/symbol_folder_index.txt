@@ -1,1 +1,0 @@
-/home/lola/AndroidStudioProjects/Frais/app/build/intermediates/cxx/Debug/1v4i112t/obj/armeabi-v7a
