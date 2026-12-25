@@ -13,7 +13,24 @@ object MediaNotificationFilter {
 
     fun isMediaNotification(sbn: StatusBarNotification): Boolean {
         val notification = sbn.notification ?: return false
+
+        // Ignore Samsung's standalone Media Ongoing Activity in Notification Hub.
+        if (
+            sbn.packageName == "com.android.systemui" &&
+            notification.channelId == "MediaOngoingActivity"
+        ) {
+            return true
+        }
+
         val extras = notification.extras ?: return false
+
+        // Ignore Samsung's Media Output notification in the Notification Hub.
+        if (
+            sbn.packageName == "com.samsung.android.mdx.quickboard" &&
+            notification.channelId == "QuickboardService"
+        ) {
+            return true
+        }
 
 
         if (extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) {

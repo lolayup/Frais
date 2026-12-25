@@ -176,7 +176,7 @@ fun UnifiedStatusProgressBar(
             if (isSideLabelCategory) {
                 sideLabelText to pillText
             } else if (sideLabelText.contains(":") && pillText.endsWith("%")) {
-                "DAY $pillText" to sideLabelText
+                pillText to sideLabelText
             } else {
                 pillText to sideLabelText
             }
@@ -247,7 +247,9 @@ fun UnifiedStatusProgressBar(
 
                     if (activeSegFrac > 0f) {
                         val activeWidth = singleSegmentWidth * activeSegFrac
-                        val fillColor = if (activeSegFrac >= 1.0f) Color.White else Color.White.copy(alpha = 0.9f)
+                        val fillColor = customColor?.let {
+                            if (activeSegFrac >= 1.0f) it else it.copy(alpha = 0.9f)
+                        } ?: if (activeSegFrac >= 1.0f) Color.White else Color.White.copy(alpha = 0.9f)
                         drawRoundRect(
                             color = fillColor,
                             topLeft = Offset(segLeft, segTop),

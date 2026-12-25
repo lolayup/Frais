@@ -77,10 +77,10 @@ fun CircularBatteryIndicator(
             )
 
             clipPath(circlePath) {
-                val bandHeight = diameter / 4f
+                val bandHeight = diameter / 10f
                 val gap = 0.55.dp.toPx()
-                val filledLevels = kotlin.math.ceil(animatedProgress * 4f)
-                    .toInt().coerceIn(0, 4)
+                val filledLevels = kotlin.math.ceil(animatedProgress * 10f)
+                    .toInt().coerceIn(0, 10)
 
                 for (level in 0 until filledLevels) {
                     val bandTop = center.y + radius - (level + 1) * bandHeight

@@ -358,14 +358,21 @@ fun IosWifiIcon(
             )
         }
 
-        // Muted background of the complete circle.
+        val signalColors = listOf(
+            Color(0xFF2196F3),
+            Color(0xFF00B8D4),
+            Color(0xFF00C8DC),
+            Color(0xFF00D5E8)
+        )
+
+        // Subtle background matching the mobile data indicator.
         drawCircle(
-            color = tint.copy(alpha = 0.14f),
+            color = Color.White.copy(alpha = 0.10f),
             radius = radius,
             center = center
         )
 
-        // Four independent horizontal signal levels.
+        // Four colored horizontal signal levels.
         clipPath(circlePath) {
             val bandHeight = diameter / 4f
             val gap = 0.55.dp.toPx()
@@ -374,7 +381,7 @@ fun IosWifiIcon(
                 val bandTop = center.y + radius - (level + 1) * bandHeight
 
                 drawRect(
-                    color = tint,
+                    color = signalColors[level],
                     topLeft = Offset(
                         center.x - radius,
                         bandTop + gap / 2f
@@ -387,9 +394,9 @@ fun IosWifiIcon(
             }
         }
 
-        // Permanent circular outline.
+        // Permanent white circular outline.
         drawCircle(
-            color = tint,
+            color = Color.White,
             radius = radius,
             center = center,
             style = Stroke(width = 1.35.dp.toPx())
@@ -439,7 +446,7 @@ private fun getWifiSignalLevel(context: Context): Int {
 
         if (rssi == -100) {
             val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-            return if (wifiManager?.isWifiEnabled == true) 2 else 0
+            return 0
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -455,7 +462,7 @@ private fun getWifiSignalLevel(context: Context): Int {
             rssi >= -88 -> 1
             else -> 0
         }
-    }.getOrDefault(2)
+    }.getOrDefault(0)
 }
 
 private fun getBatteryInfo(context: Context): Pair<Int, Boolean> {

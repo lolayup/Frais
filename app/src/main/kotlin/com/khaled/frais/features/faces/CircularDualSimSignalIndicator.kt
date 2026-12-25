@@ -119,7 +119,7 @@ fun CircularDualSimSignalIndicator(
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val strokeWidth = if (size < 36.dp) 1.7.dp.toPx() else 3.dp.toPx()
+            val strokeWidth = 1.35.dp.toPx()
             val center = Offset(this.size.width / 2f, this.size.height / 2f)
             val radius = (this.size.minDimension - strokeWidth) / 2f
             val circleRect = Rect(

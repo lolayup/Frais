@@ -42,11 +42,11 @@ object HMedia {
 
     private val controllerCallback = object : MediaController.Callback() {
         override fun onPlaybackStateChanged(state: PlaybackState?) {
-            updateState()
+            updateState(refreshArtwork = false)
         }
 
         override fun onMetadataChanged(metadata: MediaMetadata?) {
-            updateState()
+            updateState(refreshArtwork = true)
         }
 
         override fun onSessionDestroyed() {
@@ -108,7 +108,7 @@ object HMedia {
             activeController = newController
             activeController?.registerCallback(controllerCallback)
         }
-        updateState()
+        updateState(refreshArtwork = true)
     }
 
     private val sessionLossHandler = Handler(Looper.getMainLooper())
@@ -116,8 +116,9 @@ object HMedia {
         _mediaState.value = MediaState(hasSession = false)
     }
 
-    fun updateState() {
+    fun updateState(refreshArtwork: Boolean = false) {
         val controller = activeController
+
         if (controller == null) {
             sessionLossHandler.removeCallbacks(sessionLossRunnable)
             sessionLossHandler.postDelayed(sessionLossRunnable, 800L)
@@ -128,10 +129,26 @@ object HMedia {
 
         val playbackState = controller.playbackState
         val metadata = controller.metadata
-        val artwork = metadata?.let {
-            it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-                ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART)
-                ?: it.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+        val previousArtwork = _mediaState.value.artwork
+
+        val artwork = if (refreshArtwork) {
+            val newArtwork = metadata?.let {
+                it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                    ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                    ?: it.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+            }
+
+            when {
+                newArtwork == null -> previousArtwork
+                newArtwork === previousArtwork -> previousArtwork
+                previousArtwork != null &&
+                    !previousArtwork.isRecycled &&
+                    !newArtwork.isRecycled &&
+                    previousArtwork.sameAs(newArtwork) -> previousArtwork
+                else -> newArtwork
+            }
+        } else {
+            previousArtwork
         }
 
         _mediaState.value = MediaState(

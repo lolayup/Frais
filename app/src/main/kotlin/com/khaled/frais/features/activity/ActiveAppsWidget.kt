@@ -104,6 +104,7 @@ fun ActiveAppsWidget(
 
     AnimatedVisibility(
         visible = widgetVisible,
+        modifier = Modifier.fillMaxWidth(),
         enter = expandVertically() + fadeIn(),
         exit = shrinkVertically(animationSpec = tween(500, easing = FastOutSlowInEasing)) + fadeOut()
     ) {

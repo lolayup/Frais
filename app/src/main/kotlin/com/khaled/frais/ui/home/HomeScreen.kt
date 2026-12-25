@@ -35,6 +35,7 @@ import com.khaled.frais.app.AppInfo
 import com.khaled.frais.app.FraisData
 import com.khaled.frais.features.activity.ActiveAppsWidget
 import com.khaled.frais.features.quicksettings.QuickSettingsRow
+import com.khaled.frais.ui.home.HomeClock
 import com.khaled.frais.ui.components.*
 import com.khaled.frais.ui.home.components.*
 import com.khaled.frais.ui.home.viewmodel.GridItem
@@ -43,6 +44,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import me.zhanghai.compose.preference.rememberPreferenceState
 import kotlin.time.Duration.Companion.seconds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.positionInRoot
 
 @Composable
 fun HomeScreen(
@@ -131,7 +134,6 @@ fun HomeScreen(
     val showLabelsPref by rememberPreferenceState(FraisData.SHOW_LABELS, true)
     val leftHanded by rememberPreferenceState(FraisData.LEFT_HANDED, false)
     val spacingTypePref by rememberPreferenceState(FraisData.SPACING_TYPE, "comfortable")
-    var isMostUsedCollapsed by rememberPreferenceState("home_most_used_collapsed", false)
     var isMainAppsCollapsed by rememberPreferenceState(FraisData.MAIN_APPS_COLLAPSED, false)
 
     val listState = rememberLazyListState()
@@ -168,6 +170,27 @@ fun HomeScreen(
             .fillMaxSize()
             .onGloballyPositioned { rootCoordinates.value = it }
     ) {
+        val quickSettingsHeightPx = remember { mutableStateOf(0) }
+        val pinnedCardTopPx = remember { mutableStateOf(Float.POSITIVE_INFINITY) }
+        val homeClockTopPx = remember { mutableStateOf(Float.POSITIVE_INFINITY) }
+
+        QuickSettingsRow(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .zIndex(30f)
+                .graphicsLayer {
+                    translationY = if (pinnedCardTopPx.value.isFinite()) {
+                        (pinnedCardTopPx.value - quickSettingsHeightPx.value)
+                            .coerceAtMost(0f)
+                    } else {
+                        0f
+                    }
+                }
+                .onGloballyPositioned {
+                    quickSettingsHeightPx.value = it.size.height
+                }
+        )
+
         val direction = if (leftHanded) LayoutDirection.Ltr else LayoutDirection.Rtl
         CompositionLocalProvider(LocalLayoutDirection provides direction) {
             val gridColumns = (gridColumnsPref.toIntOrNull() ?: 4).coerceAtLeast(1)
@@ -193,11 +216,12 @@ fun HomeScreen(
             LazyColumn(
                 state = listState,
                 contentPadding = PaddingValues(
-                    top = 8.dp,
+                    top = with(density) { quickSettingsHeightPx.value.toDp() },
                     bottom = 120.dp + navBarBottom
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = draggingApp == null
             ) {
 
                 item {
@@ -205,16 +229,49 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        QuickSettingsRow()
-                        ActiveAppsWidget(
-                            homeViewModel = viewModel
-                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(132.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            ActiveAppsWidget(
+                                homeViewModel = viewModel
+                            )
+                        }
                         StatusCards(
                             uiState = uiState,
                             viewModel = viewModel,
                             context = context,
                             showUsageWarning = showUsageWarning
                         )
+                    }
+                }
+
+                item(key = "home_clock") {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(160.dp)
+                            .onGloballyPositioned { coordinates ->
+                                homeClockTopPx.value =
+                                    rootCoordinates.value?.localPositionOf(
+                                        coordinates,
+                                        Offset.Zero
+                                    )?.y ?: coordinates.positionInRoot().y
+                            }
+                            .graphicsLayer {
+                                val fadeDistance = with(density) { 96.dp.toPx() }
+                                alpha = if (homeClockTopPx.value.isFinite()) {
+                                    (homeClockTopPx.value / fadeDistance)
+                                        .coerceIn(0f, 1f)
+                                } else {
+                                    1f
+                                }
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        HomeClock(modifier = Modifier.fillMaxWidth())
                     }
                 }
 
@@ -244,7 +301,14 @@ fun HomeScreen(
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .onGloballyPositioned { pinnedDropBounds = it.boundsInRoot() }
+                                    .onGloballyPositioned { coordinates ->
+                                        pinnedDropBounds = coordinates.boundsInRoot()
+                                        pinnedCardTopPx.value =
+                                            rootCoordinates.value?.localPositionOf(
+                                                coordinates,
+                                                Offset.Zero
+                                            )?.y ?: coordinates.positionInRoot().y
+                                    }
                                     .padding(horizontal = 8.dp),
                                 shape = RoundedCornerShape(16.dp),
                                 colors = CardDefaults.cardColors(
@@ -390,73 +454,6 @@ fun HomeScreen(
                                                 }
                                                 repeat(gridColumns - rowItems.size) {
                                                     Spacer(modifier = Modifier.weight(1f))
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-
-                    if (uiState.searchQuery.isEmpty() && uiState.mostUsedApps.isNotEmpty()) {
-                        item {
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 8.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f)
-                                ),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(bottom = 12.dp)
-                                ) {
-                                    CategoryHeader(
-                                        title = "MOST USED",
-                                        isCollapsed = isMostUsedCollapsed,
-                                        onToggle = { isMostUsedCollapsed = !isMostUsedCollapsed }
-                                    )
-
-                                    AnimatedVisibility(
-                                        visible = !isMostUsedCollapsed,
-                                        enter = fadeIn() + expandVertically(),
-                                        exit = fadeOut() + shrinkVertically()
-                                    ) {
-                                        val chunked = uiState.mostUsedApps.chunked(gridColumns)
-                                        Column(
-                                            verticalArrangement = Arrangement.spacedBy(itemSpacing),
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = itemSpacing)
-                                                .padding(top = 8.dp)
-                                        ) {
-                                            chunked.forEach { rowApps ->
-                                                Row(
-                                                    horizontalArrangement = Arrangement.spacedBy(itemSpacing),
-                                                    modifier = Modifier.fillMaxWidth()
-                                                ) {
-                                                    rowApps.forEach { app ->
-                                                        Box(
-                                                            modifier = Modifier.weight(1f),
-                                                            contentAlignment = Alignment.Center
-                                                        ) {
-                                                            AppItem(
-                                                                app = app,
-                                                                iconSize = iconSize,
-                                                                showLabel = showLabels,
-                                                                onClick = { viewModel.launchApp(app.packageName, context) },
-                                                                onLongClick = { viewModel.setSelectedAppForDialog(app) },
-                                                                isGlyphActive = (uiState.actionableAppsCount > 0) || (uiState.actionablePrivateAppsCount > 0)
-                                                            )
-                                                        }
-                                                    }
-                                                    repeat(gridColumns - rowApps.size) {
-                                                        Spacer(modifier = Modifier.weight(1f))
-                                                    }
                                                 }
                                             }
                                         }
