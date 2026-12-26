@@ -15,26 +15,114 @@ object AppStackManager {
 
     private val stackMutex = Mutex()
 
+    internal fun packageKey(packageName: String): String =
+        packageName.lowercase(java.util.Locale.ROOT)
 
+    internal fun samePackage(first: String, second: String): Boolean =
+        first.equals(second, ignoreCase = true)
 
+    internal fun removePackageFromStack(
+        packageNames: List<String>,
+        packageName: String
+    ): List<String>? {
+        if (packageNames.none { samePackage(it, packageName) }) return null
+        return packageNames.filterNot { samePackage(it, packageName) }
+    }
 
-
-    suspend fun createStack(apps: List<AppInfo>) {
-        if (apps.size < 2) return
-        stackMutex.withLock {
-            val current = FraisData.manualStacks.toMutableList()
-            val id = "stack_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(8)}"
-            val shouldPin = apps.any { it.pinned }
-            if (shouldPin) {
-                apps.forEach { it.pinned = false }
+    internal fun canMovePackage(
+        sourcePackages: List<String>,
+        targetPackages: List<String>,
+        otherStackPackages: List<List<String>>,
+        packageName: String
+    ): Boolean =
+        sourcePackages.any { samePackage(it, packageName) } &&
+            targetPackages.none { samePackage(it, packageName) } &&
+            otherStackPackages.none { stack ->
+                stack.any { samePackage(it, packageName) }
             }
-            current.add(FraisData.StackMetadata(id, apps.map { it.packageName }, isPinned = shouldPin))
-            FraisData.manualStacks = current
+
+    internal fun canCreateStackFromSource(
+        selectedPackages: List<String>,
+        sourcePackageName: String,
+        sourcePackages: List<String>?,
+        otherStackPackages: List<List<String>>
+    ): Boolean {
+        val unique = selectedPackages.distinctBy { packageKey(it) }
+        if (unique.size < 2) return false
+        if (unique.none { samePackage(it, sourcePackageName) }) return false
+        if (sourcePackages != null &&
+            sourcePackages.none { samePackage(it, sourcePackageName) }
+        ) return false
+
+        return unique.none { selected ->
+            otherStackPackages.any { stack ->
+                stack.any { samePackage(it, selected) }
+            }
+        }
+    }
+
+    internal fun canCreateStack(
+        packageNames: List<String>,
+        existingStacks: List<List<String>>
+    ): Boolean {
+        val uniquePackages = packageNames.distinctBy { packageKey(it) }
+
+        if (uniquePackages.size < 2) return false
+
+        return uniquePackages.none { packageName ->
+            existingStacks.any { stack ->
+                stack.any { samePackage(it, packageName) }
+            }
+        }
+    }
+
+    private fun isPackageInStack(
+        stacks: List<FraisData.StackMetadata>,
+        packageName: String,
+        excludingStackId: String? = null
+    ): Boolean {
+        return stacks.any { stack ->
+            stack.id != excludingStackId &&
+                stack.packageNames.any { samePackage(it, packageName) }
         }
     }
 
 
 
+
+
+    suspend fun createStack(apps: List<AppInfo>) {
+        val uniqueApps = apps.distinctBy { packageKey(it.packageName) }
+
+        stackMutex.withLock {
+            val current = FraisData.manualStacks.toMutableList()
+
+            if (!canCreateStack(
+                    uniqueApps.map { it.packageName },
+                    current.map { it.packageNames }
+                )) return@withLock
+
+            val id = "stack_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(8)}"
+            val shouldPin = uniqueApps.any { it.pinned }
+
+            if (shouldPin) {
+                uniqueApps.forEach { it.setPinned(false, save = false) }
+            }
+
+            current.add(
+                FraisData.StackMetadata(
+                    id,
+                    uniqueApps.map { it.packageName },
+                    isPinned = shouldPin
+                )
+            )
+
+            FraisData.saveStackAndApps(
+                stacks = current,
+                saveApps = shouldPin
+            )
+        }
+    }
 
     suspend fun deleteStack(stackId: String) {
         stackMutex.withLock {
@@ -51,18 +139,19 @@ object AppStackManager {
         stackMutex.withLock {
             val current = FraisData.manualStacks.toMutableList()
             val index = current.indexOfFirst { it.id == stackId }
-            if (index != -1) {
-                val oldStack = current[index]
-                if (packageName !in oldStack.packageNames) {
-                    current[index] = oldStack.copy(packageNames = oldStack.packageNames + packageName)
-                    FraisData.manualStacks = current
-                }
+            if (index == -1) return@withLock
+
+            if (isPackageInStack(current, packageName)) {
+                return@withLock
             }
+
+            val stack = current[index]
+            current[index] = stack.copy(
+                packageNames = stack.packageNames + packageName
+            )
+            FraisData.manualStacks = current
         }
     }
-
-
-
 
     suspend fun removeAppFromStack(stackId: String, packageName: String) {
         stackMutex.withLock {
@@ -70,7 +159,11 @@ object AppStackManager {
             val index = current.indexOfFirst { it.id == stackId }
             if (index != -1) {
                 val oldStack = current[index]
-                val updatedPkgs = oldStack.packageNames.filter { it != packageName }
+                val updatedPkgs = removePackageFromStack(
+                    oldStack.packageNames,
+                    packageName
+                ) ?: return@withLock
+
                 if (updatedPkgs.size < 2) {
                     current.removeAt(index)
                 } else {
@@ -89,17 +182,22 @@ object AppStackManager {
             if (index != -1) {
                 val stack = current[index]
                 val remaining = stack.packageNames.filterNot {
-                    it.equals(app.packageName, ignoreCase = true)
+                    samePackage(it, app.packageName)
                 }
 
                 if (remaining.size < 2) current.removeAt(index)
                 else current[index] = stack.copy(packageNames = remaining)
 
-                FraisData.manualStacks = current
-            }
+                app.setPinned(pinned, save = false)
 
-            app.pinned = pinned
-            FraisData.saveApps()
+                FraisData.saveStackAndApps(
+                    stacks = current,
+                    saveApps = true
+                )
+            } else {
+                app.setPinned(pinned, save = false)
+                FraisData.saveApps()
+            }
         }
     }
 
@@ -108,23 +206,37 @@ object AppStackManager {
         sourcePackageName: String,
         apps: List<AppInfo>
     ) {
-        val uniqueApps = apps.distinctBy { it.packageName.lowercase() }
-        if (uniqueApps.size < 2) return
+        val uniqueApps = apps.distinctBy { packageKey(it.packageName) }
 
         stackMutex.withLock {
             val current = FraisData.manualStacks.toMutableList()
+            val sourceIndex = sourceStackId?.let { id ->
+                current.indexOfFirst { it.id == id }.takeIf { it >= 0 }
+                    ?: return@withLock
+            }
+            val sourcePackages = sourceIndex?.let { current[it].packageNames }
+            val otherStacks = current.filterIndexed { index, _ ->
+                sourceIndex == null || index != sourceIndex
+            }.map { it.packageNames }
 
-            if (sourceStackId != null) {
-                val sourceIndex = current.indexOfFirst { it.id == sourceStackId }
+            if (!canCreateStackFromSource(
+                    uniqueApps.map { it.packageName },
+                    sourcePackageName,
+                    sourcePackages,
+                    otherStacks
+                )) return@withLock
 
-                if (sourceIndex != -1) {
-                    val source = current[sourceIndex]
-                    val remaining = source.packageNames.filterNot {
-                        it.equals(sourcePackageName, ignoreCase = true)
-                    }
+            if (sourceIndex != null) {
+                val source = current[sourceIndex]
+                val selectedPackages = uniqueApps.map { it.packageName }
+                val remaining = source.packageNames.filterNot { pkg ->
+                    selectedPackages.any { samePackage(it, pkg) }
+                }
 
-                    if (remaining.size < 2) current.removeAt(sourceIndex)
-                    else current[sourceIndex] = source.copy(packageNames = remaining)
+                if (remaining.size < 2) {
+                    current.removeAt(sourceIndex)
+                } else {
+                    current[sourceIndex] = source.copy(packageNames = remaining)
                 }
             }
 
@@ -132,7 +244,7 @@ object AppStackManager {
             val shouldPin = uniqueApps.any { it.pinned }
 
             if (shouldPin) {
-                uniqueApps.forEach { it.pinned = false }
+                uniqueApps.forEach { it.setPinned(false, save = false) }
             }
 
             current.add(
@@ -143,8 +255,10 @@ object AppStackManager {
                 )
             )
 
-            FraisData.manualStacks = current
-            FraisData.saveApps()
+            FraisData.saveStackAndApps(
+                stacks = current,
+                saveApps = true
+            )
         }
     }
 
@@ -157,79 +271,122 @@ object AppStackManager {
 
         stackMutex.withLock {
             val current = FraisData.manualStacks.toMutableList()
-            val targetIndex = current.indexOfFirst { it.id == targetStackId }
-            if (targetIndex == -1) return@withLock
-
-            val target = current[targetIndex]
-            if (packageName !in target.packageNames) {
-                current[targetIndex] = target.copy(
-                    packageNames = target.packageNames + packageName
-                )
-            }
 
             val sourceIndex = current.indexOfFirst { it.id == sourceStackId }
-            if (sourceIndex != -1) {
-                val source = current[sourceIndex]
-                val remaining = source.packageNames.filterNot {
-                    it.equals(packageName, ignoreCase = true)
-                }
+            val targetIndex = current.indexOfFirst { it.id == targetStackId }
 
-                if (remaining.size < 2) current.removeAt(sourceIndex)
-                else current[sourceIndex] = source.copy(packageNames = remaining)
+            if (sourceIndex == -1 || targetIndex == -1) return@withLock
+
+            val source = current[sourceIndex]
+            val target = current[targetIndex]
+
+            val otherStacks = current
+                .filter { it.id != sourceStackId && it.id != targetStackId }
+                .map { it.packageNames }
+
+            if (!canMovePackage(
+                    source.packageNames,
+                    target.packageNames,
+                    otherStacks,
+                    packageName
+                )) return@withLock
+
+            // Update both stacks in one operation.
+            val updated = current.mapNotNull { stack ->
+                when (stack.id) {
+                    sourceStackId -> {
+                        val remaining = stack.packageNames.filterNot {
+                            samePackage(it, packageName)
+                        }
+
+                        if (remaining.size < 2) null
+                        else stack.copy(packageNames = remaining)
+                    }
+
+                    targetStackId -> stack.copy(
+                        packageNames = stack.packageNames + packageName
+                    )
+
+                    else -> stack
+                }
             }
 
-            FraisData.manualStacks = current
+            FraisData.manualStacks = updated
         }
     }
-
-
-
 
     suspend fun handleAppPrivateToggled(app: AppInfo) {
-        if (app.isPrivate) {
-            app.pinned = false
-            stackMutex.withLock {
-                val currentStacks = FraisData.manualStacks.toMutableList()
-                val updatedStacks = currentStacks.mapNotNull { stack ->
-                    val updatedPkgs = stack.packageNames.filter { it != app.packageName }
+        stackMutex.withLock {
+            val becomingPrivate = !app.isPrivate
+            app.setPrivate(becomingPrivate, save = false)
+
+            val currentStacks = FraisData.manualStacks.toMutableList()
+            val updatedStacks = if (becomingPrivate) {
+                currentStacks.mapNotNull { stack ->
+                    val updatedPkgs = stack.packageNames.filterNot {
+                        samePackage(it, app.packageName)
+                    }
+
                     if (updatedPkgs.size >= 2) {
                         stack.copy(packageNames = updatedPkgs)
-                    } else null
+                    } else {
+                        null
+                    }
                 }
-                FraisData.manualStacks = updatedStacks
+            } else {
+                currentStacks
             }
+
+            if (becomingPrivate) {
+                app.setPinned(false, save = false)
+            }
+
+            FraisData.saveStackAndApps(
+                stacks = updatedStacks,
+                saveApps = true
+            )
         }
-        FraisData.saveApps()
     }
 
 
 
 
 
-    suspend fun setStackPinned(stackId: String, pinned: Boolean) {
+    suspend fun setStackPinned(
+        stackId: String,
+        pinned: Boolean,
+        allApps: List<AppInfo>
+    ) {
         stackMutex.withLock {
             val currentStacks = FraisData.manualStacks.toMutableList()
             val index = currentStacks.indexOfFirst { it.id == stackId }
+
             if (index != -1) {
                 val stack = currentStacks[index]
+
                 if (pinned) {
                     stack.packageNames.forEach { pkg ->
-                        FraisData.getMetadata(pkg).pinned = false
+                        val app = allApps.find { samePackage(it.packageName, pkg) }
+                        if (app != null) {
+                            app.setPinned(false, save = false)
+                        } else {
+                            FraisData.getMetadata(pkg).pinned = false
+                        }
                     }
-                    FraisData.saveApps()
                 }
+
                 currentStacks[index] = stack.copy(isPinned = pinned)
-                FraisData.manualStacks = currentStacks
+
+                FraisData.saveStackAndApps(
+                    stacks = currentStacks,
+                    saveApps = pinned
+                )
             }
         }
     }
 
-
-
-
     fun toggleAppPinned(app: AppInfo, pinned: Boolean) {
         app.pinned = pinned
-        FraisData.saveApps()
     }
 
 
@@ -249,11 +406,11 @@ object AppStackManager {
         val mainStacks = mutableListOf<GridItem.Group>()
 
         manualStacks.forEach { stack ->
-            handledPackages.addAll(stack.packageNames.map { it.lowercase() })
+            handledPackages.addAll(stack.packageNames.map { packageKey(it) })
 
 
             val stackApps = stack.packageNames
-                .mapNotNull { pkg -> allApps.find { it.packageName.equals(pkg, ignoreCase = true) } }
+                .mapNotNull { pkg -> allApps.find { samePackage(it.packageName, pkg) } }
                 .sortedWith(
                     compareBy<AppInfo> { it.state == AppInfo.State.FROZEN }
                         .thenByDescending { it.searchCount }
@@ -284,7 +441,7 @@ object AppStackManager {
                 .thenBy { group -> group.title?.lowercase() ?: group.id }
         )
 
-        val nonStackedApps = allApps.filter { it.packageName.lowercase() !in handledPackages }
+        val nonStackedApps = allApps.filter { packageKey(it.packageName) !in handledPackages }
         val pinnedApps = nonStackedApps.filter {
             it.pinned && systemAppsFilter(it) && launchableAppsFilter(it)
         }.map { GridItem.App(it) }

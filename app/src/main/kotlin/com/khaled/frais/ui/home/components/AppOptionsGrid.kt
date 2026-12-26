@@ -25,10 +25,8 @@ fun AppOptionsGrid(
     frozen: Boolean,
     onFreezeToggle: (AppInfo, Boolean) -> Unit,
     onTogglePrivate: (AppInfo) -> Unit = {},
-    onTogglePin: (AppInfo) -> Unit = {},
     onUpdate: () -> Unit,
     onDismiss: () -> Unit,
-    onShowStackCreator: () -> Unit,
     onDetails: (AppInfo) -> Unit,
     onReinstall: () -> Unit,
     onKill: () -> Unit = {},
@@ -63,15 +61,6 @@ fun AppOptionsGrid(
 
 
         if (!app.isPrivate) {
-            val pinTint = if (app.pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-            AppOptionCard(
-                icon = Icons.Default.PushPin,
-                label = if (app.pinned) "UNPIN" else "PIN",
-                tint = pinTint,
-                modifier = buttonModifier,
-                onClick = { onTogglePin(app); onDismiss() }
-            )
-
 
             val trustTint = if (app.whitelisted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
             AppOptionCard(
@@ -93,14 +82,6 @@ fun AppOptionsGrid(
             onClick = { onTogglePrivate(app); onDismiss() }
         )
 
-
-        AppOptionCard(
-            icon = Icons.Default.Layers,
-            label = "STACK",
-            tint = MaterialTheme.colorScheme.tertiary,
-            modifier = buttonModifier,
-            onClick = onShowStackCreator
-        )
 
 
         val hiddenTint = if (app.hiddenFromHome) MaterialTheme.colorScheme.primary else NothingRed

@@ -23,14 +23,16 @@ import com.khaled.frais.ui.motion.pressPhysics
 fun StackCreationDialog(
     baseApp: AppInfo,
     allApps: List<AppInfo>,
+    stackedPackageNames: Set<String>,
     onDismiss: () -> Unit,
     onCreate: (List<AppInfo>) -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
     val selectedApps = remember { mutableStateListOf(baseApp) }
 
-    val filteredApps = remember(searchQuery, allApps) {
+    val filteredApps = remember(searchQuery, allApps, stackedPackageNames) {
         allApps.filter {
+            it.packageName.lowercase() !in stackedPackageNames &&
             it.packageName != baseApp.packageName &&
             (searchQuery.isEmpty() || it.name.contains(searchQuery, ignoreCase = true) || it.packageName.contains(searchQuery, ignoreCase = true))
         }.sortedBy { it.name.lowercase() }

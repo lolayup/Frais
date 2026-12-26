@@ -687,6 +687,7 @@ fun HomeScreen(
                 StackOptionsDialog(
                     group = liveGroup,
                     allApps = uiState.allApps,
+                    stackedPackageNames = uiState.stackedPackageNames,
                     isPinned = isPinned,
                     onDismiss = { selectedStackForDialog = null },
                     onAddApp = { pkg -> viewModel.addAppToStack(liveGroup.id, pkg) },

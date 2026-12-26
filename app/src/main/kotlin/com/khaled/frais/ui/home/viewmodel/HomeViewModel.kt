@@ -213,7 +213,11 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
         }
 
         val manualStacks = FraisData.manualStacks
-        val handledPackages = manualStacks.flatMap { stack -> stack.packageNames.map { it.lowercase() } }.toSet()
+        val stackedPackageNames = manualStacks
+            .flatMap { it.packageNames }
+            .map { it.lowercase() }
+            .toSet()
+        val handledPackages = stackedPackageNames
 
         val appsPool = mutableListOf<AppInfo>()
         val privateApps = mutableListOf<AppInfo>()
@@ -341,6 +345,7 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
                 frozenAppsCount = frozenValidCount,
                 runningServices = if (AppManager.checkService()) HShizuku.getRunningServices() else emptyList(),
                 allApps = allApps.filter { (it.isLaunchable || showNonLaunchable) && !it.isPrivate },
+                stackedPackageNames = stackedPackageNames,
                 mostUsedApps = sortApps(mostUsed),
                 hiddenApps = hiddenApps,
                 pinnedGridItems = finalPinnedItems,
@@ -426,16 +431,31 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
         }
     }
 
-    fun setAppFrozen(a: AppInfo, f: Boolean, onResult: (Boolean) -> Unit = {}) {
-        viewModelScope.launch(Dispatchers.IO) {
-            _uiState.update { it.copy(isFreezing = true) }
-            val s = AppManager.setAppFrozen(a.packageName, f)
-            if (s) {
+    private suspend fun setAppFrozenInternal(a: AppInfo, f: Boolean): Boolean {
+        _uiState.update { it.copy(isFreezing = true) }
+
+        return try {
+            val success = withContext(Dispatchers.IO) {
+                AppManager.setAppFrozen(a.packageName, f)
+            }
+
+            if (success) {
                 a.updateState()
                 refresh()
             }
+
+            success
+        } finally {
             _uiState.update { it.copy(isFreezing = false) }
-            withContext(Dispatchers.Main) { onResult(s) }
+        }
+    }
+
+    fun setAppFrozen(a: AppInfo, f: Boolean, onResult: (Boolean) -> Unit = {}) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val success = setAppFrozenInternal(a, f)
+            withContext(Dispatchers.Main) {
+                onResult(success)
+            }
         }
     }
 
@@ -533,16 +553,25 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
     fun toggleAppPrivate(app: AppInfo) {
         viewModelScope.launch(Dispatchers.IO) {
             com.khaled.frais.features.pinning.AppStackManager.handleAppPrivateToggled(app)
-            if (app.isPrivate && !_isPrivateSpaceAuthenticated.value && app.state != AppInfo.State.FROZEN) {
-                setAppFrozen(app, true)
+
+            if (app.isPrivate &&
+                !_isPrivateSpaceAuthenticated.value &&
+                app.state != AppInfo.State.FROZEN
+            ) {
+                setAppFrozenInternal(app, true)
             }
+
             updateFilteredApps()
         }
     }
 
     fun setStackPinned(stackId: String, pinned: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
-            com.khaled.frais.features.pinning.AppStackManager.setStackPinned(stackId, pinned)
+            com.khaled.frais.features.pinning.AppStackManager.setStackPinned(
+                stackId = stackId,
+                pinned = pinned,
+                allApps = allAppsCached
+            )
             refresh()
         }
     }

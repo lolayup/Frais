@@ -29,6 +29,7 @@ import com.khaled.frais.ui.theme.NothingRed
 fun StackOptionsDialog(
     group: GridItem.Group,
     allApps: List<AppInfo>,
+    stackedPackageNames: Set<String>,
     isPinned: Boolean,
     onDismiss: () -> Unit,
     onAddApp: (String) -> Unit,
@@ -40,12 +41,10 @@ fun StackOptionsDialog(
     var isAddingApps by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
 
-    val stackPackageNames = remember(group.apps) { group.apps.map { it.packageName }.toSet() }
-
-    val availableApps = remember(searchQuery, allApps, stackPackageNames, isAddingApps) {
+    val availableApps = remember(searchQuery, allApps, stackedPackageNames, isAddingApps) {
         if (!isAddingApps) emptyList()
         else allApps.filter { app ->
-            app.packageName !in stackPackageNames &&
+            app.packageName.lowercase() !in stackedPackageNames &&
             (searchQuery.isEmpty() || app.name.contains(searchQuery, ignoreCase = true) || app.packageName.contains(searchQuery, ignoreCase = true))
         }.sortedBy { it.name.lowercase() }
     }

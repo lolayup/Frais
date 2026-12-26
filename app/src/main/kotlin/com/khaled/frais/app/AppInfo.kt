@@ -52,10 +52,14 @@ class AppInfo(
     var pinned: Boolean
         get() = _pinned
         set(value) {
-            _pinned = value
-            metadata.pinned = value
-            FraisData.saveApps()
+            setPinned(value)
         }
+
+    fun setPinned(value: Boolean, save: Boolean = true) {
+        _pinned = value
+        metadata.pinned = value
+        if (save) FraisData.saveApps()
+    }
 
     private var _whitelisted by mutableStateOf(metadata.whitelisted)
     var whitelisted: Boolean
@@ -72,10 +76,14 @@ class AppInfo(
     var isPrivate: Boolean
         get() = _isPrivate
         set(value) {
-            _isPrivate = value
-            metadata.isPrivate = value
-            FraisData.saveApps()
+            setPrivate(value)
         }
+
+    fun setPrivate(value: Boolean, save: Boolean = true) {
+        _isPrivate = value
+        metadata.isPrivate = value
+        if (save) FraisData.saveApps()
+    }
 
     private var _isSafeToFreeze by mutableStateOf(metadata.isSafeToFreeze)
     var isSafeToFreeze: Boolean

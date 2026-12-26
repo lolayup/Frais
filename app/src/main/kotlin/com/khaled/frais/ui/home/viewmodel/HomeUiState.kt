@@ -42,6 +42,7 @@ data class HomeUiState(
     val runningServices: List<String> = emptyList(),
     val transientGlyphState: GlyphState? = null,
     val allApps: List<AppInfo> = emptyList(),
+    val stackedPackageNames: Set<String> = emptySet(),
     val mostUsedApps: List<AppInfo> = emptyList(),
     val hiddenApps: List<AppInfo> = emptyList(),
     val pinnedGridItems: List<GridItem> = emptyList(),

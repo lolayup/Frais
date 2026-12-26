@@ -39,7 +39,6 @@ fun AppOptionsDialog(
 ) {
     val frozen = app.state == AppInfo.State.FROZEN
     var showUninstallConfirm by remember { mutableStateOf(false) }
-    var showStackCreator by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     CompositionLocalProvider(
@@ -118,10 +117,8 @@ fun AppOptionsDialog(
                         frozen = frozen,
                         onFreezeToggle = onFreezeToggle,
                         onTogglePrivate = { viewModel.toggleAppPrivate(it) },
-                        onTogglePin = { viewModel.toggleAppPinned(it, !it.pinned) },
                         onUpdate = onUpdate,
                         onDismiss = onDismiss,
-                        onShowStackCreator = { showStackCreator = true },
                         onDetails = onDetails,
                         onKill = {
                             val appName = app.name.uppercase()
@@ -208,17 +205,5 @@ fun AppOptionsDialog(
             )
         }
 
-        if (showStackCreator) {
-            StackCreationDialog(
-                baseApp = app,
-                allApps = viewModel.uiState.collectAsState().value.allApps,
-                onDismiss = { showStackCreator = false },
-                onCreate = { apps ->
-                    viewModel.createStack(apps)
-                    showStackCreator = false
-                    onDismiss()
-                }
-            )
-        }
     }
 }

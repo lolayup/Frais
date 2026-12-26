@@ -9,16 +9,6 @@ import com.khaled.frais.features.pinning.AppStackManager
 
 object PinningManager {
 
-    fun setStackPinned(stackId: String, pinned: Boolean) {
-        val currentStacks = FraisData.manualStacks.toMutableList()
-        val index = currentStacks.indexOfFirst { it.id == stackId }
-        if (index != -1) {
-            val stack = currentStacks[index]
-            currentStacks[index] = stack.copy(isPinned = pinned)
-            FraisData.manualStacks = currentStacks
-        }
-    }
-
     fun partitionGridItems(
         allApps: List<AppInfo>,
         manualStacks: List<FraisData.StackMetadata>,

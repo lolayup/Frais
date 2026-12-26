@@ -1,6 +1,8 @@
 package com.khaled.frais.utils
 
 import android.os.FileUtils
+import android.system.Os
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.*
@@ -58,8 +60,29 @@ object HFiles {
         File(source).readText()
     }.getOrNull()
 
-    fun write(target: String, text: String): Boolean = runCatching {
-        File(target).writeText(text)
-        true
-    }.getOrDefault(false)
+    fun write(target: String, text: String): Boolean {
+        val targetFile = File(target)
+        val parent = targetFile.absoluteFile.parentFile ?: return false
+
+        if (!parent.isDirectory) return false
+
+        val tempFile = File(
+            parent,
+            ".${targetFile.name}.${UUID.randomUUID()}.tmp"
+        )
+
+        return try {
+            FileOutputStream(tempFile).use { output ->
+                output.write(text.toByteArray(Charsets.UTF_8))
+                output.flush()
+                output.fd.sync()
+            }
+
+            Os.rename(tempFile.absolutePath, targetFile.absolutePath)
+            true
+        } catch (error: Exception) {
+            tempFile.delete()
+            false
+        }
+    }
 }

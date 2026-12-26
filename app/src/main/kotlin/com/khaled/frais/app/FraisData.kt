@@ -271,39 +271,122 @@ object FraisData {
         get() = sp.getInt(ACTIVE_SCREEN, 0)
         set(value) = sp.edit { putInt(ACTIVE_SCREEN, value) }
 
+    private val manualStacksLock = Any()
+
     var manualStacks: List<StackMetadata>
-        get() {
-            val jsonText = HFiles.read(stacksPath) ?: return emptyList()
-            return runCatching {
-                val array = JSONArray(jsonText)
-                List(array.length()) { i ->
-                    val obj = array.getJSONObject(i)
-                    val pkgs = obj.getJSONArray("packageNames")
-                    StackMetadata(
-                        id = obj.getString("id"),
-                        packageNames = List(pkgs.length()) { j -> pkgs.getString(j) },
-                        title = obj.optString("title").takeIf { it.isNotEmpty() },
-                        isPinned = obj.optBoolean("isPinned", false)
-                    )
-                }
-            }.onFailure {
-                android.util.Log.e("FraisData", "Failed to parse stacks.json: $jsonText", it)
-            }.getOrDefault(emptyList())
+        get() = synchronized(manualStacksLock) {
+            if (!HFiles.exists(stacksPath)) return@synchronized emptyList()
+
+            val jsonText = HFiles.read(stacksPath)
+            if (jsonText == null) {
+                android.util.Log.e("FraisData", "Failed to read stacks.json.")
+                return@synchronized emptyList()
+            }
+
+            parseManualStacks(jsonText) ?: emptyList()
         }
         set(value) {
-            if (!HFiles.exists(dir)) HFiles.createDirectories(dir)
-            val array = JSONArray()
-            value.forEach { stack ->
-                array.put(JSONObject().apply {
-                    put("id", stack.id)
-                    put("packageNames", JSONArray(stack.packageNames))
-                    stack.title?.let { put("title", it) }
-                    put("isPinned", stack.isPinned)
-                })
+            val saved = synchronized(manualStacksLock) {
+                writeManualStacks(value)
             }
-            HFiles.write(stacksPath, array.toString())
+
+            if (saved) {
+                runCatching { produceBackup() }
+            }
+        }
+
+    private fun writeManualStacks(value: List<StackMetadata>): Boolean {
+        if (HFiles.exists(stacksPath)) {
+            val existingJson = HFiles.read(stacksPath)
+            if (existingJson == null) {
+                android.util.Log.e(
+                    "FraisData",
+                    "Refusing to overwrite stacks.json: read failed."
+                )
+                return false
+            }
+
+            if (parseManualStacks(existingJson) == null) {
+                android.util.Log.e(
+                    "FraisData",
+                    "Refusing to overwrite invalid stacks.json."
+                )
+                return false
+            }
+        }
+
+        if (!HFiles.exists(dir) && !HFiles.createDirectories(dir)) {
+            android.util.Log.e(
+                "FraisData",
+                "Failed to create directory for stacks.json."
+            )
+            return false
+        }
+
+        val array = JSONArray()
+        value.forEach { stack ->
+            array.put(JSONObject().apply {
+                put("id", stack.id)
+                put("packageNames", JSONArray(stack.packageNames))
+                stack.title?.let { put("title", it) }
+                put("isPinned", stack.isPinned)
+            })
+        }
+
+        val written = HFiles.write(stacksPath, array.toString())
+        if (!written) {
+            android.util.Log.e("FraisData", "Failed to write stacks.json.")
+        }
+        return written
+    }
+
+    /**
+     * Saves stack metadata and optionally app metadata, then creates one backup.
+     * Each file is written atomically, but the pair is not a single filesystem transaction.
+     */
+    fun saveStackAndApps(
+        stacks: List<StackMetadata>,
+        saveApps: Boolean = false
+    ): Boolean {
+        val saved = synchronized(manualStacksLock) {
+            if (!writeManualStacks(stacks)) {
+                return@synchronized false
+            }
+
+            if (saveApps && !writeAppsFile()) {
+                android.util.Log.e(
+                    "FraisData",
+                    "Stack data was written, but apps.json could not be saved."
+                )
+                return@synchronized false
+            }
+
+            true
+        }
+
+        if (saved) {
             runCatching { produceBackup() }
         }
+
+        return saved
+    }
+
+    private fun parseManualStacks(jsonText: String): List<StackMetadata>? =
+        runCatching {
+            val array = JSONArray(jsonText)
+            List(array.length()) { i ->
+                val obj = array.getJSONObject(i)
+                val pkgs = obj.getJSONArray("packageNames")
+                StackMetadata(
+                    id = obj.getString("id"),
+                    packageNames = List(pkgs.length()) { j -> pkgs.getString(j) },
+                    title = obj.optString("title").takeIf { it.isNotEmpty() },
+                    isPinned = obj.optBoolean("isPinned", false)
+                )
+            }
+        }.onFailure {
+            android.util.Log.e("FraisData", "Failed to parse stacks.json.", it)
+        }.getOrNull()
 
     private val dir = "${app.filesDir.path}/v1"
     private val appsPath = "$dir/apps.json"
@@ -477,13 +560,28 @@ object FraisData {
         return metadataMap.getOrPut(packageName) { AppMetadata(packageName) }
     }
 
-    @Synchronized
-    fun saveApps() {
-        if (!HFiles.exists(dir)) HFiles.createDirectories(dir)
+    private fun writeAppsFile(): Boolean {
+        if (!HFiles.exists(dir) && !HFiles.createDirectories(dir)) {
+            android.util.Log.e("FraisData", "Failed to create directory for apps.json.")
+            return false
+        }
+
         val list = metadataMap.values.toList()
-        HFiles.write(appsPath, JSONArray().run {
+        val json = JSONArray().run {
             list.forEach {
-                if (it.pinned || it.whitelisted || it.isPrivate || it.isSafeToFreeze || it.excludeMostUsed || it.hiddenFromHome || it.hideFromLauncher || it.unfrozenAt > 0L || it.searchCount > 0 || it.manualTagId != null || it.excludedTagIds.isNotEmpty()) {
+                if (
+                    it.pinned ||
+                    it.whitelisted ||
+                    it.isPrivate ||
+                    it.isSafeToFreeze ||
+                    it.excludeMostUsed ||
+                    it.hiddenFromHome ||
+                    it.hideFromLauncher ||
+                    it.unfrozenAt > 0L ||
+                    it.searchCount > 0 ||
+                    it.manualTagId != null ||
+                    it.excludedTagIds.isNotEmpty()
+                ) {
                     put(
                         JSONObject()
                             .put(KEY_PACKAGE, it.packageName)
@@ -497,13 +595,32 @@ object FraisData {
                             .put(KEY_UNFROZEN_AT, it.unfrozenAt)
                             .put("searchCount", it.searchCount)
                             .put("manualTagId", it.manualTagId ?: -1)
-                            .put("excludedTagIds", JSONArray(synchronized(it.excludedTagIds) { it.excludedTagIds.toList() }))
+                            .put(
+                                "excludedTagIds",
+                                JSONArray(
+                                    synchronized(it.excludedTagIds) {
+                                        it.excludedTagIds.toList()
+                                    }
+                                )
+                            )
                     )
                 }
             }
             toString()
-        })
-        produceBackup()
+        }
+
+        val written = HFiles.write(appsPath, json)
+        if (!written) {
+            android.util.Log.e("FraisData", "Failed to write apps.json.")
+        }
+        return written
+    }
+
+    @Synchronized
+    fun saveApps() {
+        if (writeAppsFile()) {
+            produceBackup()
+        }
     }
 
     @Synchronized
@@ -515,7 +632,6 @@ object FraisData {
             HFiles.write(widgetsPath, "[]")
             HFiles.write(stacksPath, "[]")
             sp.edit(commit = true) { clear() }
-            manualStacks = emptyList()
             saveApps()
         }
     }
