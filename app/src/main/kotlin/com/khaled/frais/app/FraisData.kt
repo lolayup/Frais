@@ -90,13 +90,19 @@ object FraisData {
     const val AUTO_FREEZE_NOTIFICATION = "auto_freeze_notification"
     const val SMART_MAPPING_LOCATION = "smart_mapping_location"
     const val CLOCK_12_HOUR = "clock_12_hour"
-    const val WALLPAPER_URI = "wallpaper_uri"
+
+    const val CLOCK_SHOW_SECONDS = "clock_show_seconds"
+const val WALLPAPER_URI = "wallpaper_uri"
     const val USE_MATERIAL_YOU = "use_material_you"
     const val CUSTOM_ACCENT_COLOR = "custom_accent_color"
     const val HIDE_DOCK_ON_SCROLL = "hide_dock_on_scroll"
     const val STATUS_WIDGET_MODE = "status_widget_mode"
     const val SHIZUKU_PACKAGE_NAME = "shizuku_package_name"
     const val MEDIA_BG_BLUR_ENABLED = "media_bg_blur_enabled"
+    const val ELASTIC_CALL_RIBBON = "elastic_call_ribbon"
+    const val DIALPAD_TONES = "dialpad_tones"
+    const val MUTE_RINGTONE_WITH_VOLUME_BUTTONS =
+        "mute_ringtone_with_volume_buttons"
     const val MEDIA_BG_BLUR_INTENSITY = "media_bg_blur_intensity"
     const val MEDIA_BG_SATURATION = "media_bg_saturation"
     const val PENDING_SYSTEM_DYNAMIC_COLOR = "pending_system_dynamic_color"
@@ -182,6 +188,9 @@ object FraisData {
     var clock12Hour
         get() = sp.getBoolean(CLOCK_12_HOUR, false)
         set(value) = sp.edit { putBoolean(CLOCK_12_HOUR, value) }
+    var clockShowSeconds
+        get() = sp.getBoolean(CLOCK_SHOW_SECONDS, false)
+        set(value) = sp.edit { putBoolean(CLOCK_SHOW_SECONDS, value) }
 
     var wallpaperUri: String?
         get() = sp.getString(WALLPAPER_URI, null)
@@ -190,6 +199,16 @@ object FraisData {
     var mediaBgBlurEnabled: Boolean
         get() = sp.getBoolean(MEDIA_BG_BLUR_ENABLED, true)
         set(value) = sp.edit { putBoolean(MEDIA_BG_BLUR_ENABLED, value) }
+
+    var elasticCallRibbon: Boolean
+        get() = sp.getBoolean(ELASTIC_CALL_RIBBON, false)
+        set(value) = sp.edit { putBoolean(ELASTIC_CALL_RIBBON, value) }
+
+    var muteRingtoneWithVolumeButtons: Boolean
+        get() = sp.getBoolean(MUTE_RINGTONE_WITH_VOLUME_BUTTONS, false)
+        set(value) = sp.edit {
+            putBoolean(MUTE_RINGTONE_WITH_VOLUME_BUTTONS, value)
+        }
 
     var mediaBgBlurIntensity: Float
         get() = sp.getFloat(MEDIA_BG_BLUR_INTENSITY, 0.8f)

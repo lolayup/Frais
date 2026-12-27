@@ -3,6 +3,8 @@ package com.khaled.frais.ui.dialer
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.provider.ContactsContract
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -18,6 +20,8 @@ import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +34,47 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.preference.PreferenceManager
+import com.khaled.frais.app.FraisData
+
+@Composable
+fun DialerKeypadGrid(
+    onDigitClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    val keyMap = listOf(
+        listOf("1" to "", "2" to "ABC", "3" to "DEF"),
+        listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
+        listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
+        listOf("*" to "", "0" to "+", "#" to "")
+    )
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        keyMap.forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                row.forEach { (digit, letters) ->
+                    DialerKey(
+                        text = digit,
+                        subtext = letters,
+                        enabled = enabled
+                    ) {
+                        com.khaled.frais.utils.HHaptics.click()
+                        onDigitClick(digit)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+        }
+    }
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -39,10 +84,23 @@ fun DialerKeypad(
     onDeleteClick: () -> Unit,
     onCallClick: () -> Unit,
     onPasteNumber: (String) -> Unit = {},
+    onClearClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
+
+    val toneGenerator = remember {
+        runCatching {
+            ToneGenerator(AudioManager.STREAM_DTMF, 85)
+        }.getOrNull()
+    }
+
+    DisposableEffect(toneGenerator) {
+        onDispose {
+            runCatching { toneGenerator?.release() }
+        }
+    }
 
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -127,27 +185,26 @@ fun DialerKeypad(
             Spacer(Modifier.height(20.dp))
         }
 
-        val keyMap = listOf(
-            listOf("1" to "", "2" to "ABC", "3" to "DEF"),
-            listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
-            listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
-            listOf("*" to "", "0" to "+", "#" to "")
-        )
+        DialerKeypadGrid(
+            modifier = Modifier.fillMaxWidth(),
+            onDigitClick = { digit ->
+                val soundEnabled = runCatching {
+                    PreferenceManager.getDefaultSharedPreferences(context)
+                        .getBoolean(FraisData.DIALPAD_TONES, true)
+                }.getOrDefault(true)
 
-        keyMap.forEach { row ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                row.forEach { (digit, letters) ->
-                    DialerKey(text = digit, subtext = letters) {
-                        com.khaled.frais.utils.HHaptics.click()
-                        onDigitClick(digit)
+                if (soundEnabled) {
+                    dtmfToneForDigit(digit)?.let { tone ->
+                        runCatching {
+                            toneGenerator?.stopTone()
+                            toneGenerator?.startTone(tone, 120)
+                        }
                     }
                 }
+
+                onDigitClick(digit)
             }
-            Spacer(Modifier.height(10.dp))
-        }
+        )
 
         Spacer(Modifier.height(6.dp))
 
@@ -186,9 +243,17 @@ fun DialerKeypad(
                 contentAlignment = Alignment.Center
             ) {
                 if (enteredNumber.isNotEmpty()) {
-                    IconButton(
-                        onClick = onDeleteClick,
-                        modifier = Modifier.size(48.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .combinedClickable(
+                                onClick = onDeleteClick,
+                                onLongClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onClearClick()
+                                }
+                            ),
+                        contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Backspace,
@@ -203,14 +268,32 @@ fun DialerKeypad(
     }
 }
 
+private fun dtmfToneForDigit(digit: String): Int? = when (digit) {
+    "0" -> ToneGenerator.TONE_DTMF_0
+    "1" -> ToneGenerator.TONE_DTMF_1
+    "2" -> ToneGenerator.TONE_DTMF_2
+    "3" -> ToneGenerator.TONE_DTMF_3
+    "4" -> ToneGenerator.TONE_DTMF_4
+    "5" -> ToneGenerator.TONE_DTMF_5
+    "6" -> ToneGenerator.TONE_DTMF_6
+    "7" -> ToneGenerator.TONE_DTMF_7
+    "8" -> ToneGenerator.TONE_DTMF_8
+    "9" -> ToneGenerator.TONE_DTMF_9
+    "*" -> ToneGenerator.TONE_DTMF_S
+    "#" -> ToneGenerator.TONE_DTMF_P
+    else -> null
+}
+
 @Composable
 fun DialerKey(
     text: String,
     subtext: String = "",
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Surface(
         onClick = onClick,
+        enabled = enabled,
         shape = CircleShape,
         color = Color(0xFF18181A),
         border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.08f)),

@@ -64,6 +64,14 @@ class CallRingtoneManager(private val context: Context) {
         }
     }
 
+    fun silenceRingtone() {
+        runCatching {
+            ringtone?.stop()
+        }
+        ringtone = null
+        isRinging = false
+    }
+
     fun stopRinging() {
         runCatching {
             ringtone?.stop()

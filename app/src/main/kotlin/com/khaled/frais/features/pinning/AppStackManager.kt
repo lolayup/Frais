@@ -76,6 +76,11 @@ object AppStackManager {
         }
     }
 
+    private fun applyPinnedStateToPackage(packageName: String, pinned: Boolean, allApps: List<AppInfo> = emptyList()) {
+        val app = allApps.find { samePackage(it.packageName, packageName) }
+        if (app != null) app.setPinned(pinned, save = false) else FraisData.getMetadata(packageName).pinned = pinned
+    }
+
     private fun isPackageInStack(
         stacks: List<FraisData.StackMetadata>,
         packageName: String,
@@ -124,11 +129,15 @@ object AppStackManager {
         }
     }
 
-    suspend fun deleteStack(stackId: String) {
+    suspend fun deleteStack(stackId: String, allApps: List<AppInfo> = emptyList()) {
         stackMutex.withLock {
             val current = FraisData.manualStacks.toMutableList()
+            val targetStack = current.find { it.id == stackId }
             current.removeAll { it.id == stackId }
-            FraisData.manualStacks = current
+            if (targetStack != null) {
+                targetStack.packageNames.forEach { applyPinnedStateToPackage(it, targetStack.isPinned, allApps) }
+                FraisData.saveStackAndApps(stacks = current, saveApps = true)
+            } else FraisData.manualStacks = current
         }
     }
 
@@ -153,23 +162,20 @@ object AppStackManager {
         }
     }
 
-    suspend fun removeAppFromStack(stackId: String, packageName: String) {
+    suspend fun removeAppFromStack(stackId: String, packageName: String, allApps: List<AppInfo> = emptyList()) {
         stackMutex.withLock {
             val current = FraisData.manualStacks.toMutableList()
             val index = current.indexOfFirst { it.id == stackId }
             if (index != -1) {
                 val oldStack = current[index]
-                val updatedPkgs = removePackageFromStack(
-                    oldStack.packageNames,
-                    packageName
-                ) ?: return@withLock
-
+                val updatedPkgs = removePackageFromStack(oldStack.packageNames, packageName) ?: return@withLock
+                val restorePinned = oldStack.isPinned
+                applyPinnedStateToPackage(packageName, restorePinned, allApps)
                 if (updatedPkgs.size < 2) {
+                    updatedPkgs.firstOrNull()?.let { applyPinnedStateToPackage(it, restorePinned, allApps) }
                     current.removeAt(index)
-                } else {
-                    current[index] = oldStack.copy(packageNames = updatedPkgs)
-                }
-                FraisData.manualStacks = current
+                } else current[index] = oldStack.copy(packageNames = updatedPkgs)
+                FraisData.saveStackAndApps(stacks = current, saveApps = true)
             }
         }
     }

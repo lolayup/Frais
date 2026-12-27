@@ -737,7 +737,12 @@ fun FraisMainUI(
                 ModalBottomSheet(
                     onDismissRequest = { showNumpadSheet = false },
                     sheetState = sheetState,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(
+                        topStart = 28.dp,
+                        topEnd = 28.dp,
+                        bottomEnd = 0.dp,
+                        bottomStart = 0.dp
+                    ),
                     containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     Box(
@@ -759,6 +764,9 @@ fun FraisMainUI(
                             },
                             onPasteNumber = { pasted ->
                                 enteredNumber = pasted
+                            },
+                            onClearClick = {
+                                enteredNumber = ""
                             }
                         )
                     }
@@ -883,37 +891,48 @@ fun CompactDock(
                             .offset(y = jumpOffset)
                             .graphicsLayer(scaleX = scale, scaleY = scale)
                             .pointerInput(isHomeSlot, homeNavigationMode, isSecondarySlot, navigationMode) {
-                                if (isHomeSlot) {
+                                if (isHomeSlot || isSecondarySlot) {
+                                    var totalDragY = 0f
+                                    var swipeHandled = false
+
                                     detectVerticalDragGestures(
+                                        onDragStart = {
+                                            totalDragY = 0f
+                                            swipeHandled = false
+                                        },
                                         onVerticalDrag = { change, dragAmount ->
                                             change.consume()
-                                            if (dragAmount < -10) {
-                                                if (homeNavigationMode != HomeNavigationMode.Dialer) {
-                                                    onHomeNavigationModeChange(HomeNavigationMode.Dialer)
+                                            totalDragY += dragAmount
+
+                                            // Either direction triggers the same action.
+                                            if (!swipeHandled &&
+                                                kotlin.math.abs(totalDragY) >= 32f
+                                            ) {
+                                                swipeHandled = true
+
+                                                if (isHomeSlot) {
+                                                    val targetMode = if (
+                                                        homeNavigationMode == HomeNavigationMode.Dialer
+                                                    ) {
+                                                        HomeNavigationMode.Home
+                                                    } else {
+                                                        HomeNavigationMode.Dialer
+                                                    }
+                                                    onHomeNavigationModeChange(targetMode)
+                                                } else if (isSecondarySlot) {
+                                                    val targetMode = if (
+                                                        navigationMode == NavigationMode.Private
+                                                    ) {
+                                                        NavigationMode.Widgets
+                                                    } else {
+                                                        NavigationMode.Private
+                                                    }
+                                                    onNavigationModeChange(targetMode)
                                                 }
-                                                if (!isSelected) onScreenSelect(slot)
-                                            } else if (dragAmount > 10) {
-                                                if (homeNavigationMode != HomeNavigationMode.Home) {
-                                                    onHomeNavigationModeChange(HomeNavigationMode.Home)
+
+                                                if (!isSelected) {
+                                                    onScreenSelect(slot)
                                                 }
-                                                if (!isSelected) onScreenSelect(slot)
-                                            }
-                                        }
-                                    )
-                                } else if (isSecondarySlot) {
-                                    detectVerticalDragGestures(
-                                        onVerticalDrag = { change, dragAmount ->
-                                            change.consume()
-                                            if (dragAmount < -10) {
-                                                if (navigationMode != NavigationMode.Widgets) {
-                                                    onNavigationModeChange(NavigationMode.Widgets)
-                                                }
-                                                if (!isSelected) onScreenSelect(slot)
-                                            } else if (dragAmount > 10) {
-                                                if (navigationMode != NavigationMode.Private) {
-                                                    onNavigationModeChange(NavigationMode.Private)
-                                                }
-                                                if (!isSelected) onScreenSelect(slot)
                                             }
                                         }
                                     )

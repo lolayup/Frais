@@ -84,6 +84,12 @@ fun SettingsScreen(
     var customAccentColor by rememberPreferenceState(FraisData.CUSTOM_ACCENT_COLOR, "")
     var wallpaperUri by rememberPreferenceState(FraisData.WALLPAPER_URI, "")
     var mediaBgBlurEnabled by rememberPreferenceState(FraisData.MEDIA_BG_BLUR_ENABLED, true)
+    var elasticCallRibbon by rememberPreferenceState(FraisData.ELASTIC_CALL_RIBBON, false)
+    var dialpadTonesEnabled by rememberPreferenceState(FraisData.DIALPAD_TONES, true)
+    var muteRingtoneWithVolumeButtons by rememberPreferenceState(
+        FraisData.MUTE_RINGTONE_WITH_VOLUME_BUTTONS,
+        false
+    )
     var mediaBgBlurIntensity by rememberPreferenceState(FraisData.MEDIA_BG_BLUR_INTENSITY, 0.8f)
     var mediaBgSaturation by rememberPreferenceState(FraisData.MEDIA_BG_SATURATION, 1.0f)
 
@@ -299,6 +305,41 @@ fun SettingsScreen(
                     }
 
                     SettingsDivider()
+                    SettingsItem(
+                        title = "ELASTIC CALL RIBBON",
+                        description = "Connect call avatars with a soft animated light ribbon",
+                    ) {
+                        Switch(
+                            checked = elasticCallRibbon,
+                            onCheckedChange = { elasticCallRibbon = it }
+                        )
+                    }
+
+                                        SettingsDivider()
+                    SettingsItem(
+                        title = "DIALPAD TONES",
+                        description = "Play a short tone when pressing digits in the normal dialer",
+                    ) {
+                        Switch(
+                            checked = dialpadTonesEnabled,
+                            onCheckedChange = { dialpadTonesEnabled = it }
+                        )
+                    }
+
+                    SettingsDivider()
+                    SettingsItem(
+                        title = "MUTE RINGTONE WITH VOLUME BUTTONS",
+                        description = "Silence incoming ringtone using either volume button",
+                    ) {
+                        Switch(
+                            checked = muteRingtoneWithVolumeButtons,
+                            onCheckedChange = {
+                                muteRingtoneWithVolumeButtons = it
+                            }
+                        )
+                    }
+
+SettingsDivider()
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = "WALLPAPER",

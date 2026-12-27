@@ -85,6 +85,14 @@ class FraisInCallService : InCallService() {
         CallManager.bringAppToFront(applicationContext)
     }
 
+    override fun onSilenceRinger() {
+        super.onSilenceRinger()
+
+        if (com.khaled.frais.app.FraisData.muteRingtoneWithVolumeButtons) {
+            ringtoneManager.silenceRingtone()
+        }
+    }
+
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
         call.unregisterCallback(callListener)

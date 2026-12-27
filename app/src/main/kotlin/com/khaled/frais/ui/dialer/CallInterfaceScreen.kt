@@ -1,11 +1,15 @@
 package com.khaled.frais.ui.dialer
 
+import com.khaled.frais.app.FraisData
+
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.media.AudioManager
+import android.net.Uri
+import android.provider.ContactsContract
 import android.os.PowerManager
 import android.telecom.Call
 import androidx.activity.compose.BackHandler
@@ -18,6 +22,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.automirrored.filled.CallMerge
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
@@ -27,7 +32,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -45,11 +54,14 @@ import androidx.compose.ui.unit.sp
 import com.khaled.frais.models.AudioRoute
 import com.khaled.frais.models.PhoneState
 import com.khaled.frais.services.CallManager
+import com.khaled.frais.services.SimManager
 import com.khaled.frais.ui.components.GlyphEngine
 import com.khaled.frais.ui.components.GlyphMatrix
 import com.khaled.frais.ui.theme.NothingRed
 import com.khaled.frais.utils.getStateCompat
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,7 +74,32 @@ fun CallInterfaceScreen(
 
     var isMuted by remember { mutableStateOf(audioManager.isMicrophoneMute) }
     val currentRoute by CallManager.currentAudioRoute.collectAsState()
-    val isSpeakerOn = currentRoute == AudioRoute.SPEAKER || currentRoute == AudioRoute.BLUETOOTH
+
+    // Remember the last non-speaker route so the avatar can restore it.
+    val previousAudioRoute = remember {
+        mutableStateOf(AudioRoute.EARPIECE)
+    }
+
+    LaunchedEffect(currentRoute) {
+        if (currentRoute != AudioRoute.SPEAKER) {
+            previousAudioRoute.value = currentRoute
+        }
+    }
+
+    val isSpeakerOn = currentRoute == AudioRoute.SPEAKER
+
+    val toggleSpeaker = {
+        val targetRoute = if (currentRoute == AudioRoute.SPEAKER) {
+            previousAudioRoute.value.takeIf {
+                it != AudioRoute.SPEAKER
+            } ?: AudioRoute.EARPIECE
+        } else {
+            previousAudioRoute.value = currentRoute
+            AudioRoute.SPEAKER
+        }
+
+        CallManager.setAudioRoute(targetRoute.route)
+    }
     var showAudioMenu by remember { mutableStateOf(false) }
 
     val audioLabel = when (currentRoute) {
@@ -82,6 +119,7 @@ fun CallInterfaceScreen(
 
     val phoneState by CallManager.phoneState.collectAsState()
     val activeCall by CallManager.activeCall.collectAsState()
+    val waitingCall by CallManager.waitingCall.collectAsState()
     val callState by CallManager.callState.collectAsState()
 
     BackHandler(enabled = CallManager.isCallScreenExpanded) {
@@ -103,10 +141,160 @@ fun CallInterfaceScreen(
             ?: DialerContact(id = "", name = resolvedName, number = rawNumber, photoUri = null, timesContacted = 0)
     }
 
-    val isRinging = callState == Call.STATE_RINGING || activeCall?.getStateCompat() == Call.STATE_RINGING
+    val waitingNumber = waitingCall
+        ?.details
+        ?.handle
+        ?.schemeSpecificPart
+        .orEmpty()
+
+    val waitingContactInfo by produceState<Pair<String, String?>>(
+        initialValue = "WAITING" to null,
+        waitingNumber
+    ) {
+        value = "WAITING" to null
+
+        if (waitingNumber.isNotBlank()) {
+            value = withContext(Dispatchers.IO) {
+                runCatching {
+                    val lookupUri = Uri.withAppendedPath(
+                        ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                        Uri.encode(waitingNumber)
+                    )
+
+                    context.contentResolver.query(
+                        lookupUri,
+                        arrayOf(
+                            ContactsContract.PhoneLookup.DISPLAY_NAME,
+                            ContactsContract.PhoneLookup.PHOTO_URI
+                        ),
+                        null,
+                        null,
+                        null
+                    )?.use { cursor ->
+                        if (cursor.moveToFirst()) {
+                            val nameColumn = cursor.getColumnIndex(
+                                ContactsContract.PhoneLookup.DISPLAY_NAME
+                            )
+                            val photoColumn = cursor.getColumnIndex(
+                                ContactsContract.PhoneLookup.PHOTO_URI
+                            )
+
+                            val name = if (nameColumn >= 0) {
+                                cursor.getString(nameColumn)
+                            } else null
+
+                            val photo = if (photoColumn >= 0) {
+                                cursor.getString(photoColumn)
+                            } else null
+
+                            (name?.takeIf { it.isNotBlank() } ?: waitingNumber) to photo
+                        } else {
+                            waitingNumber to null
+                        }
+                    } ?: (waitingNumber to null)
+                }.getOrDefault(waitingNumber to null)
+            }
+        }
+    }
+
+    val waitingContactName = waitingContactInfo.first
+    val waitingPhotoUri = waitingContactInfo.second
+
+    val callerPhotoUri by produceState(
+        contact?.photoUri,
+        rawNumber,
+        contact?.photoUri
+    ) {
+        value = contact?.photoUri
+
+        if (value.isNullOrBlank() && rawNumber.isNotBlank()) {
+            value = withContext(Dispatchers.IO) {
+                runCatching {
+                    val lookupUri = Uri.withAppendedPath(
+                        ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                        Uri.encode(rawNumber)
+                    )
+
+                    context.contentResolver.query(
+                        lookupUri,
+                        arrayOf(ContactsContract.PhoneLookup.PHOTO_URI),
+                        null,
+                        null,
+                        null
+                    )?.use { cursor ->
+                        if (cursor.moveToFirst()) {
+                            val column = cursor.getColumnIndex(
+                                ContactsContract.PhoneLookup.PHOTO_URI
+                            )
+                            if (column >= 0) cursor.getString(column) else null
+                        } else null
+                    }
+                }.getOrNull()
+            }
+        }
+    }
+
+    val ownPhotoUri by produceState<String?>(
+        initialValue = null,
+        rawNumber,
+        contact?.photoUri
+    ) {
+        value = null
+
+        val ownNumbers = withContext(Dispatchers.IO) {
+            SimManager.getOwnPhoneNumbers(context)
+        }
+
+        for (ownNumber in ownNumbers) {
+            val matchingPhoto = withContext(Dispatchers.IO) {
+                findPhoneContactPhotoUri(context, ownNumber)
+            }
+
+            if (!matchingPhoto.isNullOrBlank()) {
+                value = matchingPhoto
+                break
+            }
+        }
+    }
+
+    val isRinging =
+        waitingCall?.getStateCompat() == Call.STATE_RINGING ||
+        callState == Call.STATE_RINGING ||
+        activeCall?.getStateCompat() == Call.STATE_RINGING
     val isAnswered = callState == Call.STATE_ACTIVE ||
             activeCall?.getStateCompat() == Call.STATE_ACTIVE ||
             CallManager.callAnsweredTimeMs > 0L
+
+    val callBackdropPhase = remember { Animatable(0f) }
+
+    val callBackdropReveal by animateFloatAsState(
+        targetValue = if (isAnswered) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = 1100,
+            easing = FastOutSlowInEasing
+        ),
+        label = "CallBackdropReveal"
+    )
+
+    val callBackdropBaseColor = MaterialTheme.colorScheme.background
+
+    LaunchedEffect(isAnswered) {
+        if (isAnswered) {
+            callBackdropPhase.snapTo(0f)
+            callBackdropPhase.animateTo(
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(
+                        durationMillis = 24000,
+                        easing = LinearEasing
+                    ),
+                    repeatMode = RepeatMode.Reverse
+                )
+            )
+        } else {
+            callBackdropPhase.snapTo(0f)
+        }
+    }
 
     var secondsElapsed by remember { mutableIntStateOf(0) }
 
@@ -124,6 +312,7 @@ fun CallInterfaceScreen(
 
     val isCallHolding = callState == Call.STATE_HOLDING || activeCall?.getStateCompat() == Call.STATE_HOLDING
     val isHoldActive = isOnHoldState || isCallHolding
+    val canSendDtmf = isAnswered && !isHoldActive
     val isConferenceCall = activeCall?.isConference() == true
     val isMergedNow = isMergeActive || isConferenceCall
 
@@ -193,489 +382,234 @@ fun CallInterfaceScreen(
     Surface(
         modifier = Modifier
             .fillMaxSize()
+            .drawBehind {
+                drawCallGeometricBackground(
+                    phase = callBackdropPhase.value,
+                    reveal = callBackdropReveal,
+                    baseColor = callBackdropBaseColor
+                )
+            }
             .focusRequester(focusRequester)
             .focusable()
             .onKeyEvent { event ->
-                if (isRinging && (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN || event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP)) {
+                if (
+                    isRinging &&
+                    (
+                        event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN ||
+                        event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP
+                    )
+                ) {
                     CallManager.muteRinging()
                     true
                 } else {
                     false
                 }
             },
-        color = MaterialTheme.colorScheme.background
+        color = Color.Transparent
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(24.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (isAnswered) {
+                Text(
+                    text = timeFormatted,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 2.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            CallMotionStage(
+                modifier = Modifier.weight(1f),
+                isIncoming = isRinging && waitingCall == null,
+                isConnected = isAnswered || isHoldActive,
+                callerName = effectiveContact.name,
+                callerPhotoUri = callerPhotoUri,
+                ownPhotoUri = ownPhotoUri,
+                isCallWaiting = waitingCall?.getStateCompat() == Call.STATE_RINGING,
+                waitingContactName = waitingContactName,
+                waitingPhotoUri = waitingPhotoUri,
+                onWaitingMerge = {
+                    val incoming = waitingCall
+                    val existing = activeCall
+                    if (incoming != null && existing != null) {
+                        CallManager.answerWaitingAndMerge(incoming, existing)
+                    }
+                },
+                onWaitingReject = {
+                    CallManager.rejectWaitingCall(waitingCall)
+                },
+                onWaitingReplace = {
+                    val incoming = waitingCall
+                    val existing = activeCall
+                    if (incoming != null && existing != null) {
+                        CallManager.answerWaitingAndReplace(incoming, existing)
+                    }
+                },
+                isSpeakerOn = isSpeakerOn,
+                onOwnAvatarClick = {
+                    toggleSpeaker()
+                },
+                onCallerAvatarClick = {
+                    dtmfDigits = ""
+                    showKeypadSheet = true
+                },
+                elasticRibbonEnabled = FraisData.elasticCallRibbon,
+                onAnswer = {
+                    CallManager.accept()
+                },
+                onReject = {
+                    onEndCall()
+                },
+                onCancel = {
+                    onEndCall()
+                }
+            )
+        }
+    }
+
+    if (showKeypadSheet) {
+        ModalBottomSheet(
+            onDismissRequest = {
+                showKeypadSheet = false
+                dtmfDigits = ""
+            },
+            containerColor = MaterialTheme.colorScheme.surface
         ) {
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                Text(
+                    text = "IN-CALL DIALER",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.5.sp
+                )
 
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .height(64.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = dtmfDigits,
+                        style = MaterialTheme.typography.headlineLarge.copy(
+                            fontSize = 32.sp
+                        ),
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        maxLines = 1
+                    )
+                }
+
+                DialerKeypadGrid(
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = canSendDtmf,
+                    onDigitClick = { digit ->
+                        dtmfDigits += digit
+                        CallManager.keypad(digit.first())
+                    }
+                )
+
+                // Same footer geometry as the regular dialer.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(
-                        onClick = { CallManager.isCallScreenExpanded = false },
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = "Minimize",
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-                    ) {
-                        Text(
-                            text = "FRAIS TELECOM",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.5.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.size(44.dp))
-                }
-
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(vertical = 16.dp)
-                ) {
-
+                    Spacer(Modifier.size(76.dp))
+                    Spacer(Modifier.size(76.dp))
 
                     Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.size(130.dp)
+                        modifier = Modifier.size(76.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(110.dp)
-                                .background(
-                                    Brush.radialGradient(
-                                        colors = listOf(
-                                            (if (isRinging) NothingRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.25f),
-                                            Color.Transparent
-                                        )
-                                    ),
-                                    shape = CircleShape
-                                )
-                        )
-                        Surface(
-                            shape = CircleShape,
-                            color = Color.Transparent,
-                            border = BorderStroke(1.dp, (if (isRinging) NothingRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.3f)),
-                            modifier = Modifier.size(120.dp)
-                        ) {}
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
-                            border = BorderStroke(
-                                1.5.dp,
-                                if (isRinging) NothingRed else MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-                            ),
-                            modifier = Modifier.size(96.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                val initial = effectiveContact.name.take(1).uppercase()
-                                Text(
-                                    text = initial.ifBlank { "?" },
-                                    style = MaterialTheme.typography.displaySmall,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
-                                    letterSpacing = 2.sp,
-                                    color = if (isRinging) NothingRed else MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.height(24.dp))
-
-                    Text(
-                        text = effectiveContact.name,
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-
-                    Spacer(Modifier.height(8.dp))
-
-                    Text(
-                        text = effectiveContact.number,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    Spacer(Modifier.height(20.dp))
-
-                    val infiniteTransition = rememberInfiniteTransition(label = "StatusPillAnimation")
-                    val dotAlpha by infiniteTransition.animateFloat(
-                        initialValue = 0.3f,
-                        targetValue = 1f,
-                        animationSpec = infiniteRepeatable(
-                            animation = tween(durationMillis = 750, easing = LinearEasing),
-                            repeatMode = RepeatMode.Reverse
-                        ),
-                        label = "DotAlpha"
-                    )
-                    val pillAlpha by infiniteTransition.animateFloat(
-                        initialValue = 0.1f,
-                        targetValue = 0.25f,
-                        animationSpec = infiniteRepeatable(
-                            animation = tween(durationMillis = 1200, easing = LinearEasing),
-                            repeatMode = RepeatMode.Reverse
-                        ),
-                        label = "PillAlpha"
-                    )
-
-
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = (if (isRinging) NothingRed else MaterialTheme.colorScheme.primary).copy(alpha = pillAlpha),
-                        border = BorderStroke(
-                            1.dp,
-                            if (isRinging) NothingRed.copy(alpha = 0.6f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                        )
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp)
-                        ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = if (isRinging) NothingRed else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .alpha(dotAlpha)
-                            ) {}
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                text = statusText,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp,
-                                color = if (isRinging) NothingRed else MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-
-                    if (phoneState is PhoneState.TwoCalls) {
-                        val twoCalls = phoneState as PhoneState.TwoCalls
-                        val ringingCall = if (twoCalls.active.getStateCompat() == Call.STATE_RINGING) twoCalls.active
-                                          else if (twoCalls.onHold.getStateCompat() == Call.STATE_RINGING) twoCalls.onHold
-                                          else null
-
-                        if (ringingCall != null) {
-                            val waitingNumber = ringingCall.details?.handle?.schemeSpecificPart ?: ""
-                            val waitingName = remember(waitingNumber) { CallManager.resolveContactName(context, waitingNumber) }
-
-                            Spacer(Modifier.height(14.dp))
-                            Surface(
-                                shape = RoundedCornerShape(18.dp),
-                                color = NothingRed.copy(alpha = 0.15f),
-                                border = BorderStroke(1.dp, NothingRed.copy(alpha = 0.5f))
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text(
-                                        text = "CALL WAITING: ${waitingName.ifBlank { waitingNumber }}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = NothingRed,
-                                        letterSpacing = 1.sp
-                                    )
-                                    Spacer(Modifier.height(8.dp))
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Button(
-                                            onClick = {
-                                                isMergeActive = true
-                                                CallManager.merge()
-                                            },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF34C759)),
-                                            shape = RoundedCornerShape(12.dp),
-                                            modifier = Modifier.height(36.dp)
-                                        ) {
-                                            Icon(Icons.AutoMirrored.Filled.CallMerge, contentDescription = "Merge", modifier = Modifier.size(16.dp))
-                                            Spacer(Modifier.width(4.dp))
-                                            Text("ANSWER & MERGE", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                        }
-
-                                        Button(
-                                            onClick = {
-                                                CallManager.reject()
-                                            },
-                                            colors = ButtonDefaults.buttonColors(containerColor = NothingRed),
-                                            shape = RoundedCornerShape(12.dp),
-                                            modifier = Modifier.height(36.dp)
-                                        ) {
-                                            Icon(Icons.Default.CallEnd, contentDescription = "Decline", modifier = Modifier.size(16.dp))
-                                            Spacer(Modifier.width(4.dp))
-                                            Text("DECLINE", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                            }
-                        } else {
-                            val onHoldNumber = twoCalls.onHold.details?.handle?.schemeSpecificPart ?: ""
-                            val onHoldName = remember(onHoldNumber) { CallManager.resolveContactName(context, onHoldNumber) }
-                            Spacer(Modifier.height(14.dp))
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = if (isMergedNow) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                border = BorderStroke(1.dp, if (isMergedNow) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-                            ) {
-                                Text(
-                                    text = if (isMergedNow) "CONFERENCE CALL (2 PEOPLE)" else "ON HOLD: $onHoldName",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (isMergedNow) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                    modifier = Modifier.padding(bottom = 12.dp)
-                ) {
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        NothingCallControlButton(
-                            icon = if (isMuted) Icons.Default.MicOff else Icons.Default.Mic,
-                            label = if (isMuted) "MUTED" else "MUTE",
-                            isActive = isMuted,
-                            onClick = {
-                                isMuted = !isMuted
-                                CallManager.setMuted(isMuted, context)
-                            }
-                        )
-                        Box {
-                            NothingCallControlButton(
-                                icon = audioIcon,
-                                label = audioLabel,
-                                isActive = isSpeakerOn,
+                        if (dtmfDigits.isNotEmpty()) {
+                            IconButton(
                                 onClick = {
-                                    if (CallManager.isBluetoothConnected()) {
-                                        showAudioMenu = true
-                                    } else {
-                                        val nextRoute = if (currentRoute == AudioRoute.SPEAKER) {
-                                            android.telecom.CallAudioState.ROUTE_EARPIECE
-                                        } else {
-                                            android.telecom.CallAudioState.ROUTE_SPEAKER
-                                        }
-                                        CallManager.setAudioRoute(nextRoute)
-                                    }
-                                }
-                            )
-                            if (showAudioMenu) {
-                                AudioRouteSelectorDialog(
-                                    currentRoute = currentRoute,
-                                    onDismiss = { showAudioMenu = false }
-                                )
-                            }
-                        }
-                        NothingCallControlButton(
-                            icon = if (isHoldActive) Icons.Default.PlayArrow else Icons.Default.Pause,
-                            label = if (isHoldActive) "RESUME" else "HOLD",
-                            isActive = isHoldActive,
-                            onClick = {
-                                isOnHoldState = CallManager.toggleHold()
-                            }
-                        )
-                        NothingCallControlButton(
-                            icon = Icons.Default.Dialpad,
-                            label = if (showKeypadSheet) "HIDE" else "KEYPAD",
-                            isActive = showKeypadSheet,
-                            onClick = {
-                                showKeypadSheet = !showKeypadSheet
-                            }
-                        )
-                    }
-
-                    if (phoneState is PhoneState.TwoCalls) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            NothingCallControlButton(
-                                icon = Icons.Default.SwapCalls,
-                                label = "SWAP",
-                                isActive = false,
-                                onClick = {
-                                    isMergeActive = false
-                                    CallManager.swap()
-                                }
-                            )
-                            NothingCallControlButton(
-                                icon = Icons.AutoMirrored.Filled.CallMerge,
-                                label = "MERGE",
-                                isActive = isMergedNow,
-                                onClick = {
-                                    isMergeActive = true
-                                    CallManager.merge()
-                                }
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-
-
-                    if (isRinging) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                onClick = {
-                                    CallManager.reject()
-                                    onEndCall()
+                                    dtmfDigits = dtmfDigits.dropLast(1)
                                 },
-                                shape = CircleShape,
-                                color = NothingRed,
-                                modifier = Modifier.size(76.dp),
-                                shadowElevation = 10.dp
+                                modifier = Modifier.size(48.dp)
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Default.CallEnd,
-                                        contentDescription = "Decline Call",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(36.dp)
-                                    )
-                                }
-                            }
-
-                            Surface(
-                                onClick = {
-                                    CallManager.accept()
-                                },
-                                shape = CircleShape,
-                                color = Color(0xFF34C759),
-                                modifier = Modifier.size(76.dp),
-                                shadowElevation = 10.dp
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Default.Call,
-                                        contentDescription = "Answer Call",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(36.dp)
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        Surface(
-                            onClick = {
-                                CallManager.endCall()
-                                onEndCall()
-                            },
-                            shape = CircleShape,
-                            color = NothingRed,
-                            modifier = Modifier.size(80.dp),
-                            shadowElevation = 12.dp
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Default.CallEnd,
-                                    contentDescription = "End Call",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(38.dp)
+                                    imageVector = Icons.AutoMirrored.Filled.Backspace,
+                                    contentDescription = "Delete",
+                                    tint = Color(0xFF9E8BFF),
+                                    modifier = Modifier.size(24.dp)
                                 )
                             }
                         }
                     }
                 }
-            }
-        }
 
-
-        if (showKeypadSheet) {
-            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-            ModalBottomSheet(
-                onDismissRequest = { showKeypadSheet = false },
-                sheetState = sheetState,
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+                if (!canSendDtmf) {
                     Text(
-                        text = dtmfDigits.ifBlank { "IN-CALL DIALPAD" },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    DialerKeypad(
-                        enteredNumber = dtmfDigits,
-                        onDigitClick = { digit ->
-                            dtmfDigits += digit
-                            if (digit.isNotEmpty()) {
-                                CallManager.keypad(digit.first())
-                            }
+                        text = if (isHoldActive) {
+                            "Resume the call to send keypad tones."
+                        } else {
+                            "Keypad tones become available after the call is answered."
                         },
-                        onDeleteClick = {
-                            if (dtmfDigits.isNotEmpty()) dtmfDigits = dtmfDigits.dropLast(1)
-                        },
-                        onCallClick = {
-                            if (dtmfDigits.isNotBlank()) {
-                                CallManager.sendDtmfString(dtmfDigits)
-                            }
-                            showKeypadSheet = false
-                        }
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
         }
     }
+}
+
+private fun findPhoneContactPhotoUri(
+    context: Context,
+    phoneNumber: String
+): String? {
+    if (phoneNumber.isBlank()) return null
+
+    return runCatching {
+        val lookupUri = Uri.withAppendedPath(
+            ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+            Uri.encode(phoneNumber)
+        )
+
+        context.contentResolver.query(
+            lookupUri,
+            arrayOf(ContactsContract.PhoneLookup.PHOTO_URI),
+            null,
+            null,
+            null
+        )?.use { cursor ->
+            val photoColumn = cursor.getColumnIndex(
+                ContactsContract.PhoneLookup.PHOTO_URI
+            )
+
+            if (photoColumn < 0) {
+                null
+            } else {
+                var photoUri: String? = null
+
+                while (cursor.moveToNext() && photoUri.isNullOrBlank()) {
+                    photoUri = cursor.getString(photoColumn)
+                        ?.takeIf { it.isNotBlank() }
+                }
+
+                photoUri
+            }
+        }
+    }.getOrNull()
 }
 
 @Composable
@@ -717,4 +651,215 @@ fun NothingCallControlButton(
             color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+
+/**
+ * Animated faceted gradient backdrop for an answered call.
+ * Drawn behind all existing call UI.
+ */
+private fun DrawScope.drawCallGeometricBackground(
+    phase: Float,
+    reveal: Float,
+    baseColor: Color
+) {
+    drawRect(color = baseColor)
+
+    if (reveal <= 0.001f) return
+
+    val w = size.width
+    val h = size.height
+
+    val waveX = kotlin.math.sin(phase.toDouble() * 2.0 * Math.PI).toFloat()
+    val waveY = kotlin.math.cos(phase.toDouble() * 2.0 * Math.PI).toFloat()
+
+    val driftX = w * 0.035f * waveX
+    val driftY = h * 0.025f * waveY
+
+    val centerX = w * 0.49f + driftX
+    val centerY = h * 0.48f + driftY
+
+    // Deep moving gradient.
+    drawRect(
+        brush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF081323),
+                Color(0xFF17102E),
+                Color(0xFF0A2634),
+                Color(0xFF10142C)
+            ),
+            start = Offset(-w * 0.12f + driftX, 0f),
+            end = Offset(w * 1.08f - driftX, h + driftY)
+        ),
+        alpha = reveal
+    )
+
+    // Purple light field.
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color(0xFF6552D8).copy(alpha = 0.34f),
+                Color.Transparent
+            ),
+            center = Offset(w * 0.16f + driftX, h * 0.18f + driftY),
+            radius = w * 0.72f
+        ),
+        radius = w * 0.72f,
+        center = Offset(w * 0.16f + driftX, h * 0.18f + driftY),
+        alpha = reveal
+    )
+
+    // Cyan light field.
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color(0xFF12AFC0).copy(alpha = 0.27f),
+                Color.Transparent
+            ),
+            center = Offset(w * 0.87f - driftX, h * 0.77f - driftY),
+            radius = w * 0.62f
+        ),
+        radius = w * 0.62f,
+        center = Offset(w * 0.87f - driftX, h * 0.77f - driftY),
+        alpha = reveal
+    )
+
+    // Upper-left facet.
+    val upperLeft = Path().apply {
+        moveTo(0f, 0f)
+        lineTo(w * 0.64f, 0f)
+        lineTo(centerX, centerY)
+        lineTo(0f, h * 0.61f)
+        close()
+    }
+
+    drawPath(
+        path = upperLeft,
+        brush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF5143A9).copy(alpha = 0.48f),
+                Color(0xFF244A80).copy(alpha = 0.22f)
+            ),
+            start = Offset(0f, 0f),
+            end = Offset(centerX, centerY)
+        ),
+        alpha = reveal
+    )
+
+    // Upper-right facet.
+    val upperRight = Path().apply {
+        moveTo(w * 0.64f, 0f)
+        lineTo(w, 0f)
+        lineTo(w, h * 0.39f)
+        lineTo(centerX, centerY)
+        close()
+    }
+
+    drawPath(
+        path = upperRight,
+        brush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF176C88).copy(alpha = 0.36f),
+                Color(0xFF30316C).copy(alpha = 0.26f)
+            ),
+            start = Offset(w * 0.64f, 0f),
+            end = Offset(w, h * 0.55f)
+        ),
+        alpha = reveal
+    )
+
+    // Lower-left facet.
+    val lowerLeft = Path().apply {
+        moveTo(0f, h * 0.61f)
+        lineTo(centerX, centerY)
+        lineTo(w * 0.38f, h)
+        lineTo(0f, h)
+        close()
+    }
+
+    drawPath(
+        path = lowerLeft,
+        brush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF392D76).copy(alpha = 0.40f),
+                Color(0xFF172B4B).copy(alpha = 0.38f)
+            ),
+            start = Offset(0f, h * 0.55f),
+            end = Offset(w * 0.45f, h)
+        ),
+        alpha = reveal
+    )
+
+    // Lower-right facet.
+    val lowerRight = Path().apply {
+        moveTo(centerX, centerY)
+        lineTo(w, h * 0.39f)
+        lineTo(w, h)
+        lineTo(w * 0.38f, h)
+        close()
+    }
+
+    drawPath(
+        path = lowerRight,
+        brush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF126477).copy(alpha = 0.34f),
+                Color(0xFF22254F).copy(alpha = 0.40f)
+            ),
+            start = Offset(w * 0.58f, h * 0.35f),
+            end = Offset(w, h)
+        ),
+        alpha = reveal
+    )
+
+    // Fine geometric separators.
+    val separatorColor = Color.White.copy(alpha = 0.13f * reveal)
+    val separatorWidth = 1.dp.toPx()
+
+    drawLine(
+        color = separatorColor,
+        start = Offset(0f, h * 0.61f),
+        end = Offset(centerX, centerY),
+        strokeWidth = separatorWidth
+    )
+
+    drawLine(
+        color = separatorColor,
+        start = Offset(w * 0.64f, 0f),
+        end = Offset(centerX, centerY),
+        strokeWidth = separatorWidth
+    )
+
+    drawLine(
+        color = separatorColor,
+        start = Offset(centerX, centerY),
+        end = Offset(w, h * 0.39f),
+        strokeWidth = separatorWidth
+    )
+
+    drawLine(
+        color = separatorColor,
+        start = Offset(centerX, centerY),
+        end = Offset(w * 0.38f, h),
+        strokeWidth = separatorWidth
+    )
+
+    drawLine(
+        color = separatorColor,
+        start = Offset(w * 0.38f, h),
+        end = Offset(w, h),
+        strokeWidth = separatorWidth
+    )
+
+    // Dark vignette for readable call controls.
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(
+                Color.Black.copy(alpha = 0.10f),
+                Color.Transparent,
+                Color.Black.copy(alpha = 0.23f)
+            )
+        ),
+        alpha = reveal
+    )
 }

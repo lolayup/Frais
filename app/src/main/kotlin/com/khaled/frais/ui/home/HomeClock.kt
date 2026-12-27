@@ -14,6 +14,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,18 +53,31 @@ fun HomeClock(
         FraisData.CLOCK_12_HOUR,
         false
     )
+    var clockShowSeconds by rememberPreferenceState(
+        FraisData.CLOCK_SHOW_SECONDS,
+        false
+    )
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(clockShowSeconds) {
         while (true) {
             val now = System.currentTimeMillis()
             currentTime = now
-            val delayMillis = 60_000L - (now % 60_000L)
+            val delayMillis = if (clockShowSeconds) {
+                1_000L - (now % 1_000L)
+            } else {
+                60_000L - (now % 60_000L)
+            }.coerceAtLeast(50L)
             delay(delayMillis)
         }
     }
 
-    val time = remember(currentTime, clock12Hour) {
-        val pattern = if (clock12Hour) "hh:mm a" else "HH:mm"
+    val time = remember(currentTime, clock12Hour, clockShowSeconds) {
+        val pattern = when {
+            clock12Hour && clockShowSeconds -> "hh:mm:ss a"
+            clock12Hour -> "hh:mm a"
+            clockShowSeconds -> "HH:mm:ss"
+            else -> "HH:mm"
+        }
         SimpleDateFormat(pattern, Locale.getDefault()).format(Date(currentTime))
     }
 
@@ -97,35 +115,61 @@ fun HomeClock(
     }
 
     if (showSettings) {
-        AlertDialog(
-            onDismissRequest = { showSettings = false },
-            title = {
-                Text("CLOCK SETTINGS")
-            },
-            text = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "12 HOUR FORMAT",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            AlertDialog(
+                onDismissRequest = { showSettings = false },
+                title = {
+                    Text("CLOCK SETTINGS")
+                },
+                text = {
+                    Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "12 HOUR FORMAT",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
 
-                    Switch(
-                        checked = clock12Hour,
-                        onCheckedChange = { clock12Hour = it }
-                    )
+                        Switch(
+                            checked = clock12Hour,
+                            onCheckedChange = {
+                                clock12Hour = it
+                                FraisData.clock12Hour = it
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "SHOW SECONDS",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+
+                        Switch(
+                            checked = clockShowSeconds,
+                            onCheckedChange = {
+                                clockShowSeconds = it
+                                FraisData.clockShowSeconds = it
+                            }
+                        )
+                    }
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = { showSettings = false }
+                    ) {
+                        Text("DONE")
+                    }
                 }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { showSettings = false }
-                ) {
-                    Text("DONE")
-                }
-            }
-        )
+            )
+        }
     }
 }

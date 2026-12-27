@@ -46,6 +46,9 @@ object CallManager {
     private val _activeCall = MutableStateFlow<Call?>(null)
     val activeCall = _activeCall.asStateFlow()
 
+    private val _waitingCall = MutableStateFlow<Call?>(null)
+    val waitingCall = _waitingCall.asStateFlow()
+
     private val _callState = MutableStateFlow<Int>(Call.STATE_NEW)
     val callState = _callState.asStateFlow()
 
@@ -60,6 +63,19 @@ object CallManager {
     var isCallScreenExpanded by mutableStateOf(true)
     var isCallCancelledManually by mutableStateOf(false)
     var callAnsweredTimeMs by mutableLongStateOf(0L)
+
+    private class PendingReplacement(
+        val incoming: Call,
+        val previous: Call
+    )
+
+    private class PendingMerge(
+        val current: Call,
+        val incoming: Call
+    )
+
+    private var pendingReplacement: PendingReplacement? = null
+    private var pendingMerge: PendingMerge? = null
 
     private val callCallback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
@@ -109,8 +125,14 @@ object CallManager {
                 val onHold = callsList.find { it.getStateCompat() == Call.STATE_HOLDING }
 
                 if (ringing != null) {
-                    val other = callsList.find { it != ringing }
-                    PhoneState.TwoCalls(ringing, other ?: active ?: callsList[0])
+                    // Keep the existing call as primary.
+                    // The ringing call is tracked separately as call waiting.
+                    val existing = callsList.firstOrNull { it !== ringing }
+                    if (existing != null) {
+                        PhoneState.TwoCalls(existing, ringing)
+                    } else {
+                        PhoneState.SingleCall(ringing)
+                    }
                 } else if (active != null && newCall != null) {
                     PhoneState.TwoCalls(newCall, active)
                 } else if (newCall != null && onHold != null) {
@@ -147,6 +169,14 @@ object CallManager {
     private fun updateState() {
         callsList.removeAll { it.getStateCompat() == Call.STATE_DISCONNECTED }
 
+        val ringingCall = callsList.firstOrNull {
+            it.getStateCompat() == Call.STATE_RINGING
+        }
+
+        _waitingCall.value = ringingCall?.takeIf { ringing ->
+            callsList.any { it !== ringing }
+        }
+
         val currentState = getPhoneState()
         _phoneState.value = currentState
 
@@ -173,6 +203,84 @@ object CallManager {
             _callState.value = Call.STATE_NEW
             callAnsweredTimeMs = 0L
             _callEndedEvent.value = System.currentTimeMillis()
+        }
+
+        processPendingCallActions()
+    }
+
+    private fun processPendingCallActions() {
+        val replacement = pendingReplacement
+
+        if (replacement != null) {
+            when (replacement.incoming.getStateCompat()) {
+                Call.STATE_ACTIVE -> {
+                    // Only disconnect A after Android confirms B is active.
+                    pendingReplacement = null
+
+                    val oldState = replacement.previous.getStateCompat()
+                    if (
+                        oldState != Call.STATE_DISCONNECTED &&
+                        oldState != Call.STATE_DISCONNECTING
+                    ) {
+                        runCatching {
+                            replacement.previous.disconnect()
+                        }
+                    }
+                }
+
+                Call.STATE_DISCONNECTED,
+                Call.STATE_DISCONNECTING -> {
+                    // Answering B failed or it ended. Preserve A.
+                    pendingReplacement = null
+                }
+            }
+        }
+
+        tryPendingMerge()
+    }
+
+    private fun tryPendingMerge() {
+        val pending = pendingMerge ?: return
+
+        when (pending.incoming.getStateCompat()) {
+            Call.STATE_DISCONNECTED,
+            Call.STATE_DISCONNECTING -> {
+                pendingMerge = null
+                return
+            }
+
+            Call.STATE_ACTIVE -> Unit
+            else -> return
+        }
+
+        val currentCanConference = runCatching {
+            pending.current.conferenceableCalls.any {
+                it === pending.incoming
+            }
+        }.getOrDefault(false)
+
+        val incomingCanConference = runCatching {
+            pending.incoming.conferenceableCalls.any {
+                it === pending.current
+            }
+        }.getOrDefault(false)
+
+        if (!currentCanConference && !incomingCanConference) {
+            return
+        }
+
+        pendingMerge = null
+
+        val result = runCatching {
+            if (currentCanConference) {
+                pending.current.conference(pending.incoming)
+            } else {
+                pending.incoming.conference(pending.current)
+            }
+        }
+
+        if (result.isFailure) {
+            HUI.showToast("MERGE FAILED - CALLS KEPT SEPARATE")
         }
     }
 
@@ -216,6 +324,96 @@ object CallManager {
             callAnsweredTimeMs = System.currentTimeMillis()
         }
         _callState.value = Call.STATE_ACTIVE
+    }
+
+    fun rejectWaitingCall(
+        waiting: Call? = _waitingCall.value
+    ): Boolean {
+        val target = waiting ?: return false
+
+        if (target.getStateCompat() != Call.STATE_RINGING) {
+            return false
+        }
+
+        return runCatching {
+            target.reject(false, null)
+            true
+        }.getOrDefault(false)
+    }
+
+    fun answerWaitingAndReplace(
+        waiting: Call?,
+        previous: Call?
+    ): Boolean {
+        val incoming = waiting ?: return false
+        val current = previous ?: return false
+
+        if (
+            incoming.getStateCompat() != Call.STATE_RINGING ||
+            incoming === current
+        ) {
+            return false
+        }
+
+        pendingMerge = null
+        pendingReplacement = PendingReplacement(incoming, current)
+
+        val accepted = runCatching {
+            incoming.answer(VideoProfile.STATE_AUDIO_ONLY)
+            true
+        }.getOrDefault(false)
+
+        if (!accepted) {
+            pendingReplacement = null
+        }
+
+        return accepted
+    }
+
+    fun answerWaitingAndMerge(
+        waiting: Call?,
+        current: Call?
+    ): Boolean {
+        val incoming = waiting ?: return false
+        val existing = current ?: return false
+
+        if (
+            incoming.getStateCompat() != Call.STATE_RINGING ||
+            incoming === existing
+        ) {
+            return false
+        }
+
+        pendingReplacement = null
+        val pending = PendingMerge(existing, incoming)
+        pendingMerge = pending
+
+        val accepted = runCatching {
+            incoming.answer(VideoProfile.STATE_AUDIO_ONLY)
+            true
+        }.getOrDefault(false)
+
+        if (!accepted) {
+            pendingMerge = null
+            return false
+        }
+
+        // Allow Telecom to publish conferenceable calls.
+        // If merging is unsupported, both calls remain separate.
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (pendingMerge === pending) {
+                tryPendingMerge()
+
+                if (pendingMerge === pending) {
+                    pendingMerge = null
+                    HUI.showToast(
+                        "CONFERENCE NOT AVAILABLE - CALLS KEPT SEPARATE"
+                    )
+                }
+            }
+        }, 3500L)
+
+        return true
     }
 
     fun reject() {
@@ -556,6 +754,9 @@ object CallManager {
         isCallScreenExpanded = false
         outgoingContact = null
         callAnsweredTimeMs = 0L
+        pendingReplacement = null
+        pendingMerge = null
+        _waitingCall.value = null
         _callState.value = Call.STATE_NEW
         _phoneState.value = PhoneState.NoCall
         _activeCall.value = null

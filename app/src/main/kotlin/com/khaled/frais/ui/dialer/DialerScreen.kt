@@ -2,6 +2,7 @@ package com.khaled.frais.ui.dialer
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -52,11 +53,41 @@ fun DialerScreen(
     }
 
     LaunchedEffect(Unit) {
-        val hasRead = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
-        val hasCall = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
+        val hasRead =
+            ContextCompat.checkSelfPermission(
+                context, Manifest.permission.READ_CONTACTS
+            ) == PackageManager.PERMISSION_GRANTED
+
+        val hasCall =
+            ContextCompat.checkSelfPermission(
+                context, Manifest.permission.CALL_PHONE
+            ) == PackageManager.PERMISSION_GRANTED
+
+        val hasPhoneState =
+            ContextCompat.checkSelfPermission(
+                context, Manifest.permission.READ_PHONE_STATE
+            ) == PackageManager.PERMISSION_GRANTED
+
+        val hasPhoneNumber =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.READ_PHONE_NUMBERS
+                ) == PackageManager.PERMISSION_GRANTED
+
         viewModel.setHasPermission(hasRead)
-        if (!hasRead || !hasCall) {
-            permissionLauncher.launch(arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE))
+
+        if (!hasRead || !hasCall || !hasPhoneState || !hasPhoneNumber) {
+            val permissionsToRequest = mutableListOf(
+                Manifest.permission.READ_CONTACTS,
+                Manifest.permission.CALL_PHONE,
+                Manifest.permission.READ_PHONE_STATE
+            )
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                permissionsToRequest.add(Manifest.permission.READ_PHONE_NUMBERS)
+            }
+
+            permissionLauncher.launch(permissionsToRequest.toTypedArray())
         } else if (!CallManager.isDefaultDialer(context)) {
             CallManager.requestDefaultDialer(context, roleLauncher)
         }

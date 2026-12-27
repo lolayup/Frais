@@ -482,7 +482,7 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
 
     fun deleteStack(stackId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            com.khaled.frais.features.pinning.AppStackManager.deleteStack(stackId)
+            com.khaled.frais.features.pinning.AppStackManager.deleteStack(stackId, allAppsCached)
             refresh()
         }
     }
@@ -504,7 +504,11 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
 
     fun removeAppFromStack(stackId: String, packageName: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            com.khaled.frais.features.pinning.AppStackManager.removeAppFromStack(stackId, packageName)
+            com.khaled.frais.features.pinning.AppStackManager.removeAppFromStack(
+                stackId = stackId,
+                packageName = packageName,
+                allApps = allAppsCached
+            )
             refresh()
         }
     }

@@ -376,6 +376,12 @@ fun RecentCallsList(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
+                            .swipeToCall {
+                                CallManager.startCall(
+                                    DialerContact(item.id, item.name, item.number, null, 0),
+                                    context
+                                )
+                            }
                             .animateContentSize(animationSpec = spring())
                             .clickable {
                                 expandedItemId = if (isExpanded) null else item.id

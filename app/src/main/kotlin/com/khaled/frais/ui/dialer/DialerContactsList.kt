@@ -129,6 +129,9 @@ fun DialerContactsList(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
+                        .swipeToCall {
+                            CallManager.startCall(contact, context)
+                        }
                         .animateContentSize(animationSpec = spring())
                         .clickable {
                             expandedContactId = if (isExpanded) null else contact.id
