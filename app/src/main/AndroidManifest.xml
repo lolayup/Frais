@@ -75,6 +75,7 @@
             tools:targetApi="tiramisu">
         <activity
                 android:name=".ui.main.MainActivity"
+                android:theme="@style/Theme.Frais.Splash"
                 android:exported="true"
                 android:launchMode="singleTask"
                 android:excludeFromRecents="true"
@@ -241,6 +242,24 @@
                     android:name="android.support.FILE_PROVIDER_PATHS"
                     android:resource="@xml/file_paths"/>
         </provider>
+
+        <receiver
+                android:name=".receivers.WidgetHostRestoredReceiver"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_HOST_RESTORED"/>
+            </intent-filter>
+        </receiver>
+
+        <receiver
+                android:name=".receivers.WidgetPackageRecoveryReceiver"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED"/>
+                <action android:name="android.intent.action.PACKAGE_REPLACED"/>
+                <data android:scheme="package"/>
+            </intent-filter>
+        </receiver>
 
         <receiver android:name=".receivers.FreezeReceiver" android:exported="false"/>
     </application>

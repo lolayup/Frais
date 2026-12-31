@@ -6,12 +6,17 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
@@ -57,8 +63,10 @@ fun CallMotionStage(
     callerPhotoUri: String? = null,
     ownPhotoUri: String? = null,
     isSpeakerOn: Boolean = false,
+    isMuted: Boolean = false,
     onOwnAvatarClick: () -> Unit = {},
     onCallerAvatarClick: () -> Unit = {},
+    onCallerAvatarLongClick: () -> Unit = {},
     isCallWaiting: Boolean = false,
     waitingContactName: String = "WAITING",
     waitingPhotoUri: String? = null,
@@ -66,6 +74,7 @@ fun CallMotionStage(
     onWaitingReject: () -> Unit = {},
     onWaitingReplace: () -> Unit = {},
     elasticRibbonEnabled: Boolean = false,
+    isOnHold: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(
@@ -121,6 +130,16 @@ fun CallMotionStage(
         val volumeProgress = (
             currentCallVolume.toFloat() / maxCallVolume
         ).coerceIn(0f, 1f)
+
+        // Smoothly enlarge the caller avatar while speaker is enabled.
+        val callerAvatarScale by animateFloatAsState(
+            targetValue = if (isSpeakerOn) 1.22f else 1f,
+            animationSpec = spring(
+                dampingRatio = 0.72f,
+                stiffness = 180f
+            ),
+            label = "CallerSpeakerScale"
+        )
 
         var ownDragOffset by remember(isIncoming, isConnected) {
             mutableStateOf(Offset.Zero)
@@ -291,8 +310,8 @@ fun CallMotionStage(
                     // The caller remains to the right of YOU to prevent
                     // their paths from crossing and avatars overlapping.
                     val duration = kotlin.random.Random.nextInt(
-                        18000,
-                        30001
+                        16500,
+                        27501
                     )
 
                     wanderDurationMillis = duration
@@ -378,6 +397,15 @@ fun CallMotionStage(
         val renderedOwnX = ownX + visualOwnDragOffset.x
         val renderedOwnY = ownY + visualOwnDragOffset.y
 
+        val mysteryProgress by animateFloatAsState(
+            targetValue = if (isOnHold) 1f else 0f,
+            animationSpec = tween(durationMillis = 450, easing = FastOutSlowInEasing),
+            label = "MysteryAvatarProgress"
+        )
+
+        val mysteryBaseX = widthPx * 0.5f - avatarPx / 2f
+        val mysteryBaseY = heightPx * 0.78f - avatarPx / 2f
+
         val waitingAvatarX = waitingBaseX + visualWaitingDragOffset.x
         val waitingAvatarY = waitingBaseY + visualWaitingDragOffset.y
 
@@ -423,6 +451,63 @@ fun CallMotionStage(
 
         val contactAvatarY =
             callerBaseY + visualDragOffset.y + contactPushY
+
+        // Always track the actual animated positions of both avatars.
+        val latestCallerBaseX by rememberUpdatedState(callerBaseX)
+        val latestCallerBaseY by rememberUpdatedState(callerBaseY)
+        val latestRenderedOwnX by rememberUpdatedState(renderedOwnX)
+        val latestRenderedOwnY by rememberUpdatedState(renderedOwnY)
+
+        // AvatarBubble is 96dp wide, with an 88dp avatar circle.
+        val avatarCenterOffsetX = avatarWidthPx / 2f
+        val avatarCenterOffsetY = with(density) { 44.dp.toPx() }
+
+        // The caller must physically reach YOU's avatar.
+        val answerDropRadius = with(density) { 84.dp.toPx() }
+        val answerGlowRadius = with(density) { 185.dp.toPx() }
+        val answerGlowSize = 220.dp
+        val answerGlowSizePx = with(density) { answerGlowSize.toPx() }
+
+        val answerTargetDistance = hypot(
+            (contactAvatarX + avatarCenterOffsetX) -
+                (renderedOwnX + avatarCenterOffsetX),
+            (contactAvatarY + avatarCenterOffsetY) -
+                (renderedOwnY + avatarCenterOffsetY)
+        )
+
+        val answerTargetProgress = if (
+            isIncoming && !isConnected && isDragging
+        ) {
+            (
+                (answerGlowRadius - answerTargetDistance) /
+                    (answerGlowRadius - answerDropRadius)
+            ).coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+
+        val animatedAnswerTargetProgress by animateFloatAsState(
+            targetValue = answerTargetProgress,
+            animationSpec = spring(
+                dampingRatio = 0.72f,
+                stiffness = 220f
+            ),
+            label = "AnswerTargetGlowProgress"
+        )
+
+        // A gentle green pulse while the caller approaches YOU.
+        val answerGlowPulse by ribbonTransition.animateFloat(
+            initialValue = 0.72f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(
+                    durationMillis = 650,
+                    easing = FastOutSlowInEasing
+                ),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "AnswerTargetGlowPulse"
+        )
 
         // A deliberate downward swipe ends or rejects the current call.
         // Keep the threshold reachable regardless of the stage height.
@@ -585,8 +670,12 @@ fun CallMotionStage(
 
         if (elasticRibbonEnabled && isConnected) {
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val startX = renderedOwnX + avatarPx / 2f
-                val startY = renderedOwnY + avatarPx / 2f
+                val ownStartX = renderedOwnX + avatarPx / 2f
+                val ownStartY = renderedOwnY + avatarPx / 2f
+                val mysteryTargetX = mysteryBaseX + avatarPx / 2f
+                val mysteryTargetY = mysteryBaseY + avatarPx / 2f
+                val startX = ownStartX + (mysteryTargetX - ownStartX) * mysteryProgress
+                val startY = ownStartY + (mysteryTargetY - ownStartY) * mysteryProgress
                 val endX = contactAvatarX + avatarPx / 2f
                 val endY = contactAvatarY + avatarPx / 2f
 
@@ -638,11 +727,74 @@ fun CallMotionStage(
             }
         }
 
+        if (animatedAnswerTargetProgress > 0.01f) {
+            Box(
+                modifier = Modifier
+                    .offset {
+                        IntOffset(
+                            (
+                                renderedOwnX + avatarCenterOffsetX -
+                                    answerGlowSizePx / 2f
+                            ).roundToInt(),
+                            (
+                                renderedOwnY + avatarCenterOffsetY -
+                                    answerGlowSizePx / 2f
+                            ).roundToInt()
+                        )
+                    }
+                    .size(answerGlowSize)
+                    .graphicsLayer {
+                        alpha = (
+                            animatedAnswerTargetProgress *
+                                (0.72f + 0.28f * answerGlowPulse)
+                        ).coerceIn(0f, 1f)
+
+                        scaleX = 0.88f + 0.12f * answerGlowPulse
+                        scaleY = 0.88f + 0.12f * answerGlowPulse
+                    }
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFF35E879).copy(alpha = 0.48f),
+                                Color(0xFF35E879).copy(alpha = 0.22f),
+                                Color.Transparent
+                            )
+                        ),
+                        CircleShape
+                    )
+            )
+        }
+
+        if (mysteryProgress > 0.01f) {
+            Surface(
+                modifier = Modifier
+                    .offset { IntOffset(mysteryBaseX.roundToInt(), mysteryBaseY.roundToInt()) }
+                    .size(96.dp)
+                    .graphicsLayer {
+                        alpha = mysteryProgress
+                        scaleX = 0.55f + 0.45f * mysteryProgress
+                        scaleY = 0.55f + 0.45f * mysteryProgress
+                    },
+                shape = CircleShape,
+                color = Color(0xFF3E3E3E),
+                border = BorderStroke(2.dp, Color(0xFF7A7A7A).copy(alpha = 0.6f))
+            ) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = "Unknown",
+                        tint = Color(0xFFBDBDBD),
+                        modifier = Modifier.size(46.dp)
+                    )
+                }
+            }
+        }
+
         AvatarBubble(
             initial = "Y",
-            label = "YOU",
-            tint = if (isSpeakerOn) {
-                Color(0xFF65DDA8)
+            label = if (isMuted) "YOU · MUTED" else "YOU",
+            tint = if (isMuted) {
+                Color(0xFFFF5555)
             } else {
                 Color(0xFF55B8FF)
             },
@@ -690,9 +842,15 @@ fun CallMotionStage(
         AvatarBubble(
             initial = callerName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "•",
             label = callerName.trim().ifBlank { if (isIncoming) "CALLER" else "CONTACT" },
-            tint = if (isIncoming) Color(0xFFFF5555) else Color(0xFF55B8FF),
+            tint = when {
+                isSpeakerOn -> Color(0xFF65DDA8)
+                isIncoming -> Color(0xFFFF5555)
+                else -> Color(0xFF55B8FF)
+            },
             photoUri = callerPhotoUri,
             onClick = onCallerAvatarClick,
+            onLongClick = onCallerAvatarLongClick,
+            scale = callerAvatarScale,
             modifier = Modifier
                 .offset {
                     IntOffset(
@@ -719,23 +877,42 @@ fun CallMotionStage(
                             val x = dragOffset.x
                             val y = dragOffset.y
 
-                            val answerThreshold = (
-                                callerBaseX - ownX
-                            ).coerceAtLeast(with(density) { 90.dp.toPx() }) * 0.7f
+                            // Read the latest animated positions at release time.
+                            val currentCallerX = latestCallerBaseX
+                            val currentCallerY = latestCallerBaseY
+                            val currentOwnX = latestRenderedOwnX
+                            val currentOwnY = latestRenderedOwnY
+
+                            val callerCenterX =
+                                currentCallerX + x + avatarCenterOffsetX
+                            val callerCenterY =
+                                currentCallerY + y + avatarCenterOffsetY
+
+                            val ownCenterX =
+                                currentOwnX + avatarCenterOffsetX
+                            val ownCenterY =
+                                currentOwnY + avatarCenterOffsetY
+
+                            val distanceToYou = hypot(
+                                callerCenterX - ownCenterX,
+                                callerCenterY - ownCenterY
+                            )
+
+                            val droppedOnYou =
+                                distanceToYou <= answerDropRadius
 
                             val draggedOutside =
-                                callerBaseX + x < -avatarPx ||
-                                callerBaseX + x > widthPx ||
-                                callerBaseY + y < -avatarPx ||
-                                callerBaseY + y > heightPx
+                                currentCallerX + x < -avatarPx ||
+                                currentCallerX + x > widthPx ||
+                                currentCallerY + y < -avatarPx ||
+                                currentCallerY + y > heightPx
 
-                            // The avatar now returns home with a spring.
+                            // The caller avatar returns with a spring if no target is hit.
                             isDragging = false
 
                             when {
-                                isIncoming && !isConnected &&
-                                    x < -answerThreshold &&
-                                    abs(y) < with(density) { 120.dp.toPx() } -> {
+                                // Answer only when the caller is dropped onto YOU.
+                                isIncoming && !isConnected && droppedOnYou -> {
                                     dragOffset = Offset.Zero
                                     latestAnswer()
                                 }
@@ -900,6 +1077,7 @@ fun CallMotionStage(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AvatarBubble(
     initial: String,
@@ -907,6 +1085,8 @@ private fun AvatarBubble(
     tint: Color,
     photoUri: String? = null,
     onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {},
+    scale: Float = 1f,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -936,6 +1116,10 @@ private fun AvatarBubble(
         Box(
             modifier = Modifier
                 .size(88.dp)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
@@ -948,11 +1132,15 @@ private fun AvatarBubble(
             contentAlignment = Alignment.Center
         ) {
             Surface(
-                onClick = onClick,
                 shape = CircleShape,
                 color = Color(0xFF171A20),
                 border = BorderStroke(2.dp, tint.copy(alpha = 0.9f)),
-                modifier = Modifier.size(76.dp),
+                modifier = Modifier
+                    .size(76.dp)
+                    .combinedClickable(
+                        onClick = onClick,
+                        onLongClick = onLongClick
+                    ),
                 shadowElevation = 16.dp
             ) {
                 Box(

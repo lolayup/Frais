@@ -62,7 +62,6 @@ fun FavoriteAppItem(
                 } else null
             )
             .padding(vertical = 4.dp)
-            .alpha(if (isFrozen) 0.5f else 1f)
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -88,7 +87,9 @@ fun FavoriteAppItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 4.dp),
+                modifier = Modifier
+                    .padding(horizontal = 4.dp)
+                    .alpha(if (isFrozen) 0.5f else 1f),
                 letterSpacing = 0.5.sp
             )
         }

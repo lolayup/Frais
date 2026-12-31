@@ -9,6 +9,12 @@ import com.khaled.frais.FraisApp.Companion.app
 import com.khaled.frais.app.FraisData
 
 object IconPack {
+
+    fun isEnabled(): Boolean {
+        val packPackage = FraisData.iconPack
+        return packPackage != FraisData.ACTION_NONE && packPackage.isNotBlank()
+    }
+
     @SuppressLint("DiscouragedApi")
     fun loadIcon(packageName: String): Bitmap? = runCatching {
         val packPackage = FraisData.iconPack

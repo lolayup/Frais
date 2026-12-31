@@ -53,7 +53,7 @@ fun ActiveCallWidget(
     }
 
 
-    DisposableEffect(Unit) {
+    DisposableEffect(currentRoute) {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         val proximitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
@@ -82,7 +82,7 @@ fun ActiveCallWidget(
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
 
-        if (proximitySensor != null) {
+        if (currentRoute == AudioRoute.EARPIECE && proximitySensor != null) {
             sensorManager.registerListener(listener, proximitySensor, SensorManager.SENSOR_DELAY_NORMAL)
         }
 

@@ -9,6 +9,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,9 +30,26 @@ import com.khaled.frais.services.CallManager
 
 @Composable
 fun DialerScreen(
-    viewModel: DialerViewModel = viewModel()
+    viewModel: DialerViewModel = viewModel(),
+    onScrollDirectionChange: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
+
+    val dockScrollConnection = remember(onScrollDirectionChange) {
+        object : NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource
+            ): Offset {
+                when {
+                    consumed.y < 0f -> onScrollDirectionChange(true)
+                    consumed.y > 0f -> onScrollDirectionChange(false)
+                }
+                return Offset.Zero
+            }
+        }
+    }
     val recentCalls by viewModel.recentCalls.collectAsState()
     val contacts by viewModel.contacts.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
@@ -108,7 +129,12 @@ fun DialerScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(vertical = 8.dp)) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(vertical = 8.dp)
+            .nestedScroll(dockScrollConnection)
+    ) {
         if (hasPermission) {
 
             Surface(

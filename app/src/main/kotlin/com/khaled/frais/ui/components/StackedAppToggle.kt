@@ -52,12 +52,24 @@ fun StackedAppToggle(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                Box(modifier = Modifier.size(size / 2.4f)) { items.getOrNull(0)?.invoke() }
-                Box(modifier = Modifier.size(size / 2.4f)) { items.getOrNull(1)?.invoke() }
+                Box(
+                    modifier = Modifier.size(size / 2.4f),
+                    contentAlignment = Alignment.Center
+                ) { items.getOrNull(0)?.invoke() }
+                Box(
+                    modifier = Modifier.size(size / 2.4f),
+                    contentAlignment = Alignment.Center
+                ) { items.getOrNull(1)?.invoke() }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                Box(modifier = Modifier.size(size / 2.4f)) { items.getOrNull(2)?.invoke() }
-                Box(modifier = Modifier.size(size / 2.4f)) { items.getOrNull(3)?.invoke() }
+                Box(
+                    modifier = Modifier.size(size / 2.4f),
+                    contentAlignment = Alignment.Center
+                ) { items.getOrNull(2)?.invoke() }
+                Box(
+                    modifier = Modifier.size(size / 2.4f),
+                    contentAlignment = Alignment.Center
+                ) { items.getOrNull(3)?.invoke() }
             }
         }
 

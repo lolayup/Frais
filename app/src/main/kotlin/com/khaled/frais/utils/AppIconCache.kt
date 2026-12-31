@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
 import android.graphics.Bitmap
+import android.os.Build
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.os.Looper
@@ -43,6 +45,7 @@ object AppIconCache : CoroutineScope {
     override val coroutineContext: CoroutineContext get() = Dispatchers.Main
 
     private val lruCache: LruCache<Triple<String, Int, Int>, Bitmap>
+    private val monochromeLruCache: AppIconLruCache
 
     private val dispatcher: CoroutineDispatcher
 
@@ -61,6 +64,7 @@ object AppIconCache : CoroutineScope {
         val maxMemory = Runtime.getRuntime().maxMemory() / 1024
         val availableCacheSize = (maxMemory / 4).toInt()
         lruCache = AppIconLruCache(availableCacheSize)
+        monochromeLruCache = AppIconLruCache((availableCacheSize / 4).coerceAtLeast(1024))
 
 
         val availableProcessorsCount = try {
@@ -98,12 +102,15 @@ object AppIconCache : CoroutineScope {
     fun invalidatePackage(packageName: String) {
         val keysToRemove = lruCache.snapshot().keys.filter { it.first == packageName }
         keysToRemove.forEach { lruCache.remove(it) }
+        val monochromeKeys = monochromeLruCache.snapshot().keys.filter { it.first == packageName }
+        monochromeKeys.forEach { monochromeLruCache.remove(it) }
         dominantColorCache.remove(packageName)
         bumpVersion()
     }
 
     fun clear() {
         lruCache.evictAll()
+        monochromeLruCache.evictAll()
         dominantColorCache.clear()
         bumpVersion()
     }
@@ -156,6 +163,58 @@ object AppIconCache : CoroutineScope {
                 loader.loadIcon(info, false)
             }
         put(info.packageName, userId, size, bitmap)
+        return bitmap
+    }
+
+    @SuppressLint("NewApi")
+    fun getOrLoadMonochromeBitmap(
+        context: Context,
+        info: ApplicationInfo,
+        userId: Int,
+        size: Int
+    ): Bitmap? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return null
+        }
+
+        if (IconPack.isEnabled()) {
+            return null
+        }
+
+        val key = Triple(info.packageName, userId, size)
+        monochromeLruCache[key]?.let { return it }
+
+        val appContext = context.applicationContext
+        val launcherApps = runCatching {
+            appContext.getSystemService<LauncherApps>()
+        }.getOrNull() ?: return null
+
+        val activityInfo = runCatching {
+            launcherApps.getActivityList(
+                info.packageName,
+                Process.myUserHandle()
+            ).firstOrNull()
+        }.getOrNull() ?: return null
+
+        val adaptiveIcon = runCatching {
+            activityInfo.getIcon(
+                appContext.resources.displayMetrics.densityDpi
+            ) as? AdaptiveIconDrawable
+        }.getOrNull() ?: return null
+
+        val monochromeDrawable = runCatching {
+            adaptiveIcon.monochrome
+        }.getOrNull() ?: return null
+
+        val bitmap = runCatching {
+            monochromeDrawable.toBitmap(
+                width = size,
+                height = size,
+                config = Bitmap.Config.ARGB_8888
+            )
+        }.getOrNull() ?: return null
+
+        monochromeLruCache.put(key, bitmap)
         return bitmap
     }
 

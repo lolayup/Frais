@@ -94,8 +94,10 @@ object FraisData {
     const val CLOCK_SHOW_SECONDS = "clock_show_seconds"
 const val WALLPAPER_URI = "wallpaper_uri"
     const val USE_MATERIAL_YOU = "use_material_you"
+    const val THEMED_APP_ICONS = "themed_app_icons"
     const val CUSTOM_ACCENT_COLOR = "custom_accent_color"
     const val HIDE_DOCK_ON_SCROLL = "hide_dock_on_scroll"
+    const val PULL_TO_SEARCH = "pull_to_search"
     const val STATUS_WIDGET_MODE = "status_widget_mode"
     const val SHIZUKU_PACKAGE_NAME = "shizuku_package_name"
     const val MEDIA_BG_BLUR_ENABLED = "media_bg_blur_enabled"
@@ -417,17 +419,24 @@ const val WALLPAPER_URI = "wallpaper_uri"
     private val backupPath = "$backupDir/config_backup.json"
 
     fun init() {
-        if (!sp.getBoolean("has_initialized", false)) {
-            sp.edit(commit = true) { putBoolean("has_initialized", true) }
-            if (HFiles.exists(backupPath) && !HFiles.exists(appsPath) && !HFiles.exists(tagsPath)) {
-                importBackup()
+        if (!HFiles.exists(dir)) HFiles.createDirectories(dir)
+
+        val firstInitialization = !sp.getBoolean("has_initialized", false)
+
+        // Restore missing files individually. Never overwrite existing user data.
+        if (HFiles.exists(backupPath)) {
+            importBackup(restorePreferences = firstInitialization)
+        }
+
+        if (firstInitialization) {
+            sp.edit(commit = true) {
+                putBoolean("has_initialized", true)
             }
         }
-        if (!HFiles.exists(dir)) HFiles.createDirectories(dir)
     }
 
     @Synchronized
-    private fun importBackup() {
+    private fun importBackup(restorePreferences: Boolean) {
         runCatching {
             val jsonText = HFiles.read(backupPath)
             if (jsonText.isNullOrEmpty()) return
@@ -435,13 +444,21 @@ const val WALLPAPER_URI = "wallpaper_uri"
 
 
             if (!HFiles.exists(dir)) HFiles.createDirectories(dir)
-            if (root.has("apps")) HFiles.write(appsPath, root.getJSONArray("apps").toString())
-            if (root.has("tags")) HFiles.write(tagsPath, root.getJSONArray("tags").toString())
-            if (root.has("widgets")) HFiles.write(widgetsPath, root.getJSONArray("widgets").toString())
-            if (root.has("stacks")) HFiles.write(stacksPath, root.getJSONArray("stacks").toString())
+            if (root.has("apps") && (!HFiles.exists(appsPath) || HFiles.read(appsPath).isNullOrBlank())) {
+                HFiles.write(appsPath, root.getJSONArray("apps").toString())
+            }
+            if (root.has("tags") && (!HFiles.exists(tagsPath) || HFiles.read(tagsPath).isNullOrBlank())) {
+                HFiles.write(tagsPath, root.getJSONArray("tags").toString())
+            }
+            if (root.has("widgets") && (!HFiles.exists(widgetsPath) || HFiles.read(widgetsPath).isNullOrBlank())) {
+                HFiles.write(widgetsPath, root.getJSONArray("widgets").toString())
+            }
+            if (root.has("stacks") && (!HFiles.exists(stacksPath) || HFiles.read(stacksPath).isNullOrBlank())) {
+                HFiles.write(stacksPath, root.getJSONArray("stacks").toString())
+            }
 
 
-            if (root.has("prefs")) {
+            if (restorePreferences && root.has("prefs")) {
                 val prefs = root.getJSONObject("prefs")
                 sp.edit(commit = true) {
                     prefs.keys().forEach { key ->

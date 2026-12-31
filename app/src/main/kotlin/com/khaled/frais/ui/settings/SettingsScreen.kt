@@ -81,6 +81,7 @@ fun SettingsScreen(
 
     var appTheme by rememberPreferenceState(FraisData.APP_THEME, FraisData.THEME_BLACK)
     var useMaterialYou by rememberPreferenceState(FraisData.USE_MATERIAL_YOU, false)
+    var themedAppIcons by rememberPreferenceState(FraisData.THEMED_APP_ICONS, false)
     var customAccentColor by rememberPreferenceState(FraisData.CUSTOM_ACCENT_COLOR, "")
     var wallpaperUri by rememberPreferenceState(FraisData.WALLPAPER_URI, "")
     var mediaBgBlurEnabled by rememberPreferenceState(FraisData.MEDIA_BG_BLUR_ENABLED, true)
@@ -102,6 +103,7 @@ fun SettingsScreen(
     var newAppBadgeDurationDays by rememberPreferenceState(FraisData.NEW_APP_BADGE_DURATION_DAYS, 2)
     var newAppBadgeStyle by rememberPreferenceState(FraisData.NEW_APP_BADGE_STYLE, "PILL")
     var hideDockOnScroll by rememberPreferenceState(FraisData.HIDE_DOCK_ON_SCROLL, true)
+    var pullToSearchEnabled by rememberPreferenceState(FraisData.PULL_TO_SEARCH, false)
     var clock12Hour by rememberPreferenceState(FraisData.CLOCK_12_HOUR, false)
 
 
@@ -260,6 +262,19 @@ fun SettingsScreen(
                             description = "Use Material You palette from wallpaper",
                         ) {
                             Switch(checked = useMaterialYou, onCheckedChange = { useMaterialYou = it })
+                        }
+                    }
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        SettingsDivider()
+                        SettingsItem(
+                            title = "THEMED APP ICONS",
+                            description = "Use Material 3 colors for supported app icons",
+                        ) {
+                            Switch(
+                                checked = themedAppIcons,
+                                onCheckedChange = { themedAppIcons = it }
+                            )
                         }
                     }
 
@@ -473,6 +488,17 @@ SettingsDivider()
                         Switch(
                             checked = hideDockOnScroll,
                             onCheckedChange = { hideDockOnScroll = it }
+                        )
+                    }
+
+                    SettingsDivider()
+                    SettingsItem(
+                        title = "PULL TO SEARCH",
+                        description = "Stretch the home screen at the bottom to open search",
+                    ) {
+                        Switch(
+                            checked = pullToSearchEnabled,
+                            onCheckedChange = { pullToSearchEnabled = it }
                         )
                     }
 

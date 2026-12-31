@@ -2,20 +2,16 @@ package com.khaled.frais.ui.components
 
 import android.content.pm.ApplicationInfo
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AcUnit
-import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -23,10 +19,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.khaled.frais.BuildConfig
+import com.khaled.frais.app.FraisData
+import me.zhanghai.compose.preference.rememberPreferenceState
 import com.khaled.frais.utils.AppIconCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import androidx.compose.ui.graphics.Color as UiColor
 
 @Composable
 fun AppIcon(
@@ -50,47 +47,85 @@ fun AppIcon(
     } else {
         val context = LocalContext.current
         val density = LocalDensity.current
+        val colorScheme = MaterialTheme.colorScheme
+        val themedAppIcons by rememberPreferenceState(FraisData.THEMED_APP_ICONS, false)
         val pixelSize = with(density) { size.roundToPx() }
-
         val iconVersion = AppIconCache.iconVersion
+
         var bitmap by remember(info?.packageName, pixelSize, iconVersion) {
             mutableStateOf(
                 info?.let { AppIconCache.getCached(it.packageName, 0, pixelSize) }
             )
         }
 
-        LaunchedEffect(info?.packageName, pixelSize, iconVersion) {
-            if (info == null) {
-                bitmap = null
-                return@LaunchedEffect
-            }
-            if (bitmap == null) {
-                withContext(Dispatchers.IO) {
-                    bitmap = AppIconCache.getOrLoadBitmap(context, info, 0, pixelSize)
-                }
-            }
+        var isThemedIcon by remember(info?.packageName, pixelSize, iconVersion) {
+            mutableStateOf(false)
         }
 
-        val colorFilter = remember(grayscale) {
+        LaunchedEffect(info?.packageName, pixelSize, iconVersion, themedAppIcons) {
+            if (info == null) {
+                bitmap = null
+                isThemedIcon = false
+                return@LaunchedEffect
+            }
+
+            if (themedAppIcons) {
+                val monochromeBitmap = withContext(Dispatchers.IO) {
+                    AppIconCache.getOrLoadMonochromeBitmap(
+                        context, info, 0, pixelSize
+                    )
+                }
+
+                if (monochromeBitmap != null) {
+                    bitmap = monochromeBitmap
+                    isThemedIcon = true
+                    return@LaunchedEffect
+                }
+            }
+
+            bitmap = withContext(Dispatchers.IO) {
+                AppIconCache.getOrLoadBitmap(
+                    context, info, 0, pixelSize
+                )
+            }
+            isThemedIcon = false
+        }
+
+        val grayscaleFilter = remember(grayscale) {
             if (grayscale) {
-                ColorFilter.colorMatrix(ColorMatrix().apply {
-                    setToSaturation(0f)
-                })
+                ColorFilter.colorMatrix(
+                    ColorMatrix().apply { setToSaturation(0f) }
+                )
             } else null
         }
 
-        Box(contentAlignment = Alignment.BottomEnd, modifier = modifier.size(size)) {
+        Box(
+            contentAlignment = Alignment.BottomEnd,
+            modifier = modifier.size(size)
+        ) {
             if (bitmap != null) {
-                val imageModifier = Modifier
-                    .fillMaxSize()
-                    .alpha(if (grayscale) 0.6f else 1f)
-
-                Image(
-                    bitmap = bitmap!!.asImageBitmap(),
-                    contentDescription = null,
-                    modifier = imageModifier,
-                    colorFilter = colorFilter
-                )
+                if (isThemedIcon) {
+                    Image(
+                        bitmap = bitmap!!.asImageBitmap(),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                scaleX = 1.35f
+                                scaleY = 1.35f
+                            },
+                        colorFilter = ColorFilter.tint(colorScheme.primary)
+                    )
+                } else {
+                    Image(
+                        bitmap = bitmap!!.asImageBitmap(),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .alpha(if (grayscale) 0.6f else 1f),
+                        colorFilter = grayscaleFilter
+                    )
+                }
             }
 
             if (isNew) {
@@ -101,23 +136,6 @@ fun AppIcon(
                 )
             }
 
-            if (grayscale) {
-                Box(
-                    modifier = Modifier
-                        .size(size / 2.6f)
-                        .align(Alignment.TopStart)
-                        .background(UiColor.Black.copy(alpha = 0.55f), CircleShape)
-                        .padding(size / 22),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AcUnit,
-                        contentDescription = "Frozen",
-                        tint = UiColor.White,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-            }
 
         }
     }

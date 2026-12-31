@@ -5,6 +5,14 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.Spring
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -54,6 +62,7 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+    val isSearchActive by viewModel.isSearchActive.collectAsState()
     var selectedStackForDialog by remember { mutableStateOf<GridItem.Group?>(null) }
     var draggingApp by remember { mutableStateOf<AppInfo?>(null) }
     var dragSourceStackId by remember { mutableStateOf<String?>(null) }
@@ -134,9 +143,16 @@ fun HomeScreen(
     val showLabelsPref by rememberPreferenceState(FraisData.SHOW_LABELS, true)
     val leftHanded by rememberPreferenceState(FraisData.LEFT_HANDED, false)
     val spacingTypePref by rememberPreferenceState(FraisData.SPACING_TYPE, "comfortable")
+    val pullToSearchEnabled by rememberPreferenceState(FraisData.PULL_TO_SEARCH, false)
     var isMainAppsCollapsed by rememberPreferenceState(FraisData.MAIN_APPS_COLLAPSED, false)
 
     val listState = rememberLazyListState()
+
+    var pullDistancePx by remember { mutableFloatStateOf(0f) }
+    var pullReleaseKey by remember { mutableIntStateOf(0) }
+    var isReturningFromPull by remember { mutableStateOf(false) }
+    var pullSearchTriggered by remember { mutableStateOf(false) }
+
 
     LaunchedEffect(listState) {
         var previousIndex = listState.firstVisibleItemIndex
@@ -163,6 +179,100 @@ fun HomeScreen(
     }
 
     val density = LocalDensity.current
+    val pullThresholdPx = with(density) { 82.dp.toPx() }
+    val maxPullPx = pullThresholdPx * 1.35f
+
+    LaunchedEffect(pullReleaseKey) {
+        val start = pullDistancePx
+        if (start > 0f) {
+            animate(
+                initialValue = start,
+                targetValue = 0f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            ) { value, _ ->
+                pullDistancePx = value
+            }
+
+            pullDistancePx = 0f
+            isReturningFromPull = false
+            pullSearchTriggered = false
+        }
+    }
+
+    val pullSearchConnection = remember(
+        pullToSearchEnabled,
+        isSearchActive,
+        draggingApp,
+        listState,
+        pullThresholdPx,
+        maxPullPx
+    ) {
+        object : NestedScrollConnection {
+
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource
+            ): Offset {
+                if (!pullToSearchEnabled ||
+                    draggingApp != null ||
+                    source != NestedScrollSource.UserInput
+                ) {
+                    return Offset.Zero
+                }
+
+                if (available.y <= 0f) {
+                    return Offset.Zero
+                }
+
+                val atTop =
+                    listState.layoutInfo.totalItemsCount > 0 &&
+                    !listState.canScrollBackward
+
+                if (!atTop) {
+                    return Offset.Zero
+                }
+
+                if (isReturningFromPull) {
+                    isReturningFromPull = false
+                    pullReleaseKey++
+                }
+
+                val resistance = 0.65f
+                pullDistancePx = (
+                    pullDistancePx + (available.y * resistance)
+                ).coerceAtMost(maxPullPx)
+
+                return Offset(x = 0f, y = available.y)
+            }
+
+            override suspend fun onPostFling(
+                consumed: Velocity,
+                available: Velocity
+            ): Velocity {
+                if (pullDistancePx > 0f) {
+                    // Open search only after the user releases the gesture.
+                    if (pullDistancePx >= pullThresholdPx &&
+                        !pullSearchTriggered
+                    ) {
+                        pullSearchTriggered = true
+                        viewModel.setSearchActive(!isSearchActive)
+                    }
+
+                    isReturningFromPull = true
+                    pullReleaseKey++
+                } else {
+                    pullSearchTriggered = false
+                }
+
+                return Velocity.Zero
+            }
+        }
+    }
+
     val rootCoordinates = remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     Box(
@@ -220,7 +330,17 @@ fun HomeScreen(
                     bottom = 120.dp + navBarBottom
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .nestedScroll(pullSearchConnection)
+                    .graphicsLayer {
+                        val stretch = (
+                            pullDistancePx / pullThresholdPx
+                        ).coerceIn(0f, 1f)
+
+                        scaleY = 1f + (stretch * 0.035f)
+                        transformOrigin = TransformOrigin(0.5f, 0f)
+                    },
                 userScrollEnabled = draggingApp == null
             ) {
 
@@ -424,7 +544,10 @@ fun HomeScreen(
                                                                     )
                                                                     }
                                                                 } else {
-                                                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                                    Column(
+                                                                        modifier = Modifier.padding(vertical = 8.dp),
+                                                                        horizontalAlignment = Alignment.CenterHorizontally
+                                                                    ) {
                                                                         StackedAppToggle(
                                                                             items = item.apps.asSequence().take(4).map { app ->
                                                                                 @Composable {
@@ -608,7 +731,10 @@ fun HomeScreen(
                                                                         )
                                                                         }
                                                                     } else {
-                                                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                                        Column(
+                                                                            modifier = Modifier.padding(vertical = 8.dp),
+                                                                            horizontalAlignment = Alignment.CenterHorizontally
+                                                                        ) {
                                                                             StackedAppToggle(
                                                                                 items = item.apps.asSequence().take(4).map { app ->
                                                                                     @Composable {

@@ -2,6 +2,10 @@ package com.khaled.frais.features.faces.media
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -69,7 +73,7 @@ fun ActiveMediaControls(
             .fillMaxWidth()
             .clickable { launchMediaApp() },
         shape = cardShape,
-        color = dominantColor.copy(alpha = 0.2f),
+        color = Color(0xFF101114),
         border = BorderStroke(1.dp, borderColor)
     ) {
         Box(
@@ -78,13 +82,45 @@ fun ActiveMediaControls(
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            dominantColor.copy(alpha = 0.35f),
-                            dominantColor.copy(alpha = 0.08f)
+                            dominantColor.copy(alpha = 0.28f),
+                            Color(0xFF08090B)
                         )
                     )
                 )
                 .padding(14.dp)
         ) {
+            if (artwork != null && !artwork.isRecycled) {
+                Box(
+                    modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxWidth(0.40f)
+                    .aspectRatio(1f)
+                    .clip(RoundedCornerShape(16.dp))
+                ) {
+                    Image(
+                        bitmap = artwork.asImageBitmap(),
+                          contentDescription = "Album artwork",
+                          contentScale = ContentScale.Crop,
+                          modifier = Modifier.fillMaxSize()
+                    )
+
+                    Box(
+                        modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.horizontalGradient(
+                                colorStops = arrayOf(
+                                    0f to dominantColor.copy(alpha = 0.96f),
+                                                     0.38f to dominantColor.copy(alpha = 0.78f),
+                                                     0.72f to dominantColor.copy(alpha = 0.34f),
+                                                     1f to dominantColor.copy(alpha = 0.06f)
+                                )
+                            )
+                        )
+                    )
+                }
+            }
+
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -152,8 +188,8 @@ fun ActiveMediaControls(
                     }
                 }
 
-                MediaProgressRow()
-                VolumeControlRow()
+                MediaProgressRow(accentColor = accentColor)
+                VolumeControlRow(accentColor = accentColor)
             }
         }
     }

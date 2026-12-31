@@ -117,6 +117,13 @@ fun CallInterfaceScreen(
     var showKeypadSheet by remember { mutableStateOf(false) }
     var dtmfDigits by remember { mutableStateOf("") }
 
+    LaunchedEffect(CallManager.isCallDialpadRequested) {
+        if (CallManager.isCallDialpadRequested) {
+            showKeypadSheet = true
+            CallManager.isCallDialpadRequested = false
+        }
+    }
+
     val phoneState by CallManager.phoneState.collectAsState()
     val activeCall by CallManager.activeCall.collectAsState()
     val waitingCall by CallManager.waitingCall.collectAsState()
@@ -329,7 +336,7 @@ fun CallInterfaceScreen(
     }
 
 
-    DisposableEffect(Unit) {
+    DisposableEffect(currentRoute) {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         val proximitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
@@ -358,7 +365,7 @@ fun CallInterfaceScreen(
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
 
-        if (proximitySensor != null) {
+        if (currentRoute == AudioRoute.EARPIECE && proximitySensor != null) {
             sensorManager.registerListener(listener, proximitySensor, SensorManager.SENSOR_DELAY_NORMAL)
         }
 
@@ -430,6 +437,7 @@ fun CallInterfaceScreen(
                 modifier = Modifier.weight(1f),
                 isIncoming = isRinging && waitingCall == null,
                 isConnected = isAnswered || isHoldActive,
+                isOnHold = isCallHolding,
                 callerName = effectiveContact.name,
                 callerPhotoUri = callerPhotoUri,
                 ownPhotoUri = ownPhotoUri,
@@ -454,10 +462,16 @@ fun CallInterfaceScreen(
                     }
                 },
                 isSpeakerOn = isSpeakerOn,
+                isMuted = isMuted,
                 onOwnAvatarClick = {
-                    toggleSpeaker()
+                    val nextMuted = !isMuted
+                    CallManager.setMuted(nextMuted, context)
+                    isMuted = audioManager.isMicrophoneMute
                 },
                 onCallerAvatarClick = {
+                    toggleSpeaker()
+                },
+                onCallerAvatarLongClick = {
                     dtmfDigits = ""
                     showKeypadSheet = true
                 },

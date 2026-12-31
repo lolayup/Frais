@@ -1,6 +1,8 @@
 package com.khaled.frais.ui.main
 
 import android.appwidget.AppWidgetManager
+import android.view.animation.AccelerateInterpolator
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Intent
 import android.os.Build
@@ -41,6 +43,34 @@ class MainActivity : AppCompatActivity(), WidgetAddFlowHandler.WidgetAddCallback
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
+
+        splashScreen.setOnExitAnimationListener { splashProvider ->
+            val splashView = splashProvider.view
+            val iconView = splashProvider.iconView
+
+            val iconWidth = iconView.width.toFloat().coerceAtLeast(1f)
+            val iconHeight = iconView.height.toFloat().coerceAtLeast(1f)
+
+            val targetScale = maxOf(
+                splashView.width.toFloat() * 1.12f / iconWidth,
+                splashView.height.toFloat() * 1.12f / iconHeight
+            )
+
+            iconView.pivotX = iconView.width / 2f
+            iconView.pivotY = iconView.height / 2f
+
+            iconView.animate()
+                .scaleX(targetScale)
+                .scaleY(targetScale)
+                .setDuration(750L)
+                .setInterpolator(AccelerateInterpolator(1.35f))
+                .withEndAction {
+                    splashProvider.remove()
+                }
+                .start()
+        }
+
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         @Suppress("DEPRECATION")
@@ -111,6 +141,7 @@ class MainActivity : AppCompatActivity(), WidgetAddFlowHandler.WidgetAddCallback
         super.onResume()
         activeAppViewModel.refresh()
         WidgetManager.startListening()
+        WidgetManager.recoverAvailableProviders()
     }
 
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {

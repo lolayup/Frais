@@ -20,6 +20,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.khaled.frais.ui.theme.NothingRed
 import com.khaled.frais.utils.HMedia
+import com.khaled.frais.features.faces.media.ActiveMediaControls as ArtworkMediaControls
 
 @Composable
 fun MediaControlWidget(
@@ -63,7 +64,7 @@ fun MediaControlWidget(
         } else if (!mediaState.hasSession) {
             EmptyMediaState()
         } else {
-            ActiveMediaControls(
+            ArtworkMediaControls(
                 title = mediaState.title,
                 artist = mediaState.artist,
                 isPlaying = mediaState.isPlaying,

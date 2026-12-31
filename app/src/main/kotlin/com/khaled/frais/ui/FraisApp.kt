@@ -360,7 +360,7 @@ fun FraisMainUI(
     var hideDockOnScroll by rememberPreferenceState(FraisData.HIDE_DOCK_ON_SCROLL, true)
     var isDockVisible by remember { mutableStateOf(true) }
 
-    LaunchedEffect(currentScreen, hideDockOnScroll) {
+    LaunchedEffect(currentScreen, homeNavigationMode, hideDockOnScroll) {
         isDockVisible = true
     }
 
@@ -534,7 +534,17 @@ fun FraisMainUI(
                                                     }
                                                 )
                                             } else {
-                                                DialerScreen()
+                                                DialerScreen(
+                                                    onScrollDirectionChange = { scrollingDown ->
+                                                        if (
+                                                            currentScreen == Screen.Home &&
+                                                            homeNavigationMode == HomeNavigationMode.Dialer &&
+                                                            hideDockOnScroll
+                                                        ) {
+                                                            isDockVisible = !scrollingDown
+                                                        }
+                                                    }
+                                                )
                                             }
                                         }
                                     }

@@ -17,7 +17,9 @@ import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -180,7 +182,27 @@ fun SearchPopup(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)
-            .heightIn(max = 520.dp),
+            .heightIn(max = 520.dp)
+            .pointerInput(Unit) {
+                var totalDrag = 0f
+                val thresholdPx = 80.dp.toPx()
+                detectVerticalDragGestures(
+                    onDragStart = { totalDrag = 0f },
+                    onVerticalDrag = { change, dragAmount ->
+                        if (!change.isConsumed && dragAmount > 0f) {
+                            totalDrag += dragAmount
+                        } else {
+                            totalDrag = 0f
+                        }
+                    },
+                    onDragEnd = {
+                        if (totalDrag >= thresholdPx) {
+                            onClose()
+                        }
+                        totalDrag = 0f
+                    }
+                )
+            },
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),

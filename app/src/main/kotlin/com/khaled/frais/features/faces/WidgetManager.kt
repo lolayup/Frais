@@ -25,6 +25,17 @@ object WidgetManager {
     private val _widgetsState = MutableStateFlow<List<FraisData.WidgetMetadata>>(emptyList())
     val widgetsState = _widgetsState.asStateFlow()
 
+    private val _refreshVersion = MutableStateFlow(0L)
+    val refreshVersion = _refreshVersion.asStateFlow()
+
+    private fun publishWidgetsChanged() {
+        activeHostViews.clear()
+        _widgetsState.value = synchronized(FraisData.widgets) {
+            FraisData.widgets.toList()
+        }
+        _refreshVersion.value++
+    }
+
     init {
         runCatching {
             _widgetsState.value = FraisData.widgets.toList()
@@ -64,6 +75,205 @@ object WidgetManager {
         }
         runCatching { FraisData.saveWidgets() }
         _widgetsState.value = FraisData.widgets.toList()
+    }
+
+
+    /**
+     * Remap widget IDs supplied by Android after host backup restoration.
+     * Metadata and layout settings are preserved.
+     */
+    fun onHostWidgetIdsRestored(oldIds: IntArray, newIds: IntArray) {
+        if (oldIds.size != newIds.size || oldIds.isEmpty()) return
+
+        val mapping = oldIds.indices.associate {
+            oldIds[it] to newIds[it]
+        }
+
+        var changed = false
+
+        synchronized(FraisData.widgets) {
+            for (index in FraisData.widgets.indices) {
+                val widget = FraisData.widgets[index]
+                val newId = mapping[widget.appWidgetId] ?: continue
+
+                if (newId != widget.appWidgetId) {
+                    FraisData.widgets[index] = widget.copy(appWidgetId = newId)
+                    changed = true
+                }
+            }
+        }
+
+        if (changed) {
+            FraisData.saveWidgets()
+        }
+
+        publishWidgetsChanged()
+
+        android.util.Log.i(
+            "WidgetRecovery",
+            "Host IDs restored: ${oldIds.size} mappings, changed=$changed"
+        )
+    }
+
+    /**
+     * Recheck all saved widget providers when Frais returns to foreground.
+     */
+    fun recoverAvailableProviders() {
+        val packages = synchronized(FraisData.widgets) {
+            FraisData.widgets.mapNotNull {
+                ComponentName.unflattenFromString(it.provider)?.packageName
+            }.toSet()
+        }
+
+        packages.forEach { onProviderPackageAvailable(it) }
+    }
+
+    /**
+     * Recover widgets after their provider package is installed or replaced.
+     * Existing valid IDs are preferred. New bindings are attempted only when
+     * Android permits them without a user-facing bind/configuration flow.
+     */
+    fun onProviderPackageAvailable(packageName: String) {
+        val installedProviders = getInstalledProviders()
+            .filter { it.provider.packageName == packageName }
+            .associateBy { it.provider }
+
+        if (installedProviders.isEmpty()) return
+
+        val hostIds = if (
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+        ) {
+            runCatching {
+                widgetHolder.widgetHost.appWidgetIds.toSet()
+            }.getOrDefault(emptySet())
+        } else {
+            emptySet()
+        }
+
+        var changed = false
+        var affected = false
+
+        synchronized(FraisData.widgets) {
+            val updated = FraisData.widgets.map { widget ->
+                if (widget.appWidgetId == -1) return@map widget
+
+                val component =
+                    ComponentName.unflattenFromString(widget.provider)
+                        ?: return@map widget
+
+                if (component.packageName != packageName) return@map widget
+
+                affected = true
+
+                val info = installedProviders[component] ?: return@map widget
+
+                val currentInfo = getAppWidgetInfo(widget.appWidgetId)
+
+                if (currentInfo?.provider == component) {
+                    return@map widget
+                }
+
+                // Search for an already-bound instance belonging to this host.
+                val providerIds = runCatching {
+                    appWidgetManager.getAppWidgetIds(component).toSet()
+                }.getOrDefault(emptySet())
+
+                val matchingId = if (
+                    android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+                ) {
+                    providerIds.intersect(hostIds).firstOrNull()
+                } else {
+                    providerIds.firstOrNull { it == widget.appWidgetId }
+                }
+
+                if (matchingId != null) {
+                    if (matchingId != widget.appWidgetId) changed = true
+                    return@map widget.copy(appWidgetId = matchingId)
+                }
+
+                // A provider with a configuration screen needs a foreground
+                // configuration flow; do not silently create an unusable instance.
+                if (info.configure != null) {
+                    android.util.Log.i(
+                        "WidgetRecovery",
+                        "Configuration required for ${widget.provider}"
+                    )
+                    return@map widget
+                }
+
+                // Try reusing the previous ID if Android still recognizes it.
+                val oldIdUsable = (
+                    android.os.Build.VERSION.SDK_INT <
+                        android.os.Build.VERSION_CODES.O ||
+                    widget.appWidgetId in hostIds
+                )
+
+                val oldIdBound = if (oldIdUsable) {
+                    runCatching {
+                        appWidgetManager.bindAppWidgetIdIfAllowed(
+                            widget.appWidgetId,
+                            info.profile,
+                            component,
+                            null
+                        )
+                    }.getOrDefault(false)
+                } else {
+                    false
+                }
+
+                if (oldIdBound) {
+                    android.util.Log.i(
+                        "WidgetRecovery",
+                        "Rebound existing ID ${widget.appWidgetId}"
+                    )
+                    return@map widget
+                }
+
+                // Allocate a new ID only if the previous binding was lost.
+                val newId = allocateAppWidgetId()
+                if (newId == -1) return@map widget
+
+                val newIdBound = runCatching {
+                    appWidgetManager.bindAppWidgetIdIfAllowed(
+                        newId,
+                        info.profile,
+                        component,
+                        null
+                    )
+                }.getOrDefault(false)
+
+                if (newIdBound) {
+                    changed = true
+
+                    android.util.Log.i(
+                        "WidgetRecovery",
+                        "Rebound ${widget.provider}: ${widget.appWidgetId} -> $newId"
+                    )
+
+                    widget.copy(appWidgetId = newId)
+                } else {
+                    // Binding permission is unavailable. Keep saved metadata.
+                    widgetHolder.deleteAppWidgetId(newId)
+
+                    android.util.Log.w(
+                        "WidgetRecovery",
+                        "Android permission required for ${widget.provider}"
+                    )
+
+                    widget
+                }
+            }
+
+            if (changed) {
+                FraisData.widgets.clear()
+                FraisData.widgets.addAll(updated)
+            }
+        }
+
+        if (affected) {
+            if (changed) FraisData.saveWidgets()
+            publishWidgetsChanged()
+        }
     }
 
     fun allocateAppWidgetId(): Int {

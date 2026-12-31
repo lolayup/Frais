@@ -1,12 +1,14 @@
 package com.khaled.frais.utils
 
 import android.content.ComponentName
+import android.content.pm.ApplicationInfo
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -34,6 +36,12 @@ object HMedia {
     val mediaState = _mediaState.asStateFlow()
 
     private var activeController: MediaController? = null
+
+    // Explicit exceptions for media players that do not declare
+    // CATEGORY_AUDIO or CATEGORY_VIDEO.
+    private val explicitlySupportedMediaPackages = setOf(
+        "io.github.aedev.flow.nightly"
+    )
     private var isSessionListenerRegistered = false
 
     private val sessionManager by lazy {
@@ -58,6 +66,23 @@ object HMedia {
 
     private val activeSessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { controllers ->
         updateActiveController(controllers)
+    }
+
+    private fun isSupportedMediaApp(packageName: String): Boolean {
+        if (packageName in explicitlySupportedMediaPackages) {
+            return true
+        }
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return false
+        }
+
+        return runCatching {
+            val info = app.packageManager.getApplicationInfo(packageName, 0)
+
+            info.category == ApplicationInfo.CATEGORY_AUDIO ||
+                info.category == ApplicationInfo.CATEGORY_VIDEO
+        }.getOrDefault(false)
     }
 
     fun init() {
@@ -99,15 +124,26 @@ object HMedia {
 
     @Synchronized
     private fun updateActiveController(controllers: List<MediaController>?) {
-        val newController = controllers?.firstOrNull {
+        val eligibleControllers = controllers.orEmpty().filter {
+            isSupportedMediaApp(it.packageName)
+        }
+
+        val newController = eligibleControllers.firstOrNull {
             it.playbackState?.state == PlaybackState.STATE_PLAYING
-        } ?: controllers?.firstOrNull()
+        } ?: eligibleControllers.firstOrNull()
 
         if (newController?.sessionToken != activeController?.sessionToken) {
             activeController?.unregisterCallback(controllerCallback)
             activeController = newController
             activeController?.registerCallback(controllerCallback)
         }
+
+        if (newController == null) {
+            sessionLossHandler.removeCallbacks(sessionLossRunnable)
+            _mediaState.value = MediaState()
+            return
+        }
+
         updateState(refreshArtwork = true)
     }
 
@@ -125,6 +161,14 @@ object HMedia {
             return
         }
 
+        if (!isSupportedMediaApp(controller.packageName)) {
+            sessionLossHandler.removeCallbacks(sessionLossRunnable)
+            controller.unregisterCallback(controllerCallback)
+            activeController = null
+            _mediaState.value = MediaState()
+            return
+        }
+
         sessionLossHandler.removeCallbacks(sessionLossRunnable)
 
         val playbackState = controller.playbackState
@@ -135,7 +179,6 @@ object HMedia {
             val newArtwork = metadata?.let {
                 it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
                     ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART)
-                    ?: it.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
             }
 
             when {

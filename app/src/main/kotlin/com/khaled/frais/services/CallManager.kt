@@ -14,10 +14,12 @@ import android.os.Looper
 import android.provider.ContactsContract
 import android.telecom.Call
 import android.telecom.CallAudioState
+import android.telecom.CallEndpoint
 import android.telecom.InCallService
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import androidx.activity.result.ActivityResultLauncher
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,9 +60,16 @@ object CallManager {
     private val _currentAudioRoute = MutableStateFlow<AudioRoute>(AudioRoute.EARPIECE)
     val currentAudioRoute = _currentAudioRoute.asStateFlow()
 
+    private val _isMuted = MutableStateFlow(false)
+    val isMuted = _isMuted.asStateFlow()
+
+    @Volatile
+    private var availableCallEndpoints: List<CallEndpoint> = emptyList()
+
     var outgoingContact by mutableStateOf<DialerContact?>(null)
     var isCallingActive by mutableStateOf(false)
     var isCallScreenExpanded by mutableStateOf(true)
+    var isCallDialpadRequested by mutableStateOf(false)
     var isCallCancelledManually by mutableStateOf(false)
     var callAnsweredTimeMs by mutableLongStateOf(0L)
 
@@ -92,22 +101,95 @@ object CallManager {
     }
 
     fun onCallAdded(call: Call) {
-        if (!callsList.contains(call)) {
-            callsList.add(call)
+        if (callsList.addIfAbsent(call)) {
+            call.registerCallback(callCallback)
         }
-        call.registerCallback(callCallback)
         updateState()
     }
 
     fun onCallRemoved(call: Call) {
-        call.unregisterCallback(callCallback)
-        callsList.remove(call)
+        if (callsList.remove(call)) {
+            call.unregisterCallback(callCallback)
+        }
         updateState()
     }
 
+    /**
+     * Detaches references owned by a destroyed InCallService.
+     *
+     * Telecom may reconnect the service and deliver the still-live Calls
+     * again. Preserve scalar session state until that happens.
+     */
+    fun onInCallServiceDestroyed(service: InCallService): Boolean {
+        if (inCallService !== service) return false
+
+        val hadLiveCalls = callsList.isNotEmpty() ||
+            _activeCall.value != null ||
+            isCallingActive
+
+        callsList.forEach { call ->
+            runCatching { call.unregisterCallback(callCallback) }
+        }
+
+        callsList.clear()
+        primaryCall = null
+        pendingReplacement = null
+        pendingMerge = null
+        inCallService = null
+
+        // Never retain stale Telecom Call objects across service reconnection.
+        _activeCall.value = null
+        _waitingCall.value = null
+        _phoneState.value = PhoneState.NoCall
+
+        if (!hadLiveCalls) {
+            isCallingActive = false
+            isCallScreenExpanded = false
+            isCallDialpadRequested = false
+            outgoingContact = null
+            _callState.value = Call.STATE_NEW
+            callAnsweredTimeMs = 0L
+            _isMuted.value = false
+            _currentAudioRoute.value = AudioRoute.EARPIECE
+        }
+
+        return hadLiveCalls
+    }
+
     fun onAudioStateChanged(audioState: CallAudioState) {
-        val route = AudioRoute.fromRoute(audioState.route) ?: return
-        _currentAudioRoute.value = route
+        AudioRoute.fromRoute(audioState.route)?.let { _currentAudioRoute.value = it }
+        _isMuted.value = audioState.isMuted
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    fun onAvailableCallEndpointsChanged(endpoints: List<CallEndpoint>) {
+        availableCallEndpoints = endpoints.toList()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    fun onCallEndpointChanged(endpoint: CallEndpoint) {
+        endpointTypeToRoute(endpoint.endpointType)?.let { _currentAudioRoute.value = it }
+    }
+
+    fun onMuteStateChanged(muted: Boolean) {
+        _isMuted.value = muted
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun endpointTypeToRoute(type: Int): AudioRoute? = when (type) {
+        CallEndpoint.TYPE_EARPIECE -> AudioRoute.EARPIECE
+        CallEndpoint.TYPE_SPEAKER -> AudioRoute.SPEAKER
+        CallEndpoint.TYPE_BLUETOOTH -> AudioRoute.BLUETOOTH
+        CallEndpoint.TYPE_WIRED_HEADSET -> AudioRoute.WIRED_HEADSET
+        else -> null
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun routeToEndpointType(route: AudioRoute): Int = when (route) {
+        AudioRoute.EARPIECE -> CallEndpoint.TYPE_EARPIECE
+        AudioRoute.SPEAKER -> CallEndpoint.TYPE_SPEAKER
+        AudioRoute.BLUETOOTH -> CallEndpoint.TYPE_BLUETOOTH
+        AudioRoute.WIRED_HEADSET -> CallEndpoint.TYPE_WIRED_HEADSET
     }
 
     fun muteRinging() {
@@ -193,15 +275,27 @@ object CallManager {
             val state = newPrimary.getStateCompat()
             _callState.value = state
             isCallingActive = true
-            if (state == Call.STATE_ACTIVE && callAnsweredTimeMs == 0L) {
-                callAnsweredTimeMs = System.currentTimeMillis()
+            if (state == Call.STATE_ACTIVE) {
+                val connectTimeMs = runCatching {
+                    newPrimary.details.connectTimeMillis
+                }.getOrDefault(0L)
+
+                if (connectTimeMs > 0L) {
+                    callAnsweredTimeMs = connectTimeMs
+                } else if (callAnsweredTimeMs == 0L) {
+                    callAnsweredTimeMs = System.currentTimeMillis()
+                }
             }
         } else {
             isCallingActive = false
             isCallScreenExpanded = false
+            isCallDialpadRequested = false
             outgoingContact = null
             _callState.value = Call.STATE_NEW
             callAnsweredTimeMs = 0L
+            _isMuted.value = false
+            _currentAudioRoute.value = AudioRoute.EARPIECE
+            availableCallEndpoints = emptyList()
             _callEndedEvent.value = System.currentTimeMillis()
         }
 
@@ -288,33 +382,62 @@ object CallManager {
 
     fun getState(): Int = getPrimaryCall()?.getStateCompat() ?: Call.STATE_DISCONNECTED
 
+    fun findRingingCall(): Call? = callsList.firstOrNull {
+        it.getStateCompat() == Call.STATE_RINGING
+    }
+
+    fun hasRingingCall(): Boolean = callsList.any {
+        it.getStateCompat() == Call.STATE_RINGING
+    }
+
+    fun hasAnyLiveCall(): Boolean = callsList.any {
+        val s = it.getStateCompat()
+        s != Call.STATE_DISCONNECTED && s != Call.STATE_DISCONNECTING
+    }
+
     private fun getCallAudioState() = inCallService?.callAudioState
 
     fun getSupportedAudioRoutes(): Array<AudioRoute> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return availableCallEndpoints
+                .mapNotNull { endpointTypeToRoute(it.endpointType) }
+                .distinct()
+                .toTypedArray()
+        }
         return AudioRoute.entries.filter {
             val supportedRouteMask = getCallAudioState()?.supportedRouteMask
-            if (supportedRouteMask != null) {
-                supportedRouteMask and it.route == it.route
-            } else {
-                false
-            }
+            supportedRouteMask != null && supportedRouteMask and it.route == it.route
         }.toTypedArray()
     }
 
     fun isBluetoothConnected(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return availableCallEndpoints.any {
+                it.endpointType == CallEndpoint.TYPE_BLUETOOTH || it.endpointType == CallEndpoint.TYPE_WIRED_HEADSET
+            } || _currentAudioRoute.value == AudioRoute.BLUETOOTH
+        }
         val supportedMask = getCallAudioState()?.supportedRouteMask ?: 0
         return (supportedMask and CallAudioState.ROUTE_BLUETOOTH) != 0 ||
-               (supportedMask and CallAudioState.ROUTE_WIRED_HEADSET) != 0 ||
-               _currentAudioRoute.value == AudioRoute.BLUETOOTH
+            (supportedMask and CallAudioState.ROUTE_WIRED_HEADSET) != 0 ||
+            _currentAudioRoute.value == AudioRoute.BLUETOOTH
     }
 
     fun getCallAudioRoute(): AudioRoute {
-        val route = getCallAudioState()?.route ?: return AudioRoute.EARPIECE
-        return AudioRoute.fromRoute(route) ?: AudioRoute.EARPIECE
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return _currentAudioRoute.value
+        }
+        val route = getCallAudioState()?.route ?: return _currentAudioRoute.value
+        return AudioRoute.fromRoute(route) ?: _currentAudioRoute.value
     }
 
     fun setAudioRoute(newRoute: Int) {
-        inCallService?.setAudioRoute(newRoute)
+        val route = AudioRoute.fromRoute(newRoute) ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val endpoint = availableCallEndpoints.firstOrNull { it.endpointType == routeToEndpointType(route) } ?: return
+            (inCallService as? FraisInCallService)?.requestAudioEndpoint(endpoint)
+        } else {
+            inCallService?.setAudioRoute(newRoute)
+        }
     }
 
     fun accept() {
@@ -322,6 +445,11 @@ object CallManager {
         targetCall?.answer(VideoProfile.STATE_AUDIO_ONLY)
         if (callAnsweredTimeMs == 0L) {
             callAnsweredTimeMs = System.currentTimeMillis()
+        }
+        // Optimistically clear waiting call; updateState will re-set it if the
+        // ringing call is still ringing (e.g. answer was rejected by Telecom).
+        if (targetCall != null && targetCall === _waitingCall.value) {
+            _waitingCall.value = null
         }
         _callState.value = Call.STATE_ACTIVE
     }
@@ -445,8 +573,14 @@ object CallManager {
     }
 
     fun swap() {
-        if (callsList.size > 1) {
-            callsList.find { it.getStateCompat() == Call.STATE_HOLDING }?.unhold()
+        if (callsList.size < 2) return
+        val active = callsList.firstOrNull { it.getStateCompat() == Call.STATE_ACTIVE }
+        val held = callsList.firstOrNull { it.getStateCompat() == Call.STATE_HOLDING }
+        if (active != null && held != null) {
+            runCatching { active.hold() }
+            runCatching { held.unhold() }
+        } else {
+            held?.unhold()
         }
     }
 
@@ -536,25 +670,14 @@ object CallManager {
         return number
     }
 
-    fun setSpeaker(enabled: Boolean, context: Context) {
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-        audioManager?.let { am ->
-            runCatching {
-                am.mode = AudioManager.MODE_IN_CALL
-                am.isSpeakerphoneOn = enabled
-            }
-        }
-        val route = if (enabled) CallAudioState.ROUTE_SPEAKER else CallAudioState.ROUTE_EARPIECE
-        setAudioRoute(route)
+    fun setSpeaker(enabled: Boolean, @Suppress("UNUSED_PARAMETER") context: Context) {
+        val route = if (enabled) AudioRoute.SPEAKER else AudioRoute.EARPIECE
+        setAudioRoute(route.route)
     }
 
-    fun setMuted(enabled: Boolean, context: Context) {
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-        audioManager?.let { am ->
-            runCatching {
-                am.isMicrophoneMute = enabled
-            }
-        }
+    fun setMuted(enabled: Boolean, @Suppress("UNUSED_PARAMETER") context: Context) {
+        // Telecom owns call microphone state. The callback confirms the actual state.
+        _isMuted.value = enabled
         inCallService?.setMuted(enabled)
     }
 
@@ -748,10 +871,12 @@ object CallManager {
     }
 
     fun endCall() {
-        isCallCancelledManually = true
+        isCallCancelledManually =
+            outgoingContact != null && isCallingActive && callsList.isEmpty()
         reject()
         isCallingActive = false
         isCallScreenExpanded = false
+        isCallDialpadRequested = false
         outgoingContact = null
         callAnsweredTimeMs = 0L
         pendingReplacement = null
