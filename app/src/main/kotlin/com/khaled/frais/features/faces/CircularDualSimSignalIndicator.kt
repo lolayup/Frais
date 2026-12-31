@@ -39,6 +39,7 @@ fun CircularDualSimSignalIndicator(
     var sim1Signal by remember { mutableIntStateOf(3) }
     var sim2Signal by remember { mutableIntStateOf(3) }
     var activeDataSubId by remember { mutableIntStateOf(-1) }
+    var isDataEnabled by remember { mutableStateOf(false) }
 
     @SuppressLint("MissingPermission", "NewApi")
     fun updateSignalState() {
@@ -55,6 +56,17 @@ fun CircularDualSimSignalIndicator(
         } else {
             -1
         }
+        isDataEnabled = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                telephonyManager?.isDataEnabled == true
+            } else {
+                android.provider.Settings.Global.getInt(
+                    context.contentResolver,
+                    "mobile_data",
+                    0
+                ) != 0
+            }
+        }.getOrDefault(false)
 
         activeSims.getOrNull(0)?.let { sim1 ->
             val subTelephony =
@@ -110,9 +122,13 @@ fun CircularDualSimSignalIndicator(
     val isSim1ActiveData = sim1 != null && sim1.subscriptionId == activeDataSubId
     val isSim2ActiveData = sim2 != null && sim2.subscriptionId == activeDataSubId
 
-    val sim1Color = Color(0xFF00D5E8)
-    val sim2Color = Color(0xFF2196F3)
-    val outlineColor = Color.White
+    val grayColor = Color(0xFF8E8E93)
+    val sim1Colored = isSim1ActiveData && isDataEnabled
+    val sim2Colored = isSim2ActiveData && isDataEnabled
+    val sim1Color = if (sim1Colored) Color(0xFF00D5E8) else grayColor
+    val sim2Color = if (sim2Colored) Color(0xFF2196F3) else grayColor
+    val anyDataActive = sim1Colored || sim2Colored
+    val outlineColor = if (anyDataActive) Color.White else Color.White.copy(alpha = 0.4f)
 
     Box(
         modifier = modifier.size(size),

@@ -28,6 +28,7 @@ fun CircularBatteryIndicator(
     batteryLevel: Int,
     isCharging: Boolean,
     isSuperFastCharging: Boolean = false,
+    isBatterySaverOn: Boolean = false,
     modifier: Modifier = Modifier,
     size: Dp = 72.dp,
     showText: Boolean = size >= 36.dp,
@@ -41,9 +42,8 @@ fun CircularBatteryIndicator(
 
     val color = when {
         isCharging -> Color(0xFF00E5FF)
-        batteryLevel <= 20 -> Color(0xFFE30613)
-        batteryLevel <= 50 -> Color(0xFFFF9800)
-        else -> Color(0xFF34C759)
+        isBatterySaverOn -> MaterialTheme.colorScheme.primary
+        else -> Color(0xFF8E8E93)
     }
 
     Box(

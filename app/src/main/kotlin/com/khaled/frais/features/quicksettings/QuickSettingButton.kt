@@ -6,6 +6,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -14,8 +15,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,7 +36,8 @@ fun QuickSettingButton(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    customIcon: (@Composable () -> Unit)? = null
+    customIcon: (@Composable () -> Unit)? = null,
+    showNotConnectedBadge: Boolean = false
 ) {
     val haptics = LocalHapticFeedback.current
     val activeContainerColor = MaterialTheme.colorScheme.primary
@@ -53,7 +58,7 @@ fun QuickSettingButton(
         label = "borderColor",
     )
 
-    val activeContentColor = MaterialTheme.colorScheme.onPrimary
+    val activeContentColor = MaterialTheme.colorScheme.primary
     val inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
     val inactiveIconColor = if (
         title == "Bluetooth" || title == "Location" || title == "Flash"
@@ -63,12 +68,14 @@ fun QuickSettingButton(
         inactiveContentColor
     }
 
-    Surface(
-        color = animatedBgColor.value,
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, animatedBorderColor.value),
+    Box(
         modifier = modifier
             .size(40.dp)
+            .clip(CircleShape)
+            .background(
+                color = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                        else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.4f)
+            )
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = if (onLongClick != null) {
@@ -93,6 +100,15 @@ fun QuickSettingButton(
                     tint = if (isActive) activeContentColor else inactiveIconColor,
                     modifier = Modifier.size(26.dp),
                 )
+                if (showNotConnectedBadge && title == "Wi-Fi") {
+                    Text(
+                        text = "!",
+                        color = Color(0xFFFF6B00),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
             }
 
             if (isActive && signalLevel != null) {

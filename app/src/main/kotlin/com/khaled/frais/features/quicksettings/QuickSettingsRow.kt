@@ -79,11 +79,17 @@ fun QuickSettingsRow(
 
     var mobileSignalLevel by remember { mutableIntStateOf(3) }
     var wifiSignalLevel by remember { mutableIntStateOf(3) }
+    var isWifiConnected by remember { mutableStateOf(false) }
     var batteryInfo by remember { mutableStateOf(getBatteryInfo(context)) }
     var isSuperFastCharging by remember { mutableStateOf(com.khaled.frais.utils.HSuperFastChargingManager.isEnabled(context)) }
     var btCategory by remember { mutableStateOf(com.khaled.frais.utils.BluetoothDeviceCategory.DISCONNECTED) }
 
     fun updateStates() {
+        isWifiConnected = runCatching {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            val caps = cm?.getNetworkCapabilities(cm?.activeNetwork)
+            caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        }.getOrDefault(false)
         statesMap = statesMap.keys.associateWith { QuickSettingsManager.isSettingActive(context, it) }
         ringerInfo = QuickSettingsManager.getRingerInfo(context)
         mobileSignalLevel = getCellularSignalLevel(context)
@@ -188,6 +194,7 @@ fun QuickSettingsRow(
                         QuickSettingsManager.cycleRingerMode(context)
                         updateStates()
                     },
+            showNotConnectedBadge = statesMap[QuickSettingType.WIFI] == true && !isWifiConnected
                 )
             }
             QuickSettingType.MOBILE_DATA -> {
@@ -206,7 +213,8 @@ fun QuickSettingsRow(
                     },
                     customIcon = {
                         CircularDualSimSignalIndicator(size = 36.dp, showText = false)
-                    }
+                    },
+            showNotConnectedBadge = statesMap[QuickSettingType.WIFI] == true && !isWifiConnected
                 )
             }
             QuickSettingType.WIFI -> {
@@ -226,7 +234,8 @@ fun QuickSettingsRow(
                     customIcon = {
                         val tint = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                         IosWifiIcon(signalLevel = wifiSignalLevel, isActive = isActive, tint = tint, modifier = Modifier.size(36.dp))
-                    }
+                    },
+            showNotConnectedBadge = statesMap[QuickSettingType.WIFI] == true && !isWifiConnected
                 )
             }
             QuickSettingType.BATTERY_SAVER -> {
@@ -264,9 +273,11 @@ fun QuickSettingsRow(
                             isCharging = batteryInfo.second,
                             isSuperFastCharging = isSuperFastCharging,
                             size = 36.dp,
-                            showText = false
+                            showText = false,
+                isBatterySaverOn = statesMap[QuickSettingType.BATTERY_SAVER] == true
                         )
-                    }
+                    },
+            showNotConnectedBadge = statesMap[QuickSettingType.WIFI] == true && !isWifiConnected
                 )
             }
             QuickSettingType.BLUETOOTH -> {
@@ -285,6 +296,7 @@ fun QuickSettingsRow(
                             updateStates()
                         }
                     },
+            showNotConnectedBadge = statesMap[QuickSettingType.WIFI] == true && !isWifiConnected
                 )
             }
             else -> {
@@ -303,6 +315,7 @@ fun QuickSettingsRow(
                             updateStates()
                         }
                     },
+            showNotConnectedBadge = statesMap[QuickSettingType.WIFI] == true && !isWifiConnected
                 )
             }
         }
